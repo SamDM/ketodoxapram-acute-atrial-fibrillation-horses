@@ -11,9 +11,10 @@ with_timestamps <- raw_data %>%
     mutate(
         run = cumsum(replace_na(`Activatie ECG`, 0)),
     ) %>%
-    ungroup()
+    ungroup() %>%
+    mutate(run = as_factor(run))
 with_timestamps %>% select(time_date, time_hm, run)
 with_timestamps %>%
     filter(!is.na(time_hm)) %>%
-    ggplot(aes(x = time_hm, colour = subject, linetype = run)) +
+    ggplot(aes(x = time_hm, colour = subject, shape = run)) +
     geom_point(aes(y = `AFCL  (ms)`))
