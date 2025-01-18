@@ -34,21 +34,67 @@ read_data <- function() {
         ungroup()
 }
 
-plot_data <- function(completed_data, column, time_limit_hours = 1) {
-    completed_data %>%
-        filter(!is.na(time_hm)) %>%
-        filter(abs(treatment_timedelta) < lubridate::duration(time_limit_hours, units = "hour")) %>%
+treatment_timedelta_str <- "time before/after treatment"
+treatment_colors <- c("A" = "#00BFC4", "B" = "#F8766D")
+
+plot_subject <- function(subject_data, column, x_limits = NULL) {
+    time_of_treatment <- subject_data %>%
+        filter(treatment_timedelta == 0) %>%
+        mutate(
+            time_str = format(time, format = "%Y-%m-%d %H:%M:%S"),
+            label = glue::glue("{treatment}: {time_str}")
+        )
+    legend_labels <- setNames(time_of_treatment$label, time_of_treatment$treatment)
+    subject_data %>%
+        mutate(treatment = fct_reorder(treatment, time)) %>%
         ggplot(aes(x = treatment_timedelta, colour = treatment)) +
         geom_vline(xintercept = 0) +
         geom_point(aes(y = {{ column }})) +
-        facet_grid(rows = vars(subject)) +
-        scale_x_time() +
-        xlab("time before/after treatment")
+        scale_color_manual(values = treatment_colors, labels = legend_labels) +
+        scale_x_time(limits = x_limits) +
+        xlab(treatment_timedelta_str)
+}
+
+plot_data <- function(completed_data, column, time_limit_hours = 1, title_space = 0.05) {
+    filtered_data <- completed_data %>%
+        filter(!is.na(time_hm)) %>%
+        filter(abs(treatment_timedelta) < lubridate::duration(time_limit_hours, units = "hour"))
+    x_limits <- c(
+        lubridate::duration(min(filtered_data$treatment_timedelta, na.rm = TRUE)),
+        lubridate::duration(max(filtered_data$treatment_timedelta, na.rm = TRUE))
+    )
+    plot_list <- filtered_data %>%
+        group_by(subject) %>%
+        group_map(function(subject_data, grp_vars) {
+            plot_subject(subject_data, {{ column }}, x_limits = x_limits) +
+                labs(subtitle = grp_vars$subject) +
+                theme(
+                    axis.title.x = element_blank(),
+                    axis.title.y = element_blank()
+                )
+        })
+    facets_plot <- cowplot::plot_grid(plotlist = plot_list, ncol = 1, align = "h")
+    y_axis_name <- deparse(substitute(column))
+    cowplot::ggdraw() +
+        cowplot::draw_label(y_axis_name, x = title_space / 2, y = 0.5, angle = 90, vjust = 1, hjust = 0.5, size = 10) +
+        cowplot::draw_label(treatment_timedelta_str, x = 0.4, y = title_space / 2, vjust = 0, hjust = 0.5, size = 10) +
+        cowplot::draw_plot(
+            facets_plot,
+            x = title_space, y = title_space,
+            width = 1 - title_space, height = 1 - title_space
+        )
+}
+
+timeseries_columns <- c("MAP, PP	Adem freq	Hart freq")
+plot_all_timeseries <- function(completed_data) {
+
 }
 
 completed_data <- read_data()
 # plot_data(completed_data, column = `AFCL  (ms)`)
-plot_data(completed_data, column = `Syst BP`)
+# plot_data(completed_data, column = `Syst BP`)
+plot <- plot_data(completed_data, column = `Dias BP`)
+print(plot)
 
 # time_series <- completed_data %>%
 #     filter(!is.na(time_hm)) %>%
