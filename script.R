@@ -1,3 +1,4 @@
+here::i_am("script.R")
 library(tidyverse)
 
 read_data <- function() {
@@ -91,11 +92,15 @@ plot_data <- function(completed_data, column, time_limit_hours = 1, title_space 
 }
 
 timeseries_columns <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
+out_dpath <- here::here("output_data")
+dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
 
-plot_all_timeseries <- function(completed_data, time_limit_hours = 1, title_space = 0.02) {
+plot_all_timeseries <- function(completed_data, time_limit_hours = 24, title_space = 0.02) {
+    completed_data <- completed_data %>%
+        filter(!if_all(all_of(timeseries_columns), is.na))
     map(timeseries_columns, function(timeseries_column) {
         plot <- plot_data(completed_data, timeseries_column, time_limit_hours, title_space)
-        ggsave(glue::glue("/tmp/paarden_plot_{timeseries_column}.png"), plot, width = 10, height = 12, bg = "white")
+        ggsave(glue::glue("{out_dpath}/plot_{timeseries_column}.png"), plot, width = 10, height = 12, bg = "white")
     })
 }
 
