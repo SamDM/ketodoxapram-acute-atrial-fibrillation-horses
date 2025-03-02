@@ -38,18 +38,29 @@ read_data <- function() {
 treatment_timedelta_str <- "time before/after treatment"
 treatment_colors <- c("A" = "#00BFC4", "B" = "#F8766D")
 
-plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL) {
-    time_of_treatment <- subject_data %>%
+plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL, vline_jitter = 15) {
+    time_of_first_treatment <- subject_data %>%
         filter(treatment_timedelta == 0) %>%
         mutate(
             time_str = format(time, format = "%Y-%m-%d %H:%M:%S"),
             label = glue::glue("{treatment}: {time_str}")
         )
-    legend_labels <- setNames(time_of_treatment$label, time_of_treatment$treatment)
+    time_of_treatment_data <- subject_data %>%
+        filter(`Tijdstip Fysio. P.` == -1) %>%
+        mutate(treatment_timedelta = ifelse(
+            treatment == "A",
+            treatment_timedelta - vline_jitter,
+            treatment_timedelta + vline_jitter
+        ))
+    legend_labels <- setNames(time_of_first_treatment$label, time_of_first_treatment$treatment)
     subject_data %>%
         mutate(treatment = fct_reorder(treatment, time)) %>%
         ggplot(aes(x = treatment_timedelta, colour = treatment)) +
-        geom_vline(xintercept = 0) +
+        geom_vline(
+            aes(xintercept = treatment_timedelta, colour = treatment),
+            data = time_of_treatment_data,
+            show.legend = FALSE
+        ) +
         geom_point(aes(y = {{ column }})) +
         scale_color_manual(values = treatment_colors, labels = legend_labels) +
         scale_x_time(limits = x_limits) +
