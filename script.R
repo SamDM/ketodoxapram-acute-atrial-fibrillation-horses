@@ -4,12 +4,14 @@ library(tidyverse)
 read_data <- function() {
     raw_data <- read_tsv("raw_data.tsv", show_col_types = FALSE)
     raw_data %>%
+        # cleanup column names and time format
         rename(subject = `...1`) %>%
         mutate(
             time_hm = lubridate::hm(str_replace(`Tijdstip exact`, "u", ":"), quiet = TRUE),
             time_date = lubridate::dmy(`Datum`),
             time = time_date + time_hm
         ) %>%
+        # assign treatment window per subject
         group_by(subject) %>%
         mutate(
             time_a = ifelse(`Product A/B` == "A", time, NA),
@@ -32,10 +34,15 @@ read_data <- function() {
         ) %>%
         fill(treatment, .direction = "downup") %>%
         mutate(treatment = ifelse(is.na(time_hm), NA, treatment)) %>%
-        ungroup()
+        ungroup() %>%
+        # calculate time since last dose injection per subject
+        group_by(subject, treatment) %>%
+        mutate(time_last_dose = lubridate::as_datetime(ifelse(`Tijdstip Fysio. P.` == -1, time, NA))) %>%
+        fill(time_last_dose, .direction = "down") %>%
+        mutate(last_dose_timedelta = time - time_last_dose)
 }
 
-treatment_timedelta_str <- "time before/after treatment"
+first_dose_timedelta_str <- "time before/after first dose"
 treatment_colors <- c("A" = "#00BFC4", "B" = "#F8766D")
 
 plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL, vline_jitter = 15) {
@@ -65,7 +72,7 @@ plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL,
         scale_color_manual(values = treatment_colors, labels = legend_labels) +
         scale_x_time(limits = x_limits) +
         scale_y_continuous(limits = y_limits) +
-        xlab(treatment_timedelta_str)
+        xlab(first_dose_timedelta_str)
 }
 
 plot_data <- function(completed_data, column, time_limit_hours = 1, title_space = 0.05) {
@@ -84,7 +91,11 @@ plot_data <- function(completed_data, column, time_limit_hours = 1, title_space 
         group_by(subject) %>%
         group_map(function(subject_data, grp_vars) {
             plot_subject(subject_data, .data[[column]], x_limits = x_limits, y_limits = y_limits) +
-                labs(subtitle = grp_vars$subject) +
+                annotate("text",
+                    x = Inf, y = Inf,
+                    hjust = 1.0, vjust = 1.5,
+                    label = glue::glue("{grp_vars$subject} "),
+                ) +
                 theme(
                     axis.title.x = element_blank(),
                     axis.title.y = element_blank()
@@ -99,7 +110,7 @@ plot_data <- function(completed_data, column, time_limit_hours = 1, title_space 
             width = 1 - title_space, height = 1 - title_space
         ) +
         cowplot::draw_label(y_axis_name, x = title_space / 2, y = 0.5, angle = 90, vjust = 1, hjust = 0.5, size = 10) +
-        cowplot::draw_label(treatment_timedelta_str, x = 0.4, y = title_space / 2, vjust = 0, hjust = 0.5, size = 10)
+        cowplot::draw_label(first_dose_timedelta_str, x = 0.4, y = title_space / 2, vjust = 0, hjust = 0.5, size = 10)
 }
 
 timeseries_columns <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
