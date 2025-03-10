@@ -1,5 +1,7 @@
 here::i_am("script.R")
 library(tidyverse)
+options(width = Sys.getenv("COLUMNS"))
+
 
 read_data <- function() {
     raw_data <- read_tsv("raw_data.tsv", show_col_types = FALSE)
@@ -39,7 +41,8 @@ read_data <- function() {
         group_by(subject, treatment) %>%
         mutate(time_last_dose = lubridate::as_datetime(ifelse(`Tijdstip Fysio. P.` == -1, time, NA))) %>%
         fill(time_last_dose, .direction = "down") %>%
-        mutate(last_dose_timedelta = time - time_last_dose)
+        mutate(last_dose_timedelta = time - time_last_dose) %>%
+        ungroup()
 }
 
 first_dose_timedelta_str <- "time before/after first dose"
@@ -54,11 +57,7 @@ plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL,
         )
     time_of_treatment_data <- subject_data %>%
         filter(`Tijdstip Fysio. P.` == -1) %>%
-        mutate(treatment_timedelta = ifelse(
-            treatment == "A",
-            treatment_timedelta - vline_jitter,
-            treatment_timedelta + vline_jitter
-        ))
+        arrange(treatment, treatment_timedelta)
     legend_labels <- setNames(time_of_first_treatment$label, time_of_first_treatment$treatment)
     subject_data %>%
         mutate(treatment = fct_reorder(treatment, time)) %>%
@@ -66,6 +65,12 @@ plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL,
         geom_vline(
             aes(xintercept = treatment_timedelta, colour = treatment),
             data = time_of_treatment_data,
+            show.legend = FALSE
+        ) +
+        geom_vline(
+            aes(xintercept = treatment_timedelta, colour = treatment),
+            data = time_of_treatment_data %>% filter(treatment == "A"),
+            linetype = "44",
             show.legend = FALSE
         ) +
         geom_point(aes(y = {{ column }})) +
@@ -126,6 +131,50 @@ plot_all_timeseries <- function(completed_data, time_limit_hours = 24, title_spa
     })
 }
 
+get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
+    completed_data %>%
+        select(subject, treatment, time, treatment_timedelta, last_dose_timedelta, measurement = all_of(column)) %>%
+        filter(!if_any(c(treatment, treatment_timedelta, measurement), is.na)) %>%
+        filter(abs(treatment_timedelta) < lubridate::duration(time_limit_hours, units = "hour")) %>%
+        mutate(
+            subject = as_factor(subject),
+            treatment_a_applied = ifelse(treatment == "A" & treatment_timedelta > 0, 1, 0),
+            treatment_b_applied = ifelse(treatment == "B" & treatment_timedelta > 0, 1, 0),
+        ) %>%
+        group_by(subject) %>%
+        mutate(time_minute = as.double(time - min(time)) / 60) %>%
+        ungroup()
+}
+
 completed_data <- read_data()
-plot_all_timeseries(completed_data)
 # plot_data(completed_data, column = timeseries_columns[1])
+# plot_all_timeseries(completed_data)
+
+syst_bp_data <- get_dataset_for(completed_data, column = "Syst BP")
+# nlme::groupedData(syst_bp_data)
+my_model <- nlme::lme(measurement ~ 1, data = nlme::groupedData(measurement ~ 1 | subject, syst_bp_data))
+my_model <- nlme::lme(
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied,
+    random = ~ 1 | subject,
+    data = nlme::groupedData(measurement ~ 1 | subject, syst_bp_data)
+)
+my_model <- nlme::lme(
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied,
+    random = ~ 1 | subject,
+    correlation = nlme::corCAR1(0.1, ~ time_minute),
+    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(syst_bp_data)),
+)
+
+plot(my_model)
+summary(my_model)
+plot(nlme::intervals(my_model))
+nlme::augPred(my_model)
+predict(my_model)
+predict(my_model, level=0)
+predict(my_model, level=1)
+predict(my_model, level=c(0, 1))
+predict(my_model, level=c(0, 1), asList=True)
+nlme::random.effects(my_model)
+nlme::pre
+# nlme::lme(travel ~ 1, )
+# nlme::Rail
