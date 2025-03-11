@@ -1,7 +1,5 @@
-here::i_am("script.R")
+# here::i_am("script.R")
 library(tidyverse)
-options(width = Sys.getenv("COLUMNS"))
-
 
 read_data <- function() {
     raw_data <- read_tsv("raw_data.tsv", show_col_types = FALSE)
@@ -125,9 +123,9 @@ dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
 plot_all_timeseries <- function(completed_data, time_limit_hours = 24, title_space = 0.02) {
     completed_data <- completed_data %>%
         filter(!if_all(all_of(timeseries_columns), is.na))
-    map(timeseries_columns, function(timeseries_column) {
-        plot <- plot_data(completed_data, timeseries_column, time_limit_hours, title_space)
-        ggsave(glue::glue("{out_dpath}/plot_{timeseries_column}.png"), plot, width = 10, height = 12, bg = "white")
+    imap(setNames(timeseries_columns, timeseries_columns), function(foo, timeseries_column) {
+        plot_data(completed_data, timeseries_column, time_limit_hours, title_space)
+        # ggsave(glue::glue("{out_dpath}/plot_{timeseries_column}.png"), plot, width = 10, height = 12, bg = "white")
     })
 }
 
@@ -149,32 +147,3 @@ get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
 completed_data <- read_data()
 # plot_data(completed_data, column = timeseries_columns[1])
 # plot_all_timeseries(completed_data)
-
-syst_bp_data <- get_dataset_for(completed_data, column = "Syst BP")
-# nlme::groupedData(syst_bp_data)
-my_model <- nlme::lme(measurement ~ 1, data = nlme::groupedData(measurement ~ 1 | subject, syst_bp_data))
-my_model <- nlme::lme(
-    measurement ~ 1 + treatment_a_applied + treatment_b_applied,
-    random = ~ 1 | subject,
-    data = nlme::groupedData(measurement ~ 1 | subject, syst_bp_data)
-)
-my_model <- nlme::lme(
-    measurement ~ 1 + treatment_a_applied + treatment_b_applied,
-    random = ~ 1 | subject,
-    correlation = nlme::corCAR1(0.1, ~ time_minute),
-    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(syst_bp_data)),
-)
-
-plot(my_model)
-summary(my_model)
-plot(nlme::intervals(my_model))
-nlme::augPred(my_model)
-predict(my_model)
-predict(my_model, level=0)
-predict(my_model, level=1)
-predict(my_model, level=c(0, 1))
-predict(my_model, level=c(0, 1), asList=True)
-nlme::random.effects(my_model)
-nlme::pre
-# nlme::lme(travel ~ 1, )
-# nlme::Rail

@@ -1,0 +1,73 @@
+---
+title: "analysis"
+---
+
+```{r include=FALSE}
+here::i_am("analysis.Rmd")
+script_path <- here::here()
+source(file.path(script_path, "script.R"))
+```
+
+# Data overview {.tabset}
+
+```{r include=FALSE, cache=TRUE}
+all_ts <- plot_all_timeseries(completed_data)
+```
+
+```{r echo=FALSE, results='asis', fig.width=10, fig.height=8}
+for (timeseries_column in timeseries_columns) {
+    cat("\n")
+    cat("## ", timeseries_column, " \n")
+    print(all_ts[[timeseries_column]])
+    cat("\n")
+    cat("\n")
+}
+```
+
+# {-}
+
+# Analysis per variable
+
+
+```{r}
+syst_bp_data <- get_dataset_for(completed_data, column = "Syst BP")
+print(syst_bp_data)
+```
+```{r}
+my_model <- nlme::lme(
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied,
+    random = ~ 1 | subject,
+    correlation = nlme::corCAR1(0.1, ~time_minute),
+    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(syst_bp_data)),
+)
+```
+
+```{r eval = FALSE, include = FALSE}
+options(width = Sys.getenv("COLUMNS"))
+my_model <- nlme::lme(measurement ~ 1, data = nlme::groupedData(measurement ~ 1 | subject, syst_bp_data))
+my_model <- nlme::lme(
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied,
+    random = ~ 1 | subject,
+    data = nlme::groupedData(measurement ~ 1 | subject, syst_bp_data)
+)
+my_model <- nlme::lme(
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied,
+    random = ~ 1 | subject,
+    correlation = nlme::corCAR1(0.1, ~time_minute),
+    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(syst_bp_data)),
+)
+
+plot(my_model)
+summary(my_model)
+plot(nlme::intervals(my_model))
+nlme::augPred(my_model)
+predict(my_model)
+predict(my_model, level = 0)
+predict(my_model, level = 1)
+predict(my_model, level = c(0, 1))
+predict(my_model, level = c(0, 1), asList = True)
+nlme::random.effects(my_model)
+nlme::pre
+# nlme::lme(travel ~ 1, )
+# nlme::Rail
+```
