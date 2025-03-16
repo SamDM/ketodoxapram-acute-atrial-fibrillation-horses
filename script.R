@@ -136,8 +136,13 @@ get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
         filter(abs(treatment_timedelta) < lubridate::duration(time_limit_hours, units = "hour")) %>%
         mutate(
             subject = as_factor(subject),
-            treatment_a_applied = ifelse(treatment == "A" & treatment_timedelta > 0, 1, 0),
-            treatment_b_applied = ifelse(treatment == "B" & treatment_timedelta > 0, 1, 0),
+            treatment_applied = treatment_timedelta > 0,
+            treatment_a_applied = ifelse(treatment == "A" & treatment_applied > 0, 1, 0),
+            treatment_b_applied = ifelse(treatment == "B" & treatment_applied > 0, 1, 0),
+        ) %>%
+        mutate(
+            shock = 60 <= last_dose_timedelta & last_dose_timedelta <= 240,
+            shock = replace_na(shock, FALSE)
         ) %>%
         group_by(subject) %>%
         mutate(time_minute = as.double(time - min(time)) / 60) %>%

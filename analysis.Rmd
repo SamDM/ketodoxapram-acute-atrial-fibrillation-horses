@@ -4,17 +4,21 @@ title: "analysis"
 
 ```{r include=FALSE}
 here::i_am("analysis.Rmd")
+library(nlme)
+
 script_path <- here::here()
 source(file.path(script_path, "script.R"))
+
+options(dplyr.width = 10000)
 ```
 
 # Data overview {.tabset}
 
-```{r include=FALSE, cache=TRUE}
+```{r cache=TRUE, include=FALSE}
 all_ts <- plot_all_timeseries(completed_data)
 ```
 
-```{r echo=FALSE, results='asis', fig.width=10, fig.height=8}
+```{r cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
 for (timeseries_column in timeseries_columns) {
     cat("\n")
     cat("## ", timeseries_column, " \n")
@@ -28,18 +32,111 @@ for (timeseries_column in timeseries_columns) {
 
 # Analysis per variable
 
+## Syst BP
 
-```{r}
-syst_bp_data <- get_dataset_for(completed_data, column = "Syst BP")
-print(syst_bp_data)
+Full model:
+
+- Fixed effects for intercept and both treatments, as well short-term effect of both treatments (shock).
+- Random effects for intercept and both treatments per subject (too little data to fit random effect for shock)
+- Temporal autocorrelation of residuals per subject
+
+```{r echo=FALSE}
+data_systbp <- get_dataset_for(completed_data, column = "Syst BP")
+# print(data_systbp)
 ```
 ```{r}
-my_model <- nlme::lme(
-    measurement ~ 1 + treatment_a_applied + treatment_b_applied,
-    random = ~ 1 | subject,
-    correlation = nlme::corCAR1(0.1, ~time_minute),
-    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(syst_bp_data)),
+model_systb_full <- nlme::lme(
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock:treatment_a_applied + shock:treatment_b_applied,
+    random = ~ 1 + treatment_a_applied + treatment_b_applied | subject,
+    correlation = nlme::corCAR1(0.1, ~ time_minute | subject),
+    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(data_systbp)),
 )
+print(summary(model_systb_full))
+```
+
+Treatment A has no significant effect, perhaps it can be dropped.
+Lets first try to drop the random term.
+
+```{r}
+model_systb_0 <- update(
+    model_systb_full,
+    random = ~ 1 + treatment_b_applied | subject
+)
+print(summary(model_systb_0))
+anova(model_systb_full, model_systb_0)
+```
+
+It seems like the random term for treatment A is somewhat important to explain
+the data. Let's see if we can drop the fixed-effect only.
+
+```{r}
+model_systb_full_ml <- update(
+    model_systb_full,
+    method = "ML"
+)
+model_systb_1_ml <- update(
+    model_systb_full_ml,
+    measurement ~ 1 + treatment_b_applied + shock:treatment_b_applied,
+)
+print(summary(model_systb_1_ml))
+anova(model_systb_full_ml, model_systb_1_ml)
+```
+
+Treatment A appears to not have a significant _systematic_ effect (i.e. no effect across subjects).
+Instead, each subject seems to react to treatment A, but the reaction is unpredictable for a given subject.
+
+We should also test if the random term for treatment B is needed:
+
+```{r}
+model_systb_1 <- update(
+    model_systb_full,
+    measurement ~ 1 + treatment_b_applied + shock:treatment_b_applied,
+)
+model_systb_2 <- update(
+    model_systb_1,
+    random = ~ 1 + treatment_a_applied | subject
+)
+anova(model_systb_1, model_systb_2)
+```
+So no, a random term for treatment B is not needed.
+
+Another thing to test is wether the autocorrelation effect is needed.
+```{r}
+model_systb_3 <- update(
+    model_systb_2,
+    correlation = NULL,
+)
+print(summary(model_systb_3))
+anova(model_systb_3, model_systb_2)
+```
+
+Yes, a significant amount of variation is explained by autocorrelation.
+
+This means, `model_systb_2` is our "final" model.
+I.e.:
+
+- There is significant baseline variation in `Syst BP` among subjects.
+- Treatment A has an unpredictable but relatively small effect effect.
+- Treatment B has a predictable strong increase on the value of `Syst BP`:
+    - A lasting increase by 20.6.
+    - Very strong increase of 34.4 (20.6 + 13.8) in the first few minutes.
+
+```{r}
+print(summary(model_systb_2))
+```
+
+```{r, eval=FALSE, include=FALSE}
+# See if a single random effect shared between treatment A and B can explain the variation
+model_systb_4_ml <- nlme::lme(
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock:treatment_a_applied + shock:treatment_b_applied,
+    # random = pdDiag(~ 1 + treatment_a_applied + treatment_b_applied),
+    random = ~ 1 + treatment_applied | subject,
+    correlation = nlme::corCAR1(0.1, ~ time_minute | subject),
+    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(data_systbp)),
+    method = "ML",
+)
+print(summary(model_systb_4_ml))
+anova(model_systb_full_ml, model_systb_4_ml)  # no, you need both
 ```
 
 ```{r eval = FALSE, include = FALSE}
