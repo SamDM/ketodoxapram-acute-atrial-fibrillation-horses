@@ -117,7 +117,7 @@ I.e.:
 
 - There is significant baseline variation in `Syst BP` among subjects.
 - Treatment A has an unpredictable but relatively small effect effect.
-- Treatment B has a predictable strong increase on the value of `Syst BP`:
+- Treatment B has the effect of a predictable strong increase on the value of `Syst BP`:
     - A lasting increase by 20.6.
     - Very strong increase of 34.4 (20.6 + 13.8) in the first few minutes.
 
@@ -138,6 +138,25 @@ model_systb_4_ml <- nlme::lme(
 print(summary(model_systb_4_ml))
 anova(model_systb_full_ml, model_systb_4_ml)  # no, you need both
 ```
+
+Let's plot the model predictions on the existing data.
+These predictions include the point-estimates of the random offsets per subject.
+
+```{r include=FALSE}
+preds_systbp_tmp <- nlraa::predict_nlme(model_systb_2, interval = "conf", plevel = 1)
+preds_systbp <- bind_cols(select(data_systbp, subject, treatment, time, treatment_timedelta), preds_systbp_tmp)
+plot_systbp_pred <- plot_data(completed_data, "Syst BP", bands_tbbl = preds_systbp)
+```
+
+```{r echo=FALSE, fig.width=10, fig.height=12}
+plot_systbp_pred
+```
+
+
+
+
+
+
 
 ```{r eval = FALSE, include = FALSE}
 options(width = Sys.getenv("COLUMNS"))

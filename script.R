@@ -46,7 +46,9 @@ read_data <- function() {
 first_dose_timedelta_str <- "time before/after first dose"
 treatment_colors <- c("A" = "#00BFC4", "B" = "#F8766D")
 
-plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL, vline_jitter = 15) {
+plot_subject <- function(subject_data, column,
+                         x_limits = NULL, y_limits = NULL,
+                         bands_tbbl_subject = NULL) {
     time_of_first_treatment <- subject_data %>%
         filter(treatment_timedelta == 0) %>%
         mutate(
@@ -57,9 +59,17 @@ plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL,
         filter(`Tijdstip Fysio. P.` == -1) %>%
         arrange(treatment, treatment_timedelta)
     legend_labels <- setNames(time_of_first_treatment$label, time_of_first_treatment$treatment)
-    subject_data %>%
-        mutate(treatment = fct_reorder(treatment, time)) %>%
-        ggplot(aes(x = treatment_timedelta, colour = treatment)) +
+    subject_data <- subject_data %>%
+        mutate(treatment = fct_reorder(treatment, time))
+    p <- ggplot(aes(x = treatment_timedelta, colour = treatment), data = subject_data)
+    if (!is.null(bands_tbbl_subject)) {
+        bands_tbbl_subject <- bands_tbbl_subject %>%
+            mutate(treatment = fct_reorder(treatment, time))
+        p <- p +
+            geom_ribbon(aes(ymin = `Q2.5`, ymax = `Q97.5`, fill = treatment), data = bands_tbbl_subject, alpha = 0.3, color=NA) +
+            geom_line(aes(y = Estimate), data = bands_tbbl_subject)
+    }
+    p <- p +
         geom_vline(
             aes(xintercept = treatment_timedelta, colour = treatment),
             data = time_of_treatment_data,
@@ -73,12 +83,13 @@ plot_subject <- function(subject_data, column, x_limits = NULL, y_limits = NULL,
         ) +
         geom_point(aes(y = {{ column }})) +
         scale_color_manual(values = treatment_colors, labels = legend_labels) +
+        scale_fill_manual(values = treatment_colors, labels = legend_labels) +
         scale_x_time(limits = x_limits) +
         scale_y_continuous(limits = y_limits) +
         xlab(first_dose_timedelta_str)
 }
 
-plot_data <- function(completed_data, column, time_limit_hours = 1, title_space = 0.05) {
+plot_data <- function(completed_data, column, time_limit_hours = 24, title_space = 0.05, bands_tbbl = NULL) {
     filtered_data <- completed_data %>%
         filter(!is.na(time_hm)) %>%
         filter(abs(treatment_timedelta) < lubridate::duration(time_limit_hours, units = "hour"))
@@ -93,7 +104,16 @@ plot_data <- function(completed_data, column, time_limit_hours = 1, title_space 
     plot_list <- filtered_data %>%
         group_by(subject) %>%
         group_map(function(subject_data, grp_vars) {
-            plot_subject(subject_data, .data[[column]], x_limits = x_limits, y_limits = y_limits) +
+            if (!is.null(bands_tbbl)) {
+                bands_tbbl_subject <- bands_tbbl %>% filter(subject == grp_vars$subject)
+            } else {
+                bands_tbbl_subject <- NULL
+            }
+            plot_subject(
+                subject_data, .data[[column]],
+                x_limits = x_limits, y_limits = y_limits,
+                bands_tbbl_subject = bands_tbbl_subject
+            ) +
                 annotate("text",
                     x = Inf, y = Inf,
                     hjust = 1.0, vjust = 1.5,
@@ -121,9 +141,7 @@ out_dpath <- here::here("output_data")
 dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
 
 plot_all_timeseries <- function(completed_data, time_limit_hours = 24, title_space = 0.02) {
-    completed_data <- completed_data %>%
-        filter(!if_all(all_of(timeseries_columns), is.na))
-    imap(setNames(timeseries_columns, timeseries_columns), function(foo, timeseries_column) {
+    imap(setNames(timeseries_columns, timeseries_columns), function(notused, timeseries_column) {
         plot_data(completed_data, timeseries_column, time_limit_hours, title_space)
         # ggsave(glue::glue("{out_dpath}/plot_{timeseries_column}.png"), plot, width = 10, height = 12, bg = "white")
     })
@@ -149,6 +167,8 @@ get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
         ungroup()
 }
 
-completed_data <- read_data()
+completed_data_all <- read_data()
+completed_data <- completed_data_all %>%
+    filter(!if_all(all_of(timeseries_columns), is.na))
 # plot_data(completed_data, column = timeseries_columns[1])
 # plot_all_timeseries(completed_data)
