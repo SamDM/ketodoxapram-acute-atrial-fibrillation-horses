@@ -1,5 +1,11 @@
 ---
 title: "analysis"
+output:
+  html_document:
+    toc: true
+    toc_float: true
+    toc_collapsed: false
+    toc_depth: 3
 ---
 
 ```{r include=FALSE}
@@ -28,11 +34,11 @@ for (timeseries_column in timeseries_columns) {
 }
 ```
 
-# {-}
-
 # Analysis per variable
 
 ## Syst BP
+
+### Testing modelling options
 
 Full model:
 
@@ -41,10 +47,14 @@ Full model:
 - Temporal autocorrelation of residuals per subject
 
 ```{r echo=FALSE}
-data_systbp <- get_dataset_for(completed_data, column = "Syst BP")
-# print(data_systbp)
+cache_systbp <- TRUE
 ```
-```{r}
+
+```{r cache=cache_systbp, echo=FALSE}
+data_systbp <- get_dataset_for(completed_data, column = "Syst BP")
+```
+
+```{r cache=cache_systbp}
 model_systb_full <- nlme::lme(
     measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock:treatment_a_applied + shock:treatment_b_applied,
     random = ~ 1 + treatment_a_applied + treatment_b_applied | subject,
@@ -57,7 +67,7 @@ print(summary(model_systb_full))
 Treatment A has no significant effect, perhaps it can be dropped.
 Lets first try to drop the random term.
 
-```{r}
+```{r cache=cache_systbp}
 model_systb_0 <- update(
     model_systb_full,
     random = ~ 1 + treatment_b_applied | subject
@@ -69,7 +79,7 @@ anova(model_systb_full, model_systb_0)
 It seems like the random term for treatment A is somewhat important to explain
 the data. Let's see if we can drop the fixed-effect only.
 
-```{r}
+```{r cache=cache_systbp}
 model_systb_full_ml <- update(
     model_systb_full,
     method = "ML"
@@ -87,7 +97,7 @@ Instead, each subject seems to react to treatment A, but the reaction is unpredi
 
 We should also test if the random term for treatment B is needed:
 
-```{r}
+```{r cache=cache_systbp}
 model_systb_1 <- update(
     model_systb_full,
     measurement ~ 1 + treatment_b_applied + shock:treatment_b_applied,
@@ -101,7 +111,7 @@ anova(model_systb_1, model_systb_2)
 So no, a random term for treatment B is not needed.
 
 Another thing to test is wether the autocorrelation effect is needed.
-```{r}
+```{r cache=cache_systbp}
 model_systb_3 <- update(
     model_systb_2,
     correlation = NULL,
@@ -113,7 +123,8 @@ anova(model_systb_3, model_systb_2)
 Yes, a significant amount of variation is explained by autocorrelation.
 
 This means, `model_systb_2` is our "final" model.
-I.e.:
+
+### Conclusion for `Syst BP`
 
 - There is significant baseline variation in `Syst BP` among subjects.
 - Treatment A has an unpredictable but relatively small effect effect.
@@ -121,38 +132,153 @@ I.e.:
     - A lasting increase by 20.6.
     - Very strong increase of 34.4 (20.6 + 13.8) in the first few minutes.
 
-```{r}
+```{r cache=cache_systbp}
 print(summary(model_systb_2))
 ```
 
-```{r, eval=FALSE, include=FALSE}
+```{r cache=cache_systbp, eval=FALSE, include=FALSE}
 # See if a single random effect shared between treatment A and B can explain the variation
 model_systb_4_ml <- nlme::lme(
     measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock:treatment_a_applied + shock:treatment_b_applied,
-    # random = pdDiag(~ 1 + treatment_a_applied + treatment_b_applied),
     random = ~ 1 + treatment_applied | subject,
     correlation = nlme::corCAR1(0.1, ~ time_minute | subject),
     data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(data_systbp)),
     method = "ML",
 )
 print(summary(model_systb_4_ml))
-anova(model_systb_full_ml, model_systb_4_ml)  # no, you need both
+anova(model_systb_full_ml, model_systb_4_ml) # no, you need both
 ```
 
 Let's plot the model predictions on the existing data.
 These predictions include the point-estimates of the random offsets per subject.
 
-```{r include=FALSE}
+```{r cache=cache_systbp, include=FALSE}
 preds_systbp_tmp <- nlraa::predict_nlme(model_systb_2, interval = "conf", plevel = 1)
 preds_systbp <- bind_cols(select(data_systbp, subject, treatment, time, treatment_timedelta), preds_systbp_tmp)
 plot_systbp_pred <- plot_data(completed_data, "Syst BP", bands_tbbl = preds_systbp)
 ```
 
-```{r echo=FALSE, fig.width=10, fig.height=12}
+```{r cache=cache_systbp, echo=FALSE, fig.width=10, fig.height=12}
 plot_systbp_pred
 ```
 
 
+## Dias BP
+
+### Testing modelling options
+
+Full model:
+
+- Fixed effects for intercept and both treatments, as well short-term effect of both treatments (shock).
+- Random effects for intercept and both treatments per subject (too little data to fit random effect for shock)
+- Temporal autocorrelation of residuals per subject
+
+```{r echo=FALSE}
+cache_diasbp <- FALSE
+```
+
+```{r cache=cache_diasbp, echo=FALSE}
+data_diasbp <- get_dataset_for(completed_data, column = "Dias BP")
+```
+
+```{r cache=cache_diasbp}
+model_diasbp_full <- nlme::lme(
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock:treatment_a_applied + shock:treatment_b_applied,
+    random = ~ 1 + treatment_a_applied + treatment_b_applied | subject,
+    correlation = nlme::corCAR1(0.3, ~ time_minute | subject),
+    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(data_diasbp)),
+    control = nlme::lmeControl(opt = "optim")  # convergence failure with default optimizer
+)
+print(summary(model_diasbp_full))
+```
+
+Again, treatment A looks insignificant. 
+Let's try to remove the random effect first.
+
+```{r cache=cache_diasbp}
+model_diasbp_0 <- update(
+    model_diasbp_full,
+    random = ~ 1 + treatment_b_applied | subject
+)
+print(summary(model_diasbp_0))
+anova(model_diasbp_full, model_diasbp_0)
+```
+
+In this case there appears to be little evidence for a random effect on treatment A.
+The fixed effect appears mildly important.
+The shock effect for treatment A seems to be absent still,
+we'll try to drop this term next.
+
+```{r cache=cache_diasbp}
+model_diasbp_0_ml <- update(
+    model_diasbp_0,
+    method = "ML"
+)
+model_diasbp_1_ml <- update(
+    model_diasbp_0_ml,
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock:treatment_b_applied,
+)
+print(summary(model_diasbp_1_ml))
+anova(model_diasbp_0_ml, model_diasbp_1_ml)
+```
+
+Indeed, the shock effect for treatment A has no added value in the model.
+Now lets test if the random effect on treatment B is needed.
+
+```{r cache=cache_diasbp}
+model_diasbp_1 <- update(
+    model_diasbp_0,
+    measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock:treatment_b_applied,
+)
+model_diasbp_2 <- update(
+    model_diasbp_1,
+    random = ~ 1 | subject
+)
+print(summary(model_diasbp_2))
+anova(model_diasbp_1, model_diasbp_2)
+```
+
+A random effect on treatment B is justified.
+Finally, lets see if the autocorrelation structure is justified.
+Given, its relatively high value, it probably will be.
+
+```{r cache=cache_diasbp}
+model_diasbp_3 <- update(
+    model_diasbp_1,
+    correlation = NULL
+)
+print(summary(model_diasbp_3))
+anova(model_diasbp_1, model_diasbp_3)
+```
+
+As expected, it is.
+
+### Conclusion for `Dias BP`
+
+- There is significant baseline variation in `Dias BP` among subjects.
+- Treatment A has a small predictable effect of reducing `Dias BP`, but the evidence is weak.
+- Treatment B has the effect of a predictable strong increase on the value of `Dias BP`:
+    - A lasting increase by 16.3.
+    - Very strong increase of 27.7 (16.3 + 10.4) in the first few minutes.
+- Treatment B has small unpredictable effect on `Dias BP`,
+  which differs per subject with a standard deviation of 8.4.
+
+```{r}
+print(summary(model_diasbp_1))
+```
+
+Let's plot the model predictions on the existing data.
+These predictions include the point-estimates of the random offsets per subject.
+
+```{r cache=cache_diasbp, include=FALSE}
+preds_diasbp_tmp <- nlraa::predict_nlme(model_diasbp_1, interval = "conf", plevel = 1)
+preds_diasbp <- bind_cols(select(data_diasbp, subject, treatment, time, treatment_timedelta), preds_diasbp_tmp)
+plot_diasbp_pred <- plot_data(completed_data, "Dias BP", bands_tbbl = preds_diasbp)
+```
+
+```{r cache=cache_diasbp, echo=FALSE, fig.width=10, fig.height=12}
+plot_diasbp_pred
+```
 
 
 
