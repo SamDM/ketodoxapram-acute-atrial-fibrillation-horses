@@ -3,8 +3,8 @@ title: "analysis"
 output:
   html_document:
     toc: true
-    toc_float: true
-    toc_collapsed: false
+    toc_float:
+      collapsed: false
     toc_depth: 3
 ---
 
@@ -187,7 +187,7 @@ model_diasbp_full <- nlme::lme(
     random = ~ 1 + treatment_a_applied + treatment_b_applied | subject,
     correlation = nlme::corCAR1(0.3, ~ time_minute | subject),
     data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(data_diasbp)),
-    control = nlme::lmeControl(opt = "optim")  # convergence failure with default optimizer
+    control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
 )
 print(summary(model_diasbp_full))
 ```
@@ -253,7 +253,9 @@ anova(model_diasbp_1, model_diasbp_3)
 
 As expected, it is.
 
-### Conclusion for `Dias BP`
+### Preliminary conclusion for `Dias BP`
+
+<span style="color:red">warning: still incorrect conclusion</span>
 
 - There is significant baseline variation in `Dias BP` among subjects.
 - Treatment A has a small predictable effect of reducing `Dias BP`, but the evidence is weak.
@@ -279,6 +281,125 @@ plot_diasbp_pred <- plot_data(completed_data, "Dias BP", bands_tbbl = preds_dias
 ```{r cache=cache_diasbp, echo=FALSE, fig.width=10, fig.height=12}
 plot_diasbp_pred
 ```
+
+### Alternative explanation
+
+Looking at the plot, it seems like the baseline for all subjects is lower to begin with
+for treatment A.
+
+Perhaps a different structure is needed where a different baseline is allowed
+for each treatment.
+
+```{r cache=cache_diasbp}
+model_diasbp_alt_full <- nlme::lme(
+    measurement ~ 1 + treatment + treatment_a_applied + treatment_b_applied + shock:treatment_a_applied + shock:treatment_b_applied,
+    random = ~ 1 + treatment_a_applied + treatment_b_applied | subject,
+    correlation = nlme::corCAR1(0.3, ~ time_minute | subject),
+    data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(data_diasbp)),
+    control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
+)
+print(summary(model_diasbp_alt_full))
+```
+
+Again, trying to drop the random effect on A.
+
+```{r cache=cache_diasbp}
+model_diasbp_alt_0 <- update(
+    model_diasbp_alt_full,
+    random = ~ 1 + treatment_b_applied | subject,
+)
+print(summary(model_diasbp_alt_0))
+anova(model_diasbp_alt_full, model_diasbp_alt_0)
+```
+
+Again, the random effect on A appears unimportant.
+The per-treatment baseline is important and can replace the treatmentment effect of A.
+Let try to drop treatment A coefficients next.
+
+```{r cache=cache_diasbp}
+model_diasbp_alt_0_ml <- update(
+    model_diasbp_alt_0,
+    method = "ML"
+)
+model_diasbp_alt_1_ml <- update(
+    model_diasbp_alt_0_ml,
+    measurement ~ 1 + treatment + treatment_b_applied + shock:treatment_b_applied,
+)
+print(summary(model_diasbp_alt_1_ml))
+anova(model_diasbp_alt_0_ml, model_diasbp_alt_1_ml)
+```
+
+By allowing a different baseline, the effect of treatment A is completely gone.
+Let's see if the random effect on treatment B is needed.
+
+```{r cache=cache_diasbp}
+model_diasbp_alt_1 <- update(
+    model_diasbp_alt_1_ml,
+    method = "REML"
+)
+model_diasbp_alt_2 <- update(
+    model_diasbp_alt_1,
+    random = ~ 1 | subject
+)
+print(summary(model_diasbp_alt_2))
+anova(model_diasbp_alt_1, model_diasbp_alt_2)
+```
+
+Yes, we must keep the random term on treatment B.
+What about the intercept term?
+
+```{r cache=cache_diasbp}
+model_diasbp_alt_3 <- update(
+    model_diasbp_alt_1,
+    random = ~ treatment_b_applied - 1 | subject
+)
+print(summary(model_diasbp_alt_3))
+anova(model_diasbp_alt_1, model_diasbp_alt_3)
+```
+
+Yes, we must keep the random intercept.
+Finally, testing the autocorrelation term again.
+
+```{r cache=cache_diasbp}
+model_diasbp_alt_4 <- update(
+    model_diasbp_alt_1,
+    correlation = NULL
+)
+print(summary(model_diasbp_alt_4))
+anova(model_diasbp_alt_1, model_diasbp_alt_4)
+```
+
+We still need to keep the correlation term.
+
+### Conclusion for `Syst BP`
+
+- There is significant baseline variation in `Dias BP` among subjects.
+  This baseline is systematically different between treatments,
+  even before the treatment is applied.
+- Treatment B has the effect of a predictable strong increase on the value of `Dias BP`:
+    - A lasting increase by 12.8.
+    - Very strong increase of 23.3 (12.8 + 10.5) in the first few minutes.
+- Treatment B has small unpredictable effect on `Dias BP`,
+  which differs per subject with a standard deviation of 8.
+
+```{r cache=cache_diasbp}
+print(summary(model_diasbp_alt_1))
+```
+
+```{r cache=cache_diasbp, include=FALSE}
+preds_diasbp_alt_tmp <- nlraa::predict_nlme(model_diasbp_alt_1, interval = "conf", plevel = 1)
+preds_diasbp_alt <- bind_cols(select(data_diasbp, subject, treatment, time, treatment_timedelta), preds_diasbp_alt_tmp)
+plot_diasbp_pred_alt <- plot_data(completed_data, "Dias BP", bands_tbbl = preds_diasbp_alt)
+```
+
+```{r cache=cache_diasbp, echo=FALSE, fig.width=10, fig.height=12}
+plot_diasbp_pred_alt
+```
+
+
+
+
+
 
 
 
