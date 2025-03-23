@@ -66,7 +66,9 @@ plot_subject <- function(subject_data, column,
         bands_tbbl_subject <- bands_tbbl_subject %>%
             mutate(treatment = fct_reorder(treatment, time))
         p <- p +
-            geom_ribbon(aes(ymin = `Q2.5`, ymax = `Q97.5`, fill = treatment), data = bands_tbbl_subject, alpha = 0.3, color=NA) +
+            geom_ribbon(aes(ymin = `Q2.5`, ymax = `Q97.5`, fill = treatment),
+                data = bands_tbbl_subject, alpha = 0.3, color = NA
+            ) +
             geom_line(aes(y = Estimate), data = bands_tbbl_subject)
     }
     p <- p +
@@ -161,6 +163,9 @@ get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
         mutate(
             shock = 60 <= last_dose_timedelta & last_dose_timedelta <= 240,
             shock = replace_na(shock, FALSE)
+        ) %>%
+        mutate(
+            run = fct_inorder(str_c(subject, treatment, sep = "."))
         ) %>%
         group_by(subject) %>%
         mutate(time_minute = as.double(time - min(time)) / 60) %>%
