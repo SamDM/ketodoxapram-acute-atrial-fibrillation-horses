@@ -87,7 +87,8 @@ plot_subject <- function(subject_data, column,
         scale_color_manual(values = treatment_colors, labels = legend_labels) +
         scale_fill_manual(values = treatment_colors, labels = legend_labels) +
         scale_x_time(limits = x_limits) +
-        scale_y_continuous(limits = y_limits) +
+        scale_y_continuous() +
+        coord_cartesian(ylim = y_limits) +
         xlab(first_dose_timedelta_str)
 }
 
