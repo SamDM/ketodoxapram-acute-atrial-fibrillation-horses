@@ -31,7 +31,7 @@ div.row>div:not(div+div) {
 
 
 ```{r include=FALSE}
-here::i_am("analysis.Rmd")
+here::i_am("analysis1.Rmd")
 library(nlme)
 
 script_path <- here::here()
