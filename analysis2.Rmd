@@ -1,0 +1,46 @@
+---
+title: "analysis"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 3
+---
+
+```{css, echo=FALSE}
+/* CSS width changes */
+
+/* Entire page - make wider, default setting is much too narrow */
+/* https://stackoverflow.com/questions/38367392/override-rmarkdown-theme-in-order-to-change-html-page-width/54348996#54348996 */
+div.main-container {
+  width: 1400px !important;
+}
+/* TOC column - move to left edge */
+/* https://medium.com/@TheAtlasTeam/fixed-width-sidebars-in-bootstrap-6bd83db75669 */
+div.row>div:not(div+div) {
+  position: fixed;
+  left: 0px;
+}
+/* TOC container within the TOC column - make narrower */
+#TOC {
+  max-width: 340px !important;
+  width: 340px !important;
+}
+```
+
+
+```{r include=FALSE}
+here::i_am("analysis1.Rmd")
+library(nlme)
+
+script_path <- here::here()
+source(file.path(script_path, "script.R"))
+
+options(dplyr.width = 10000)
+```
+
+```{r}
+data_afcl <- get_dataset_for(completed_data, column = "AFCL  (ms)")
+do_full_model_analysis(data_afcl)
+```

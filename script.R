@@ -163,14 +163,65 @@ get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
         ) %>%
         mutate(
             shock = 60 <= last_dose_timedelta & last_dose_timedelta <= 240,
-            shock = replace_na(shock, FALSE)
+            shock = replace_na(shock, FALSE),
+            shock_a = treatment_a_applied & shock,
+            shock_b = treatment_b_applied & shock,
         ) %>%
         mutate(
             run = fct_inorder(str_c(subject, treatment, sep = "."))
         ) %>%
         group_by(subject) %>%
         mutate(time_minute = as.double(time - min(time)) / 60) %>%
+        mutate(measurement_name = column) %>%
         ungroup()
+}
+
+do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
+    # model difference between
+    # - treatment A and intercept
+    # - treatment B and intercept
+    model_full <- nlme::lme(
+        measurement ~ 1 + treatment_a_applied + treatment_b_applied +
+            shock_a + shock_b,
+        random = list(subject = ~ treatment_a_applied + treatment_b_applied - 1, run = ~1),
+        correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
+        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(processed_data)),
+        control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
+    )
+
+    # model difference between
+    # - any treatment and intercept
+    # - treatment A and B
+    model_full_alt <- nlme::lme(
+        measurement ~ 1 + treatment_applied + treatment_b_applied +
+            shock_a + shock_b,
+        random = list(subject = ~ treatment_a_applied + treatment_b_applied - 1, run = ~1),
+        correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
+        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(processed_data)),
+        control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
+    )
+
+    # Both models above are equivalent,
+    # i.e. they predict the same values and confidence intervals.
+    # But by specifying the model differently,
+    # we can get a direct estimate of the difference between treatment A and B.
+
+    # Below, we extract all coefficients from the first model,
+    # and insert one row for the difference between treatment A and B,
+    # taken from the second model.
+    # All other coefficients of the second model are numerically identical to the first model,
+    # so there is no need to repeat them.
+
+    model_full_summary <- summary(model_full)
+    tbbl <- as_tibble(rownames_to_column(as.data.frame(coef(model_full_summary)), var = "coefficient"))
+
+    tbbl_alt <- as_tibble(rownames_to_column(as.data.frame(coef(summary(model_full_alt))), var = "coefficient")) %>%
+        filter(coefficient == "treatment_b_applied") %>%
+        mutate(coefficient = "treatment_b_versus_a")
+    tbbl <- bind_rows(tbbl, tbbl_alt)
+    tbbl %>%
+        mutate(measurement = unique(processed_data$measurement_name)) %>%
+        select(measurement, everything())
 }
 
 completed_data_all <- read_data()
@@ -178,3 +229,17 @@ completed_data <- completed_data_all %>%
     filter(!if_all(all_of(timeseries_columns), is.na))
 # plot_data(completed_data, column = timeseries_columns[1])
 # plot_all_timeseries(completed_data)
+
+
+#####
+
+# data_afcl <- get_dataset_for(completed_data, column = "AFCL  (ms)")
+# print(do_full_model_analysis(data_afcl))
+
+map(timeseries_columns, function(column) {
+    processed_data <- get_dataset_for(completed_data, column = column)
+    do_full_model_analysis(processed_data)
+})
+
+# TODO: higher p-values for treatment B vs A is due to having less comparison points?
+# No, because there should
