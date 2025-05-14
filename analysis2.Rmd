@@ -48,12 +48,12 @@ Each variable is modelled independently by two models:
  1. Any treatment versus baseline
     $$
     y_i = \beta_I + \beta_{t_a} t_a + \beta_{t_b} t_b + \beta_{s_a} s_a + \beta_{s_b} s_b
-      + b_{I, s_i, t_i} + b_{t_a,s_i} + b_{t_b,s_i} + \sigma_i
+      + b_{I, p_i, t_i} + b_{t_a,p_i} t_a + b_{t_b,p_i} t_b + \sigma_i
     $$
  2. Treatment B versus treatment A
     $$
     y_i = \beta_I + \beta_{t} t + \beta_{t_b} t_b + \beta_{s} s + \beta_{s_b} s_b
-      + b_{I, s_i, t_i} + b_{t,s_i} + b_{t_b,s_i} + \sigma_i
+      + b_{I, p_i, t_i} + b_{t,p_i} t_a + b_{t_b,p_i} t_b + \sigma_i
     $$
 
 We will run the full mixed-effects model on all 7 variables.
