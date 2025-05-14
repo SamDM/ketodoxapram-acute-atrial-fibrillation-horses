@@ -40,6 +40,22 @@ source(file.path(script_path, "script.R"))
 options(dplyr.width = 10000)
 ```
 
+# Model formulation
+
+We use the following mixed-effects models for each measured variable.
+Each variable is modelled independently by two models:
+
+ 1. Any treatment versus baseline
+    $$
+    y_i = \beta_I + \beta_{t_a} t_a + \beta_{t_b} t_b + \beta_{s_a} s_a + \beta_{s_b} s_b
+      + b_{I, s_i, t_i} + b_{t_a,s_i} + b_{t_b,s_i} + \sigma_i
+    $$
+ 2. Treatment B versus treatment A
+    $$
+    y_i = \beta_I + \beta_{t} t + \beta_{t_b} t_b + \beta_{s} s + \beta_{s_b} s_b
+      + b_{I, s_i, t_i} + b_{t,s_i} + b_{t_b,s_i} + \sigma_i
+    $$
+
 We will run the full mixed-effects model on all 7 variables.
 See the `script.R` file for the full model analysis function.
 
@@ -57,6 +73,7 @@ results <- map(timeseries_columns, function(column) {
     )
 })
 plots <- map(results, "plot") # a list of all figures
+models <- map(results, "model") # a list of all mixed models
 coef_tbbl <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
 data_tbbl <- bind_rows(map(results, "data")) # a tibble of all data used for modelling
 ```
@@ -93,6 +110,13 @@ for (timeseries_column in timeseries_columns) {
     cat("\n")
     cat("## ", timeseries_column, " \n")
     print(plots[[i]])
+    cat("\n")
+    cat("\n")
+    cat("````verbatim\n")
+    cat("```\n")
+    print(summary(models[[i]]))
+    cat("```\n")
+    cat("````\n")
     cat("\n")
     cat("\n")
 }

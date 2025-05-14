@@ -199,8 +199,8 @@ do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
     # - treatment A and B
     model_full_alt <- nlme::lme(
         measurement ~ 1 + treatment_applied + treatment_b_applied +
-            shock_a + shock_b,
-        random = list(subject = ~ treatment_a_applied + treatment_b_applied - 1, run = ~1),
+            shock + shock_b,
+        random = list(subject = ~ treatment + treatment_b_applied - 1, run = ~1),
         correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
         data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(processed_data)),
         control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
@@ -246,8 +246,3 @@ completed_data <- completed_data_all %>%
     filter(!if_all(all_of(timeseries_columns), is.na))
 # plot_data(completed_data, column = timeseries_columns[1])
 # plot_all_timeseries(completed_data)
-
-
-#####
-
-# TODO: higher p-values for treatment B vs A is due to having less comparison points?
