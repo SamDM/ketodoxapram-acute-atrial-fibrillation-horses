@@ -64,12 +64,17 @@ plot_subject <- function(subject_data, column,
     p <- ggplot(aes(x = treatment_timedelta, colour = treatment), data = subject_data)
     if (!is.null(bands_tbbl_subject)) {
         bands_tbbl_subject <- bands_tbbl_subject %>%
-            mutate(treatment = fct_reorder(treatment, time))
+            mutate(
+                treatment = fct_reorder(treatment, time),
+                # prevent artifical linear slopes created by ggplot interpolation,
+                # these do not exist in the model and are purely a visualization artifact
+                pred_group = fct_inorder(as.character(consecutive_id(Estimate))),
+            )
         p <- p +
-            geom_ribbon(aes(ymin = `Q2.5`, ymax = `Q97.5`, fill = treatment),
+            geom_ribbon(aes(ymin = `Q2.5`, ymax = `Q97.5`, fill = treatment, group = pred_group),
                 data = bands_tbbl_subject, alpha = 0.3, color = NA
             ) +
-            geom_line(aes(y = Estimate), data = bands_tbbl_subject)
+            geom_line(aes(y = Estimate, group = pred_group), data = bands_tbbl_subject)
     }
     p <- p +
         geom_vline(
@@ -219,9 +224,21 @@ do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
         filter(coefficient == "treatment_b_applied") %>%
         mutate(coefficient = "treatment_b_versus_a")
     tbbl <- bind_rows(tbbl, tbbl_alt)
-    tbbl %>%
+    tbbl <- tbbl %>%
         mutate(measurement = unique(processed_data$measurement_name)) %>%
         select(measurement, everything())
+    list(model = model_full, data = tbbl)
+}
+
+make_full_model_plot <- function(completed_data, processed_data, model_full) {
+    measurement_name <- unique(processed_data$measurement_name)
+    preds_tmp <- nlraa::predict_nlme(model_full, interval = "conf", plevel = 2)
+    preds <- bind_cols(
+        select(processed_data, subject, treatment, time, treatment_timedelta),
+        preds_tmp
+    )
+    plot_pred <- plot_data(completed_data, measurement_name, bands_tbbl = preds)
+    plot_pred
 }
 
 completed_data_all <- read_data()
@@ -236,10 +253,12 @@ completed_data <- completed_data_all %>%
 # data_afcl <- get_dataset_for(completed_data, column = "AFCL  (ms)")
 # print(do_full_model_analysis(data_afcl))
 
-map(timeseries_columns, function(column) {
+results <- map(timeseries_columns[1], function(column) {
     processed_data <- get_dataset_for(completed_data, column = column)
-    do_full_model_analysis(processed_data)
+    result <- do_full_model_analysis(processed_data)
+    make_full_model_plot(completed_data, processed_data, result$model)
 })
 
+print(results[[1]])
 # TODO: higher p-values for treatment B vs A is due to having less comparison points?
 # No, because there should
