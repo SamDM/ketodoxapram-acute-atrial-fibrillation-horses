@@ -40,7 +40,66 @@ source(file.path(script_path, "script.R"))
 options(dplyr.width = 10000)
 ```
 
+We will run the full mixed-effects model on all 7 variables.
+See the `script.R` file for the full model analysis function.
+
+```{r cache=TRUE, warning=FALSE}
+results <- map(timeseries_columns, function(column) {
+    cat("Processing column: ", column, "\n")
+    processed_data <- get_dataset_for(completed_data, column = column)
+    result <- do_full_model_analysis(processed_data)
+    plot <- make_full_model_plot(completed_data, processed_data, result$model)
+    list(
+        plot = plot,
+        model = result$model,
+        coefs = result$data,
+        data = processed_data
+    )
+})
+plots <- map(results, "plot") # a list of all figures
+coef_tbbl <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
+data_tbbl <- bind_rows(map(results, "data")) # a tibble of all data used for modelling
+```
+
+# Significance of treatment effects
+
+We are only interested in the treatment coefficients,
+so we will do multiple testing correction only on those.
+All other coefficients are listed as well,
+but are purely for your information.
+We make no claims about them being significantly different from 0.
+
 ```{r}
-data_afcl <- get_dataset_for(completed_data, column = "AFCL  (ms)")
-do_full_model_analysis(data_afcl)
+alpha <- 0.05
+coefs_to_test <- c("treatment_a_applied", "treatment_b_applied", "treatment_b_versus_a")
+coef_tbbl_extended <- coef_tbbl %>%
+    filter(coefficient %in% coefs_to_test) %>%
+    mutate(
+        critical_value = alpha / n(),
+        significant = `p-value` < critical_value,
+        critical_value = sprintf("%.3f (=%.3f/%.0f)", critical_value, alpha, n()),
+    ) %>%
+    select(measurement, coefficient, critical_value, significant) %>%
+    left_join(coef_tbbl, ., by = join_by(measurement, coefficient))
+print(coef_tbbl_extended, n = nrow(coef_tbbl_extended))
+```
+
+# Model plots {.tabset}
+
+```{r cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
+i <- 0
+for (timeseries_column in timeseries_columns) {
+    i <- i + 1
+    cat("\n")
+    cat("## ", timeseries_column, " \n")
+    print(plots[[i]])
+    cat("\n")
+    cat("\n")
+}
+```
+
+```{r}
+output_dpath <- file.path(here::here(), "output_data")
+write_tsv(coef_tbbl_extended, file.path(output_dpath, "coef.tsv"))
+write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
 ```

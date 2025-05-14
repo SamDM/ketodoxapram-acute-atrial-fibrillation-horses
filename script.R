@@ -250,15 +250,4 @@ completed_data <- completed_data_all %>%
 
 #####
 
-# data_afcl <- get_dataset_for(completed_data, column = "AFCL  (ms)")
-# print(do_full_model_analysis(data_afcl))
-
-results <- map(timeseries_columns[1], function(column) {
-    processed_data <- get_dataset_for(completed_data, column = column)
-    result <- do_full_model_analysis(processed_data)
-    make_full_model_plot(completed_data, processed_data, result$model)
-})
-
-print(results[[1]])
 # TODO: higher p-values for treatment B vs A is due to having less comparison points?
-# No, because there should
