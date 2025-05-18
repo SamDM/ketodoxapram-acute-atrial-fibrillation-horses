@@ -195,7 +195,7 @@ for treatment A.
 Perhaps a different structure is needed where a different baseline is allowed
 for each treatment.
 
-```{r cache=cache_diasbp}
+```{r model_diasbp_alt_full, cache=cache_diasbp}
 model_diasbp_alt_full <- nlme::lme(
     measurement ~ 1 + treatment + treatment_a_applied + treatment_b_applied +
         shock:treatment_a_applied + shock:treatment_b_applied,
@@ -307,7 +307,7 @@ plot_diasbp_pred_alt
 Random intercept per treatment x subject combination.
 Random effect on treatment per subject.
 
-```{r cache=cache_diasbp}
+```{r model_diasbp_alt1_full, cache=cache_diasbp}
 model_diasbp_alt1_full <- nlme::lme(
     measurement ~ 1 + treatment_a_applied + treatment_b_applied +
         shock:treatment_a_applied + shock:treatment_b_applied,
@@ -433,7 +433,7 @@ cache_systbp <- TRUE
 data_systbp <- get_dataset_for(completed_data, column = "Syst BP")
 ```
 
-```{r cache=cache_systbp}
+```{r model_systb_full, cache=cache_systbp}
 model_systb_full <- nlme::lme(
     measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock:treatment_a_applied + shock:treatment_b_applied,
     random = ~ 1 + treatment_a_applied + treatment_b_applied | subject,
@@ -657,7 +657,7 @@ cache_map <- TRUE
 data_map <- get_dataset_for(completed_data, column = "MAP")
 ```
 
-```{r cache=cache_map}
+```{r model_map_full, cache=cache_map}
 model_map_full <- nlme::lme(
     measurement ~ 1 + treatment_a_applied + treatment_b_applied +
         shock:treatment_a_applied + shock:treatment_b_applied,
@@ -1081,13 +1081,14 @@ cache_ademf <- TRUE
 data_ademf <- get_dataset_for(completed_data, column = "Adem freq")
 ```
 
-```{r cache=cache_ademf}
+```{r model_ademf_full, cache=cache_ademf}
 model_ademf_full <- nlme::lme(
     measurement ~ 1 + treatment_a_applied + treatment_b_applied +
         shock:treatment_a_applied + shock:treatment_b_applied,
     random = list(subject = ~ treatment_a_applied + treatment_b_applied - 1, run = ~1),
     correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
     data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(data_ademf)),
+    control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
 )
 print(summary(model_ademf_full))
 ```
@@ -1220,7 +1221,7 @@ cache_hartf <- TRUE
 data_hartf <- get_dataset_for(completed_data, column = "Hart freq")
 ```
 
-```{r cache=cache_hartf}
+```{r model_hartf_full, cache=cache_hartf}
 model_hartf_full <- nlme::lme(
     measurement ~ 1 + treatment_a_applied + treatment_b_applied +
         shock:treatment_a_applied + shock:treatment_b_applied,
