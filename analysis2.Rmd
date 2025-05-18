@@ -34,7 +34,7 @@ div.row>div:not(div+div) {
 ```
 
 
-```{r include=FALSE}
+```{r setup, include=FALSE}
 here::i_am("analysis1.Rmd")
 library(nlme)
 
@@ -49,6 +49,9 @@ options(dplyr.width = 10000)
 ```{r create_plots_data, cache=TRUE, include=FALSE}
 plots_data <- plot_all_timeseries(completed_data)
 ```
+
+For convenience, we show a timeseries plot of each measured variable below,
+before applying any model.
 
 ```{r show_plots_data, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
 for (timeseries_column in timeseries_columns) {
@@ -79,7 +82,7 @@ Each variable is modelled independently by two models:
 We will run both of the full mixed-effects model on all 7 variables.
 See the `script.R` file for the full model analysis function.
 
-```{r fit_models, cache=TRUE, warning=FALSE}
+```{r fit_models, echo=FALSE, cache=TRUE, warning=FALSE}
 results <- map(timeseries_columns, function(column) {
     cat("Processing column: ", column, "\n")
     processed_data <- get_dataset_for(completed_data, column = column)
@@ -111,7 +114,7 @@ All other coefficients are listed as well,
 but are purely for your information.
 We make no claims about them being significantly different from 0.
 
-```{r show_coefficients, results='asis'}
+```{r show_coefficients, echo=FALSE, results='asis'}
 alpha <- 0.05
 coefs_to_test <- c("treatment_a_applied", "treatment_b_applied", "treatment_b_versus_a")
 coef_tbbl_extended <- coef_tbbl %>%
@@ -181,10 +184,15 @@ for (timeseries_column in timeseries_columns) {
 }
 ```
 
-# Save results
-
-```{r save_results}
+```{r save_results, include=FALSE}
 output_dpath <- file.path(here::here(), "output_data")
 write_tsv(coef_tbbl_extended, file.path(output_dpath, "coef.tsv"))
 write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
 ```
+
+# TODO
+
+- Save figures with/without model a SVG, PDF and PNG
+- Consistently name variables in model summary for model 2
+- Explain all variables and coefficients
+- Put model1/2 in sub-tabs
