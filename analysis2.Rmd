@@ -82,7 +82,7 @@ Each variable is modelled independently by two models:
 We will run both of the full mixed-effects model on all 7 variables.
 See the `script.R` file for the full model analysis function.
 
-```{r fit_models, echo=FALSE, cache=TRUE, warning=FALSE}
+```{r fit_models, include=FALSE, cache=TRUE, warning=FALSE}
 results <- map(timeseries_columns, function(column) {
     cat("Processing column: ", column, "\n")
     processed_data <- get_dataset_for(completed_data, column = column)
@@ -114,7 +114,7 @@ All other coefficients are listed as well,
 but are purely for your information.
 We make no claims about them being significantly different from 0.
 
-```{r show_coefficients, echo=FALSE, results='asis'}
+```{r show_coefficients, include=FALSE}
 alpha <- 0.05
 coefs_to_test <- c("treatment_a_applied", "treatment_b_applied", "treatment_b_versus_a")
 coef_tbbl_extended <- coef_tbbl %>%
