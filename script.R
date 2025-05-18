@@ -155,6 +155,9 @@ plot_all_timeseries <- function(completed_data, time_limit_hours = 24, title_spa
     })
 }
 
+# Create a dataset specific to one measurement (e.g. "AFCL  (ms)")
+# The output of this function can be used for modelling,
+# using the same modelling logic for each measurement (e.g. same column name).
 get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
     completed_data %>%
         select(subject, treatment, time, treatment_timedelta, last_dose_timedelta, measurement = all_of(column)) %>%
@@ -162,15 +165,15 @@ get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
         filter(abs(treatment_timedelta) < lubridate::duration(time_limit_hours, units = "hour")) %>%
         mutate(
             subject = as_factor(subject),
-            treatment_applied = treatment_timedelta > 0,
+            treatment_applied = as.numeric(treatment_timedelta > 0),
             treatment_a_applied = ifelse(treatment == "A" & treatment_applied > 0, 1, 0),
             treatment_b_applied = ifelse(treatment == "B" & treatment_applied > 0, 1, 0),
         ) %>%
         mutate(
             shock = 60 <= last_dose_timedelta & last_dose_timedelta <= 240,
-            shock = replace_na(shock, FALSE),
-            shock_a = treatment_a_applied & shock,
-            shock_b = treatment_b_applied & shock,
+            shock = as.numeric(replace_na(shock, FALSE)),
+            shock_a = as.numeric(treatment_a_applied & shock),
+            shock_b = as.numeric(treatment_b_applied & shock),
         ) %>%
         mutate(
             run = fct_inorder(str_c(subject, treatment, sep = "."))
@@ -218,15 +221,16 @@ do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
     # so there is no need to repeat them.
 
     model_full_summary <- summary(model_full)
-    tbbl <- as_tibble(rownames_to_column(as.data.frame(coef(model_full_summary)), var = "coefficient"))
+    tbbl <- as_tibble(rownames_to_column(as.data.frame(coef(model_full_summary)), var = "coefficient")) %>%
+        mutate(model = "1")
 
     tbbl_alt <- as_tibble(rownames_to_column(as.data.frame(coef(summary(model_full_alt))), var = "coefficient")) %>%
-        filter(coefficient == "treatment_b_applied") %>%
-        mutate(coefficient = "treatment_b_versus_a")
+        mutate(coefficient = str_replace(coefficient, "treatment_b_applied", "treatment_b_versus_a"),
+               model = "2")
     tbbl <- bind_rows(tbbl, tbbl_alt)
     tbbl <- tbbl %>%
         mutate(measurement = unique(processed_data$measurement_name)) %>%
-        select(measurement, everything())
+        select(measurement, model, everything())
     list(model = model_full, data = tbbl)
 }
 

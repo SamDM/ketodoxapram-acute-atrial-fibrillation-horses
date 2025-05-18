@@ -14,13 +14,17 @@ output:
 /* Entire page - make wider, default setting is much too narrow */
 /* https://stackoverflow.com/questions/38367392/override-rmarkdown-theme-in-order-to-change-html-page-width/54348996#54348996 */
 div.main-container {
-  width: 1400px !important;
+  max-width: 1600px !important;
+  width: 1600px !important;
 }
+/* body {
+      max-width: 1600px !important;
+} */
 /* TOC column - move to left edge */
 /* https://medium.com/@TheAtlasTeam/fixed-width-sidebars-in-bootstrap-6bd83db75669 */
 div.row>div:not(div+div) {
   position: fixed;
-  left: 0px;
+  right: 0px;
 }
 /* TOC container within the TOC column - make narrower */
 #TOC {
@@ -40,6 +44,22 @@ source(file.path(script_path, "script.R"))
 options(dplyr.width = 10000)
 ```
 
+# Model data {.tabset}
+
+```{r create_plots_data, cache=TRUE, include=FALSE}
+plots_data <- plot_all_timeseries(completed_data)
+```
+
+```{r show_plots_data, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
+for (timeseries_column in timeseries_columns) {
+    cat("\n")
+    cat("## ", timeseries_column, " \n")
+    print(plots_data[[timeseries_column]])
+    cat("\n")
+    cat("\n")
+}
+```
+
 # Model formulation
 
 We use the following mixed-effects models for each measured variable.
@@ -56,10 +76,10 @@ Each variable is modelled independently by two models:
       + b_{I, p_i, t_i} + b_{t,p_i} t_a + b_{t_b,p_i} t_b + \sigma_i
     $$
 
-We will run the full mixed-effects model on all 7 variables.
+We will run both of the full mixed-effects model on all 7 variables.
 See the `script.R` file for the full model analysis function.
 
-```{r cache=TRUE, warning=FALSE}
+```{r fit_models, cache=TRUE, warning=FALSE}
 results <- map(timeseries_columns, function(column) {
     cat("Processing column: ", column, "\n")
     processed_data <- get_dataset_for(completed_data, column = column)
@@ -72,13 +92,13 @@ results <- map(timeseries_columns, function(column) {
         data = processed_data
     )
 })
-plots <- map(results, "plot") # a list of all figures
+plots_model <- map(results, "plot") # a list of all figures
 models <- map(results, "model") # a list of all mixed models
 coef_tbbl <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
 data_tbbl <- bind_rows(map(results, "data")) # a tibble of all data used for modelling
 ```
 
-# Significance of treatment effects
+# Significance of treatment effects {.tabset}
 
 We are only interested in the treatment coefficients,
 so we will do multiple testing correction only on those.
@@ -86,7 +106,7 @@ All other coefficients are listed as well,
 but are purely for your information.
 We make no claims about them being significantly different from 0.
 
-```{r}
+```{r show_coefficients, results='asis'}
 alpha <- 0.05
 coefs_to_test <- c("treatment_a_applied", "treatment_b_applied", "treatment_b_versus_a")
 coef_tbbl_extended <- coef_tbbl %>%
@@ -94,22 +114,41 @@ coef_tbbl_extended <- coef_tbbl %>%
     mutate(
         critical_value = alpha / n(),
         significant = `p-value` < critical_value,
-        critical_value = sprintf("%.3f (=%.3f/%.0f)", critical_value, alpha, n()),
     ) %>%
     select(measurement, coefficient, critical_value, significant) %>%
     left_join(coef_tbbl, ., by = join_by(measurement, coefficient))
-print(coef_tbbl_extended, n = nrow(coef_tbbl_extended))
+
+coef_tbbl_extended_pretty <- coef_tbbl_extended %>%
+    mutate(
+        `p-value` = sprintf("%.3g", `p-value`),
+        critical_value = ifelse(
+            !is.na(critical_value),
+            sprintf("%.3f (=%.3f/%.0f)", critical_value, alpha, sum(!is.na(critical_value))),
+            NA
+        ),
+    )
+
+```
+
+## Tested coefficients
+```{r show_coefficients_tested, results='asis'}
+knitr::kable(coef_tbbl_extended_pretty %>% filter(!is.na(significant)), n = nrow(coef_tbbl_extended))
+```
+
+## All coefficients
+```{r show_coefficients_all, results='asis'}
+knitr::kable(coef_tbbl_extended_pretty, n = nrow(coef_tbbl_extended))
 ```
 
 # Model plots {.tabset}
 
-```{r cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
+```{r show_models, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
 i <- 0
 for (timeseries_column in timeseries_columns) {
     i <- i + 1
     cat("\n")
     cat("## ", timeseries_column, " \n")
-    print(plots[[i]])
+    print(plots_model[[i]])
     cat("\n")
     cat("\n")
     cat("````verbatim\n")
@@ -121,6 +160,8 @@ for (timeseries_column in timeseries_columns) {
     cat("\n")
 }
 ```
+
+# Save results
 
 ```{r}
 output_dpath <- file.path(here::here(), "output_data")
