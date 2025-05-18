@@ -188,7 +188,7 @@ do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
     # model difference between
     # - treatment A and intercept
     # - treatment B and intercept
-    model_full <- nlme::lme(
+    model1_full <- nlme::lme(
         measurement ~ 1 + treatment_a_applied + treatment_b_applied +
             shock_a + shock_b,
         random = list(subject = ~ treatment_a_applied + treatment_b_applied - 1, run = ~1),
@@ -200,10 +200,10 @@ do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
     # model difference between
     # - any treatment and intercept
     # - treatment A and B
-    model_full_alt <- nlme::lme(
+    model2_full <- nlme::lme(
         measurement ~ 1 + treatment_applied + treatment_b_applied +
             shock + shock_b,
-        random = list(subject = ~ treatment + treatment_b_applied - 1, run = ~1),
+        random = list(subject = ~ treatment_applied + treatment_b_applied - 1, run = ~1),
         correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
         data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(processed_data)),
         control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
@@ -220,18 +220,18 @@ do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
     # All other coefficients of the second model are numerically identical to the first model,
     # so there is no need to repeat them.
 
-    model_full_summary <- summary(model_full)
-    tbbl <- as_tibble(rownames_to_column(as.data.frame(coef(model_full_summary)), var = "coefficient")) %>%
+    tbbl1 <- as_tibble(rownames_to_column(as.data.frame(coef(summary(model1_full))), var = "coefficient")) %>%
         mutate(model = "1")
 
-    tbbl_alt <- as_tibble(rownames_to_column(as.data.frame(coef(summary(model_full_alt))), var = "coefficient")) %>%
+    tbbl2 <- as_tibble(rownames_to_column(as.data.frame(coef(summary(model2_full))), var = "coefficient")) %>%
         mutate(coefficient = str_replace(coefficient, "treatment_b_applied", "treatment_b_versus_a"),
+               coefficient = str_replace(coefficient, "shock_b", "shock_b_versus_a"),
                model = "2")
-    tbbl <- bind_rows(tbbl, tbbl_alt)
+    tbbl <- bind_rows(tbbl1, tbbl2)
     tbbl <- tbbl %>%
         mutate(measurement = unique(processed_data$measurement_name)) %>%
         select(measurement, model, everything())
-    list(model = model_full, data = tbbl)
+    list(model1 = model1_full, model2 = model2_full, data = tbbl)
 }
 
 make_full_model_plot <- function(completed_data, processed_data, model_full) {

@@ -84,16 +84,21 @@ results <- map(timeseries_columns, function(column) {
     cat("Processing column: ", column, "\n")
     processed_data <- get_dataset_for(completed_data, column = column)
     result <- do_full_model_analysis(processed_data)
-    plot <- make_full_model_plot(completed_data, processed_data, result$model)
+    plot1 <- make_full_model_plot(completed_data, processed_data, result$model1)
+    plot2 <- make_full_model_plot(completed_data, processed_data, result$model2)
     list(
-        plot = plot,
-        model = result$model,
+        plot1 = plot1,
+        plot2 = plot2,
+        model1 = result$model1,
+        model2 = result$model2,
         coefs = result$data,
         data = processed_data
     )
 })
-plots_model <- map(results, "plot") # a list of all figures
-models <- map(results, "model") # a list of all mixed models
+plots1_model <- map(results, "plot1") # a list of all figures
+plots2_model <- map(results, "plot2")
+models1 <- map(results, "model1") # lists of all mixed models
+models2 <- map(results, "model2")
 coef_tbbl <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
 data_tbbl <- bind_rows(map(results, "data")) # a tibble of all data used for modelling
 ```
@@ -147,15 +152,30 @@ i <- 0
 for (timeseries_column in timeseries_columns) {
     i <- i + 1
     cat("\n")
-    cat("## ", timeseries_column, " \n")
-    print(plots_model[[i]])
+    cat("## ", timeseries_column, " \n\n")
+
+    cat("Model 1\n\n")
+    # show plot
+    print(plots1_model[[i]])
     cat("\n")
-    cat("\n")
+    # show model summary
     cat("````verbatim\n")
     cat("```\n")
-    print(summary(models[[i]]))
+    print(summary(models1[[i]]))
     cat("```\n")
     cat("````\n")
+
+    cat("Model 2\n\n")
+    # show plot
+    print(plots2_model[[i]])
+    cat("\n")
+    # show model summary
+    cat("````verbatim\n")
+    cat("```\n")
+    print(summary(models2[[i]]))
+    cat("```\n")
+    cat("````\n")
+
     cat("\n")
     cat("\n")
 }
@@ -163,7 +183,7 @@ for (timeseries_column in timeseries_columns) {
 
 # Save results
 
-```{r}
+```{r save_results}
 output_dpath <- file.path(here::here(), "output_data")
 write_tsv(coef_tbbl_extended, file.path(output_dpath, "coef.tsv"))
 write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
