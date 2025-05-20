@@ -70,14 +70,45 @@ Each variable is modelled independently by two models:
 
  1. Any treatment versus baseline
     $$
-    y_i = \beta_I + \beta_{t_a} t_a + \beta_{t_b} t_b + \beta_{s_a} s_a + \beta_{s_b} s_b
-      + b_{I, p_i, t_i} + b_{t_a,p_i} t_a + b_{t_b,p_i} t_b + \sigma_i
+    \Large
+    y_i = \beta_I + \beta_{t_a} \cdot t_a + \beta_{t_b} \cdot t_b + \beta_{s_a} \cdot s_a + \beta_{s_b} \cdot s_b
+      + b_{I, p_i, t_i} + b_{t_a,p_i} \cdot t_a + b_{t_b,p_i} \cdot t_b + \sigma_i
     $$
  2. Treatment B versus treatment A
     $$
-    y_i = \beta_I + \beta_{t} t + \beta_{t_b} t_b + \beta_{s} s + \beta_{s_b} s_b
-      + b_{I, p_i, t_i} + b_{t,p_i} t_a + b_{t_b,p_i} t_b + \sigma_i
+    \Large
+    y_i = \beta_I + \beta_{t} \cdot t + \beta_{t_{b \leftrightarrow a}} \cdot t_b + \beta_{s} \cdot s + \beta_{s_{b \leftrightarrow a}} \cdot s_b
+      + b_{I, p_i, t_i} + b_{t,p_i} \cdot t_a + b_{t_b,p_i} \cdot t_b + \sigma_i
     $$
+
+In the above equations, there are four important components:
+
+  - The measurement of interest, for example `AFCL (ms)`. This is written as $y_i$, where $i$ denotes the index of the measurement.
+    For example for `AFCL (ms)`, $i$ ranges from 1 to TODO because there were TODO measurements of `AFCL (ms)` across all subjects.
+  - The explanatory variables. These are known from the experimental design.
+      - $t_a$: this variable is 0 before treatment A is applied, and 1 after treatment A is applied.
+      - $t_b$: this variable is 0 before treatment B is applied, and 1 after treatment B is applied.
+      - $t$: this variable is 0 before any treatment is applied, and 1 after any treatment is applied.
+      - $s_a$: this variable is 1 in the first few minutes after treatment A is applied, and 0 otherwise.
+      - $s_b$: this variable is 1 in the first few minutes after treatment B is applied, and 0 otherwise.
+      - $s$: this variable is 1 in the first few minutes after any treatment is applied, and 0 otherwise.
+  - The fixed effects. These are estimated by the modelling procedure to predict the measurements from the explanatory variables.
+      - $\beta_I$: the intercept, which is the expected value of the measurements before any treatment is applied.
+      - $\beta_{t_a}$: the expected change in the measurements after treatment A is applied.
+      - $\beta_{t_b}$: the expected change in the measurements after treatment B is applied.
+      - $\beta_{t}$: the expected change in the measurements after any treatment is applied.
+      - $\beta_{t_{b \leftrightarrow a}}$: the expected change in the measurements after treatment B is applied, compared to treatment A.
+      - $\beta_{s_a}$: the expected change in the measurements after treatment A is applied, in the first few minutes.
+      - $\beta_{s_b}$: the expected change in the measurements after treatment B is applied, in the first few minutes.
+      - $\beta_{s}$: the expected change in the measurements after any treatment is applied, in the first few minutes.
+      - $\beta_{s_{b \leftrightarrow a}}$: the expected change in the measurements after treatment B is applied, compared to treatment A, in the first few minutes.
+  - The random effects. These are structured errors that are assumed to be normally distributed.
+    They allow for modelling the variability between subjects and between time windows of treatments.
+    I.e. they allow a systematic offset of predicitions for a given subject to, for example, the effect of treatment B.
+      - $b_{I, p_i, t_i}$: the random intercept for each treatment time window within each subject $p_i$.
+      - $b_{t_a,p_i}$: the random offset on the effect for treatment A for each subject $p_i$.
+      - $b_{t_b,p_i}$: the random offset on the effect for treatment B for each subject $p_i$.
+
 
 We will run both of the full mixed-effects model on all 7 variables.
 See the `script.R` file for the full model analysis function.
@@ -139,12 +170,12 @@ coef_tbbl_extended_pretty <- coef_tbbl_extended %>%
 ```
 
 ## Tested coefficients
-```{r show_coefficients_tested, results='asis'}
+```{r show_coefficients_tested, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbl_extended_pretty %>% filter(!is.na(significant)), n = nrow(coef_tbbl_extended))
 ```
 
 ## All coefficients
-```{r show_coefficients_all, results='asis'}
+```{r show_coefficients_all, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbl_extended_pretty, n = nrow(coef_tbbl_extended))
 ```
 
