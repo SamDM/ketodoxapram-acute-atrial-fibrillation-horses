@@ -155,31 +155,32 @@ i <- 0
 for (timeseries_column in timeseries_columns) {
     i <- i + 1
     cat("\n")
-    cat("## ", timeseries_column, " \n\n")
+    cat("## ", timeseries_column, " {.tabset} \n\n")
 
-    cat("Model 1\n\n")
-    # show plot
-    print(plots1_model[[i]])
-    cat("\n")
+    cat("### Model 1\n\n")
     # show model summary
     cat("````verbatim\n")
     cat("```\n")
     print(summary(models1[[i]]))
     cat("```\n")
     cat("````\n")
-
-    cat("Model 2\n\n")
     # show plot
-    print(plots2_model[[i]])
+    print(plots1_model[[i]])
     cat("\n")
+    cat("\n")
+
+    cat("### Model 2\n\n")
     # show model summary
     cat("````verbatim\n")
     cat("```\n")
     print(summary(models2[[i]]))
     cat("```\n")
     cat("````\n")
-
+    # show plot
+    print(plots2_model[[i]])
     cat("\n")
+    cat("\n")
+
     cat("\n")
 }
 ```
@@ -193,6 +194,6 @@ write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
 # TODO
 
 - Save figures with/without model a SVG, PDF and PNG
-- Consistently name variables in model summary for model 2
 - Explain all variables and coefficients
-- Put model1/2 in sub-tabs
+- Order horses by date
+- Summary table

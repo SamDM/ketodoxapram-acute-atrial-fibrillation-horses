@@ -200,12 +200,16 @@ do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
     # model difference between
     # - any treatment and intercept
     # - treatment A and B
+    processed_data_renamed_vars <- processed_data %>% rename(
+        treatment_b_versus_a = treatment_b_applied,
+        shock_b_versus_a = shock_b,
+    )
     model2_full <- nlme::lme(
-        measurement ~ 1 + treatment_applied + treatment_b_applied +
-            shock + shock_b,
-        random = list(subject = ~ treatment_applied + treatment_b_applied - 1, run = ~1),
+        measurement ~ 1 + treatment_applied + treatment_b_versus_a +
+            shock + shock_b_versus_a,
+        random = list(subject = ~ treatment_applied + treatment_b_versus_a - 1, run = ~1),
         correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
-        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(processed_data)),
+        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(processed_data_renamed_vars)),
         control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
     )
 
@@ -213,20 +217,14 @@ do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
     # i.e. they predict the same values and confidence intervals.
     # But by specifying the model differently,
     # we can get a direct estimate of the difference between treatment A and B.
-
-    # Below, we extract all coefficients from the first model,
-    # and insert one row for the difference between treatment A and B,
-    # taken from the second model.
-    # All other coefficients of the second model are numerically identical to the first model,
-    # so there is no need to repeat them.
+    # For completeness, we save a reference to both models,
+    # but except for treatment_b_versus_a and shock_b_versus_a, both models are numerically identical.
 
     tbbl1 <- as_tibble(rownames_to_column(as.data.frame(coef(summary(model1_full))), var = "coefficient")) %>%
         mutate(model = "1")
 
     tbbl2 <- as_tibble(rownames_to_column(as.data.frame(coef(summary(model2_full))), var = "coefficient")) %>%
-        mutate(coefficient = str_replace(coefficient, "treatment_b_applied", "treatment_b_versus_a"),
-               coefficient = str_replace(coefficient, "shock_b", "shock_b_versus_a"),
-               model = "2")
+        mutate(model = "2")
     tbbl <- bind_rows(tbbl1, tbbl2)
     tbbl <- tbbl %>%
         mutate(measurement = unique(processed_data$measurement_name)) %>%
