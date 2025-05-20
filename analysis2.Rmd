@@ -63,6 +63,40 @@ for (timeseries_column in timeseries_columns) {
 }
 ```
 
+#
+
+```{r summary_data, include=FALSE, cache=TRUE, warning=FALSE}
+all_data_processed <- map_dfr(timeseries_columns, function(column) {
+    processed_data <- get_dataset_for(completed_data, column = column)
+})
+```
+```{r show_summary_data1, echo=FALSE, warning=FALSE, results='asis'}
+all_data_processed %>%
+    group_by(measurement_name) %>%
+    summarise(
+        n = n(),
+        mean = mean(measurement),
+        sd = sd(measurement),
+        median = median(measurement),
+        q1 = quantile(measurement, 0.25),
+        q3 = quantile(measurement, 0.75),
+    ) %>%
+    knitr::kable(., n = nrow(.))
+```
+```{r show_summary_data2, echo=FALSE, warning=FALSE, results='asis'}
+all_data_processed %>%
+    group_by(measurement_name, treatment, treatment_applied) %>%
+    summarise(
+        n = n(),
+        mean = mean(measurement),
+        sd = sd(measurement),
+        median = median(measurement),
+        q1 = quantile(measurement, 0.25),
+        q3 = quantile(measurement, 0.75),
+    ) %>%
+    knitr::kable(., n = nrow(.))
+```
+
 # Model formulation
 
 We use the following mixed-effects models for each measured variable.
@@ -82,6 +116,9 @@ Each variable is modelled independently by two models:
     $$
 
 In the above equations, there are four important components:
+the measurement of interest, the explanatory variables, the fixed effects, and the random effects.
+Because many of the variables are shared between the two models, they are defined below only once,
+but note that some variables below are not used in both models.
 
   - The measurement of interest, for example `AFCL (ms)`. This is written as $y_i$, where $i$ denotes the index of the measurement.
     For example for `AFCL (ms)`, $i$ ranges from 1 to TODO because there were TODO measurements of `AFCL (ms)` across all subjects.
@@ -108,6 +145,7 @@ In the above equations, there are four important components:
       - $b_{I, p_i, t_i}$: the random intercept for each treatment time window within each subject $p_i$.
       - $b_{t_a,p_i}$: the random offset on the effect for treatment A for each subject $p_i$.
       - $b_{t_b,p_i}$: the random offset on the effect for treatment B for each subject $p_i$.
+      - $b_{t,p_i}$: the random offset on the effect for any treatment for each subject $p_i$.
 
 
 We will run both of the full mixed-effects model on all 7 variables.
