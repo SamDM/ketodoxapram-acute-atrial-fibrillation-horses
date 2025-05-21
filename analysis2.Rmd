@@ -129,8 +129,8 @@ Each variable is modelled independently by two models:
       + b_{I, p_i, t_i} + b_{t,p_i} \cdot t_a + b_{t_b,p_i} \cdot t_b + \sigma_i
     $$
 
-In the above equations, there are four important components:
-the measurement of interest, the explanatory variables, the fixed effects, and the random effects.
+In the above equations, there are five important components:
+the measurement of interest, the explanatory variables, the fixed effects, the random effects and the error term.
 Because many of the variables are shared between the two models, they are defined below only once,
 but note that some variables below are not used in both models.
 
@@ -172,6 +172,26 @@ but note that some variables below are not used in both models.
         In each model, there are 6 values for $b_{t_b,p_i}$ because there are 6 subjects.
       - $b_{t,p_i}$: the random offset on the effect for any treatment for each subject $p_i$. <br>
         In each model, there are 6 values for $b_{t,p_i}$ because there are 6 subjects.
+  - __The error term__. This is the residual error, which is assumed to be normally distributed. <br>
+    This is written as $\sigma_i$: the residual error for each measurement $i$. <br>
+    E.g. in the `AFCL  (ms)` model, there are 370 values for $\sigma_i$ because there are 370 measurements of `AFCL (ms)` across all subjects.
+    Because measurements are taken in a time series, the residual error is assumed to be correlated over time.
+    This means the measurements are not independent of each other,
+    because each measurment is dependent on values of the previous measurement.
+    To model this time dependency between measurements, we use a "first order" Continuous AutoRegresive (CAR1) error model.
+    This models predicition residuals as a joint multivariate gaussian distribution,
+    where the covariance matrix is a function of the time difference between measurements.
+    The covariance between any two residuals is given by $\text{COV}(\sigma_i, \sigma_j) = \sigma^2 \cdot \phi^{\Delta t_{ij}}$,
+    where:
+      - $\Delta t_{ij}$ is the time, in minutes between two measurements $i$ and $j$.
+      - $\sigma^2$ is the overal variance of the residuals.
+      - $\phi$ is the correlation coefficient, which is a value between 0 and 1.
+        A value of 0 means that the residuals are completely uncorrelated,
+        while a value of 1 means that the residuals are perfectly correlated.
+        In other words, the closer $\phi$ is to 1, the more similar subsequent residuals are to each other.
+
+    The values $\phi$ and $\sigma^2$ are estimated by the modelling procedure.
+    This implemented by the [`nlme::corCAR1`](https://rdrr.io/cran/nlme/man/corCAR1.html) function.
 
 The following notation is used for indexing:
 
@@ -197,7 +217,7 @@ Also, except for the coefficients unique to each model, all estimated coefficien
  These are small enough that they don't have any biological meaning, and can be ignored).
 
 We will run both of the full mixed-effects model on all 7 variables.
-The models are fitted with the `nlme::lme` function, using the `REML` criterion
+The models are fitted with the [`nlme::lme`](https://rdrr.io/cran/nlme/man/lme.html) function, using the `REML` criterion
 (see 'Pinheiro, José, and Douglas Bates. Mixed-effects models in S and S-PLUS. Springer science & business media, 2000.' for details).
 Also see the `script.R` file for the full model analysis function.
 
@@ -281,7 +301,7 @@ which offers more details about the model fit (compared to the coefficients tabl
 A graph of the model fit is shown below the summary.
 On each graph, the estimated prediction is shown, as well as the 95% confidence interval.
 The random effects are included in this visualization.
-The confidence bands are obtained by the `nlraa::predict_nlme` method.
+The confidence bands are obtained by the [`nlraa::predict_nlme`](https://rdrr.io/cran/nlraa/man/predict_nlme.html) method.
 It should be noted that the confidence bands reflect the confidence of the model fit (i.e. the coefficients),
 not the uncertainty of individual measurements (otherwise, the bands would be a lot wider).
 
