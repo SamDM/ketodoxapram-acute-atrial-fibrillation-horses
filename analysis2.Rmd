@@ -126,7 +126,7 @@ Each variable is modelled independently by two models:
     $$
     \Large
     y_i = \beta_I + \beta_{t} \cdot t + \beta_{t_{b \leftrightarrow a}} \cdot t_b + \beta_{s} \cdot s + \beta_{s_{b \leftrightarrow a}} \cdot s_b
-      + b_{I, p_i, t_i} + b_{t,p_i} \cdot t_a + b_{t_b,p_i} \cdot t_b + \sigma_i
+      + b_{I, p_i, t_i} + b_{t,p_i} \cdot t + b_{t_{b \leftrightarrow a},p_i} \cdot t_b + \sigma_i
     $$
 
 In the above equations, there are five important components:
@@ -153,25 +153,27 @@ but note that some variables below are not used in both models.
       - $\beta_{t_a}$: the expected change in the measurements after treatment A is applied.
       - $\beta_{t_b}$: the expected change in the measurements after treatment B is applied.
       - $\beta_{t}$: the expected change in the measurements after any treatment is applied.
-      - $\beta_{t_{b \leftrightarrow a}}$: the expected change in the measurements after treatment B is applied, compared to treatment A.
+      - $\beta_{t_{b \leftrightarrow a}}$: the expected change in the measurements if treatment B is applied, compared to treatment A.
       - $\beta_{s_a}$: the expected change in the measurements after treatment A is applied, in the first few minutes.
       - $\beta_{s_b}$: the expected change in the measurements after treatment B is applied, in the first few minutes.
       - $\beta_{s}$: the expected change in the measurements after any treatment is applied, in the first few minutes.
-      - $\beta_{s_{b \leftrightarrow a}}$: the expected change in the measurements after treatment B is applied, compared to treatment A, in the first few minutes.
+      - $\beta_{s_{b \leftrightarrow a}}$: the expected change in the measurements if treatment B is applied, compared to treatment A, in the first few minutes.
   - __The random effects__. These are structured errors that are assumed to be normally distributed. <br>
     There are multiple random effects for each symbol in each model, because they depend on e.g. the subject or the subject x treatment combination.
     The random effects allow for modelling the variability between subjects and between treatments within subjects.
     For example, the effect of treatment B may systematically be different for each subject,
     as such there are 6 values for $b_{t_b,p_i}$, to allow correction of population level predictions for a given subject $p_i$. <br>
     Each symbol is explained below:
-      - $b_{I, p_i, t_i}$: the random intercept for each treatment time window within each subject $p_i$. <br>
+      - $b_{I, p_i, t_i}$: the random intercept for each treatment time window $t_i$ within each subject $p_i$. <br>
         In each model, there are 11 values for $b_{I, p_i, t_i}$ because there 6 subjects, with 2 treatments each, except for one subject.
       - $b_{t_a,p_i}$: the random offset on the effect for treatment A for each subject $p_i$. <br>
-        In each model, there are 6 values for $b_{t_a,p_i}$ because there are 6 subjects.
+        In the first model, there are 5 values for $b_{t_a,p_i}$ because there are 5 subjects which received treatment $a$.
       - $b_{t_b,p_i}$: the random offset on the effect for treatment B for each subject $p_i$. <br>
-        In each model, there are 6 values for $b_{t_b,p_i}$ because there are 6 subjects.
+        In each model, there are 6 values for $b_{t_b,p_i}$ because there are 6 subjects which received treatment $b$.
       - $b_{t,p_i}$: the random offset on the effect for any treatment for each subject $p_i$. <br>
-        In each model, there are 6 values for $b_{t,p_i}$ because there are 6 subjects.
+        In the second model, there are 6 values for $b_{t,p_i}$ because there are 6 subjects.
+      - $b_{t_{b \leftrightarrow a},p_i}$: the random offset on the effect of treatment B, compared to treatment A, for each subject $p_i$. <br>
+        In the second model, there are 5 values for $b_{t_{b \leftrightarrow a},p_i}$ because there are 5 subjects where treament B can be compared to A.
   - __The error term__. This is the residual error, which is assumed to be normally distributed. <br>
     This is written as $\sigma_i$: the residual error for each measurement $i$. <br>
     E.g. in the `AFCL  (ms)` model, there are 370 values for $\sigma_i$ because there are 370 measurements of `AFCL (ms)` across all subjects.

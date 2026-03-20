@@ -164,7 +164,7 @@ EOF
 RUN R -e "install.packages(c( \
         'tidyverse', 'hexbin', 'svglite', 'ggrepel', 'cowplot', \
         'DT', 'here', 'openxlsx2', 'xfun', \
-        'usethis' \
+        'usethis', 'nlraa' \
     ), Ncpus=parallel::detectCores())" \
     && R -e "pak::pkg_install('teunbrand/legendry')"
 
