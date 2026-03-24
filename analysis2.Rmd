@@ -262,7 +262,7 @@ We make no claims about them being significantly different from 0.
 
 ```{r show_coefficients, include=FALSE}
 alpha <- 0.05
-coefs_to_test <- c("treatment_a_applied", "treatment_b_applied", "treatment_b_versus_a")
+coefs_to_test <- c("treatment_a_applied", "treatment_b_applied", "treatment_b_versus_a", "shock_a", "shock_b")
 coef_tbbl_extended <- coef_tbbl %>%
     filter(coefficient %in% coefs_to_test) %>%
     mutate(
@@ -277,7 +277,7 @@ coef_tbbl_extended_pretty <- coef_tbbl_extended %>%
         `p-value` = sprintf("%.3g", `p-value`),
         critical_value = ifelse(
             !is.na(critical_value),
-            sprintf("%.3f (=%.3f/%.0f)", critical_value, alpha, sum(!is.na(critical_value))),
+            sprintf("%.4f (=%.3f/%.0f)", critical_value, alpha, sum(!is.na(critical_value))),
             NA
         ),
     )

@@ -184,7 +184,7 @@ get_dataset_for <- function(completed_data, column, time_limit_hours = 24) {
         ungroup()
 }
 
-do_full_model_analysis <- function(processed_data, time_limit_hours = 24) {
+do_full_model_analysis <- function(processed_data) {
     # model difference between
     # - treatment A and intercept
     # - treatment B and intercept
