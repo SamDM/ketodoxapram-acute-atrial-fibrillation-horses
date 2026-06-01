@@ -1,5 +1,6 @@
+# syntax=docker/dockerfile:1
 # ==================================================================================================
-FROM debian:12 AS opinionated-dev-setup
+FROM debian:13 AS opinionated-dev-setup
 # ==================================================================================================
 
 # Some install scripts assume bash, this makes following RUN commands use `bash` instead of `sh`.
@@ -31,7 +32,6 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       lsb-release \
       ncdu \
       openssh-client \
-      software-properties-common \
       sudo \
       vim \
       wget \
@@ -141,7 +141,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
     && rm -rf /var/lib/apt/lists/*
 
 # R packages: VSCode integration
-RUN <<EOF
+RUN --mount=type=cache,target=/root/.cache/R <<EOF
     # basic R integration, specific PR that fixes a bug with lintr
     # See https://github.com/REditorSupport/vscode-R/issues/1660
     R -e "install.packages(c('pak'), Ncpus=parallel::detectCores())"
@@ -161,7 +161,8 @@ RUN <<EOF
 EOF
 
 # R packages: project dependencies
-RUN R -e "install.packages(c( \
+RUN --mount=type=cache,target=/root/.cache/R \
+    R -e "install.packages(c( \
         'tidyverse', 'hexbin', 'svglite', 'ggrepel', 'cowplot', \
         'DT', 'here', 'openxlsx2', 'xfun', \
         'usethis', 'nlraa' \
