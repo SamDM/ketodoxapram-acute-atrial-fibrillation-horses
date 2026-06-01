@@ -64,22 +64,29 @@ sanitize_data <- function(raw_data) {
 #' Create a "long" form dataset with only valid entries for each measurement (e.g. "AFCL  (ms)").
 #' I.e. all measurements of interest are collapsed into a single column.
 #' A second column is added to indicate which measurement is applicable.
-#' 
+#'
 #' The output of this function can be used for modelling and plotting,
 #' using the same logic for each measurement (e.i. "AFCL  (ms)", "Syst BP", ...).
 cleanup_filter_and_transform_data <- function(sanitized_data, time_limit_hours) {
     map_dfr(variables_of_interest, function(variable_of_interest) {
         sanitized_data %>%
             select(subject, treatment, time, treatment_timedelta, last_dose_timedelta, measurement = all_of(variable_of_interest)) %>%
-            # remove rows where no measurement was made,
-            # or where no precise measurement time is available
-            filter(!if_any(c(treatment, treatment_timedelta, measurement), is.na)) %>%
-            # remove rows outside of time window around treatment
-            filter(abs(treatment_timedelta) < lubridate::duration(time_limit_hours, units = "hour")) %>%
+            mutate(
+                # keep only rows where both the measurement and precise timestamp is available
+                has_sane_data = !is.na(treatment) & is.finite(treatment_timedelta) & is.finite(measurement),
+                # and only the data points inside the relevant time window
+                in_time_window = abs(treatment_timedelta) <= lubridate::duration(time_limit_hours, units = "hour"),
+                # or the specific timepoints where a dose is given
+                at_dosage_time = last_dose_timedelta == 0,
+                # keep valid data in time window, but doseage timepoint is always included
+                keep = (has_sane_data & in_time_window) | at_dosage_time,
+            ) %>%
+            filter(keep) %>%
+            select(-has_sane_data, -in_time_window, -at_dosage_time, -keep) %>%
             # encode variables for applying modelling and plotting
             mutate(
                 # treat subject as discrete variable
-                subject = as_factor(subject),  
+                subject = factor(subject),
                 # create dummy variables for treatment history
                 treatment_applied = as.numeric(treatment_timedelta > 0),
                 treatment_a_applied = ifelse(treatment == "A" & treatment_applied > 0, 1, 0),
@@ -102,12 +109,13 @@ cleanup_filter_and_transform_data <- function(sanitized_data, time_limit_hours) 
             mutate(measurement_name = variable_of_interest) %>%
             ungroup()
     }) %>%
-    select(
-        subject, treatment, run,
-        time, treatment_timedelta, last_dose_timedelta,
-        measurement, measurement_name,
-        everything()
-    )
+        arrange(subject, time) %>%
+        select(
+            subject, treatment, run,
+            time, treatment_timedelta, last_dose_timedelta,
+            measurement, measurement_name,
+            everything()
+        )
 }
 
 
@@ -116,14 +124,21 @@ treatment_colors <- c("A" = "#00BFC4", "B" = "#F8766D")
 
 plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_limits = NULL) {
     # assert single subject and single measurement
-    variables_of_interest <- unique(clean_longform_data$measurement_name)
-    if (length(variables_of_interest) != 1) {
-        stop("measurement variable must be unique")
+    variable_of_interest <- unique(clean_longform_data$measurement_name)
+    if (length(variable_of_interest) != 1) {
+        stop("measurement variable must be unique", variable_of_interest)
     }
     subject <- unique(clean_longform_data$subject)
-    if (length(variables_of_interest) != 1) {
-        stop("subject must be unique")
+    if (length(subject) != 1) {
+        stop("subject must be unique", subject)
     }
+    
+    # Make sure for this subject specifically that the factor levels
+    # are in chronological order.
+    # Note that this is impossible across subjects,
+    # i.e. this is just for displaying legend names chronologically during plotting.
+    clean_longform_data <- clean_longform_data %>%
+        mutate(treatment_fct = fct_reorder(treatment, time))
 
     # create a guide for the legend labels
     time_of_first_treatment <- clean_longform_data %>%
@@ -138,10 +153,8 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
     time_of_treatment_data <- clean_longform_data %>%
         filter(last_dose_timedelta == 0) %>%
         arrange(treatment, treatment_timedelta)
-    
+
     # create empty base plot, no layers yet
-    clean_longform_data <- clean_longform_data %>%
-        mutate(treatment_fct = fct_reorder(treatment, time))
     p <- ggplot(aes(x = treatment_timedelta, colour = treatment), data = clean_longform_data)
 
     # draw line and C.I. if model predictions are available
@@ -188,31 +201,30 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
         scale_y_continuous() +
         coord_cartesian(ylim = y_limits) +
         xlab(first_dose_timedelta_str)
+    p
 }
 
 plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.05) {
     # assert single measurement
-    variables_of_interest <- unique(clean_longform_data$measurement)
-    if (length(variables_of_interest) != 1) {
-        stop("measurement variable must be unique")
+    variable_of_interest <- unique(clean_longform_data$measurement_name)
+    if (length(variable_of_interest) != 1) {
+        stop("measurement variable must be unique", variable_of_interest)
     }
 
-    tbbl <- clean_longform_data
     x_limits <- c(
-        lubridate::duration(min(tbbl$treatment_timedelta, na.rm = TRUE)),
-        lubridate::duration(max(tbbl$treatment_timedelta, na.rm = TRUE))
+        lubridate::duration(min(clean_longform_data$treatment_timedelta, na.rm = TRUE)),
+        lubridate::duration(max(clean_longform_data$treatment_timedelta, na.rm = TRUE))
     )
     y_limits <- c(
-        min(filtered_data$measurement, na.rm = TRUE),
-        max(filtered_data$measurement, na.rm = TRUE)
+        min(clean_longform_data$measurement, na.rm = TRUE),
+        max(clean_longform_data$measurement, na.rm = TRUE)
     )
-    plot_list <- tbbl %>%
+    plot_list <- clean_longform_data %>%
         group_by(subject) %>%
         group_map(function(subject_data, grp_vars) {
-            plot_subject(
+            plot_variable_of_subject(
                 subject_data,
-                x_limits = x_limits, y_limits = y_limits,
-                bands_tbbl_subject = bands_tbbl_subject
+                x_limits = x_limits, y_limits = y_limits
             ) +
                 annotate("text",
                     x = Inf, y = Inf,
@@ -223,9 +235,9 @@ plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.0
                     axis.title.x = element_blank(),
                     axis.title.y = element_blank()
                 )
-        })
+        }, .keep = TRUE)
     facets_plot <- cowplot::plot_grid(plotlist = plot_list, ncol = 1, align = "h")
-    cowplot::ggdraw() +
+    figure <- cowplot::ggdraw() +
         cowplot::draw_plot(
             facets_plot,
             x = title_space, y = title_space,
@@ -233,6 +245,7 @@ plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.0
         ) +
         cowplot::draw_label(variables_of_interest, x = title_space / 2, y = 0.5, angle = 90, vjust = 1, hjust = 0.5, size = 10) +
         cowplot::draw_label(first_dose_timedelta_str, x = 0.4, y = title_space / 2, vjust = 0, hjust = 0.5, size = 10)
+    figure
 }
 
 # plot_all_timeseries <- function(completed_data, time_limit_hours, title_space = 0.02) {
@@ -301,19 +314,16 @@ make_full_model_plot <- function(completed_data, processed_data, model_full) {
     plot_pred
 }
 
-# completed_data_all <- read_data()
-# completed_data <- completed_data_all %>%
-#     filter(!if_all(all_of(variables_of_interest), is.na))
-# plot_data(completed_data, column = variables_of_interest[1])
-# plot_all_timeseries(completed_data)
-
-._test_sanitize_data <- function() {
+._testing <- function() {
     raw_data_ <- read_tsv(here::here("input_data/raw_data.tsv"), show_col_types = FALSE)
     sanitized_data_wide_ <- sanitize_data(raw_data_)
     cleaned_data_long_ <- cleanup_filter_and_transform_data(sanitized_data_wide_, time_limit_hours = 24)
     plot_variable_of_subject(
-        cleaned_data_long_ %>% filter(subject == "Bagada", measurement_name == variables_of_interest[1])
+        cleaned_data_long_ %>% filter(subject == "Ilon", measurement_name == variables_of_interest[1])
     ) %>% print()
+    # plot_variable_across_subjects(
+    #     cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
+    # )
 }
 
-._testing <- function() {}
+._testing()
