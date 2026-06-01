@@ -62,7 +62,7 @@ RUN groupadd --gid $USER_GID $USERNAME \
 USER $USERNAME
 
 # =============================================================================
-FROM debian:12 AS ai-layer
+FROM debian:13 AS ai-layer
 # =============================================================================
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -94,7 +94,7 @@ RUN . "$NVM_DIR/nvm.sh" \
     && echo "$NODE_VERSION_FULL" > /opt/nvm/.node_version
 
 # =============================================================================
-FROM debian:12 AS typst-layer
+FROM debian:13 AS typst-layer
 # =============================================================================
 
 RUN apt-get update && apt-get install -y --no-install-recommends \
@@ -111,7 +111,7 @@ RUN curl -LJO "https://github.com/typst/typst/releases/download/v${TYPST_VERSION
     && rm -rf typst-x86_64-unknown-linux-musl*
 
 # =============================================================================
-FROM debian:12 AS r-layer
+FROM debian:13 AS r-layer
 # =============================================================================
 
 USER root
@@ -121,21 +121,22 @@ RUN apt-get update && apt-get install -y --no-install-recommends \
       # Build tools for compiling R packages from source
       build-essential \
       # Undeclared dependencies of various common r packages
+      gfortran \
+      libblas-dev \
       libcurl4-openssl-dev \
       libfontconfig1-dev \
       libfreetype6-dev \
       libfribidi-dev \
       libharfbuzz-dev \
+      libicu-dev \
+      libicu76 \
       libjpeg-dev \
+      liblapack-dev \
       libpng-dev \
       libssh-dev \
       libssl-dev \
       libtiff5-dev \
       libxml2-dev \
-      # Undeclared dependencies for DESeq2 and other Bioconductor packages
-      gfortran \
-      libblas-dev \
-      liblapack-dev \
       pandoc \
     && apt-get clean \
     && rm -rf /var/lib/apt/lists/*
