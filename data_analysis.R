@@ -152,23 +152,22 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
     # create a dataset for drawing vertical lines on each dose application
     time_of_treatment_data <- clean_longform_data %>%
         filter(last_dose_timedelta == 0) %>%
-        arrange(treatment, treatment_timedelta)
+        arrange(treatment_fct, treatment_timedelta)
 
     # create empty base plot, no layers yet
-    p <- ggplot(aes(x = treatment_timedelta, colour = treatment), data = clean_longform_data)
+    p <- ggplot(aes(x = treatment_timedelta, colour = treatment_fct), data = clean_longform_data)
 
     # draw line and C.I. if model predictions are available
     if ("Estimate" %in% colnames(clean_longform_data)) {
         tbbl_bands <- clean_longform_data %>%
             filter(!is.na("Estimate")) %>%
             mutate(
-                treatment = fct_reorder(treatment, time),
                 # prevent artifical linear slopes created by ggplot interpolation,
                 # these do not exist in the model and are purely a visualization artifact
                 pred_group = fct_inorder(as.character(consecutive_id(Estimate))),
             )
         p <- p +
-            geom_ribbon(aes(ymin = `Q2.5`, ymax = `Q97.5`, fill = treatment, group = pred_group),
+            geom_ribbon(aes(ymin = `Q2.5`, ymax = `Q97.5`, fill = treatment_fct, group = pred_group),
                 data = tbbl_bands, alpha = 0.3, color = NA
             ) +
             geom_line(aes(y = Estimate, group = pred_group), data = tbbl_bands)
@@ -177,7 +176,7 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
     p <- p +
         # draw solid vertical line on each dose
         geom_vline(
-            aes(xintercept = treatment_timedelta, colour = treatment),
+            aes(xintercept = treatment_timedelta, colour = treatment_fct),
             data = time_of_treatment_data,
             show.legend = FALSE
         ) +
@@ -189,7 +188,7 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
         # - the dashed lines for "A" draw on top of the solid lines for "A",
         #   which has no visual effect due to having the same color.
         geom_vline(
-            aes(xintercept = treatment_timedelta, colour = treatment),
+            aes(xintercept = treatment_timedelta, colour = treatment_fct),
             data = time_of_treatment_data %>% filter(treatment == "A"),
             linetype = "44",
             show.legend = FALSE
@@ -318,12 +317,12 @@ make_full_model_plot <- function(completed_data, processed_data, model_full) {
     raw_data_ <- read_tsv(here::here("input_data/raw_data.tsv"), show_col_types = FALSE)
     sanitized_data_wide_ <- sanitize_data(raw_data_)
     cleaned_data_long_ <- cleanup_filter_and_transform_data(sanitized_data_wide_, time_limit_hours = 24)
-    plot_variable_of_subject(
-        cleaned_data_long_ %>% filter(subject == "Ilon", measurement_name == variables_of_interest[1])
-    ) %>% print()
-    # plot_variable_across_subjects(
-    #     cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
+    # plot_variable_of_subject(
+    #     cleaned_data_long_ %>% filter(subject == "Ilon", measurement_name == variables_of_interest[1])
     # )
+    plot_variable_across_subjects(
+        cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
+    )
 }
 
 ._testing()
