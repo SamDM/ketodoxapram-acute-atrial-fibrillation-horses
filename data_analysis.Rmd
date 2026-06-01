@@ -35,13 +35,14 @@ div.row>div:not(div+div) {
 
 
 ```{r setup, include=FALSE}
-here::i_am("analysis1.Rmd")
-library(nlme)
-
-script_path <- here::here()
-source(file.path(script_path, "script.R"))
-
 options(dplyr.width = 10000)
+
+here::i_am("analysis.Rmd")
+source(here::here("data_analysis.R"))
+
+inp_dpath <- here::here("input_data")
+out_dpath <- here::here("output_data")
+dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
 ```
 
 # Overview of the data {.tabset}
