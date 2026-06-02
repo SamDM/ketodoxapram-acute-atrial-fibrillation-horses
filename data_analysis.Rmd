@@ -1,5 +1,5 @@
 ---
-title: "analysis"
+title: "Data analysis of physiological variables"
 output:
   html_document:
     toc: true
@@ -62,16 +62,17 @@ datasets$cleaned_long <- cleanup_filter_and_transform_data(
 figures <- list()
 ```
 
-# Overview of the data {.tabset}
+# Overview of the data
+
+#### {.tabset}
 
 ```{r create overview figures, cache=TRUE, include=FALSE}
-
 figures$data_overview <- imap(variables_of_interest, function(._, variable_of_interest) {
-    figure <- plot_variable_across_subjects(
-      datasets$cleaned_long %>% filter(measurement_name == variable_of_interest),
-    )
-    ggsave(glue::glue("{out_dpath}/plot_{variable_of_interest}.png"), figure, width = 10, height = 12, bg = "white")
-    figure
+  figure <- plot_variable_across_subjects(
+    datasets$cleaned_long %>% filter(measurement_name == variable_of_interest),
+  )
+  ggsave(glue::glue("{out_dpath}/plot_{variable_of_interest}.png"), figure, width = 10, height = 12, bg = "white")
+  figure
 })
 ```
 
@@ -80,12 +81,60 @@ before applying any model.
 
 ```{r show_plots_data, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
 for (variable_of_interest in variables_of_interest) {
-    cat("\n")
-    cat("## ", variable_of_interest, " \n")
-    print(figures$data_overview[[variable_of_interest]])
-    cat("\n")
-    cat("\n")
+  cat("\n")
+  cat("##### ", variable_of_interest, " \n")
+  print(figures$data_overview[[variable_of_interest]])
+  cat("\n")
+  cat("\n")
 }
 ```
 
-# 
+####
+
+```{r summary_data, include=FALSE, cache=TRUE, warning=FALSE}
+summaries <- list()
+summaries$by_variable <- datasets$cleaned_long %>%
+  filter(is.finite(measurement)) %>%
+  group_by(measurement_name) %>%
+  summarise(
+    n = n(),
+    mean = mean(measurement),
+    sd = sd(measurement),
+    median = median(measurement),
+    q1 = quantile(measurement, 0.25),
+    q3 = quantile(measurement, 0.75),
+    .groups = "drop"
+  )
+summaries$by_treatment_before_after <- datasets$cleaned_long %>%
+  filter(is.finite(measurement)) %>%
+  group_by(measurement_name, treatment, treatment_applied) %>%
+  summarise(
+    n = n(),
+    mean = mean(measurement),
+    sd = sd(measurement),
+    median = median(measurement),
+    q1 = quantile(measurement, 0.25),
+    q3 = quantile(measurement, 0.75),
+    .groups = "drop"
+  )
+summaries$by_subject_and_treatment <- datasets$cleaned_long %>%
+  filter(treatment_timedelta == 0) %>%
+  select(subject, treatment, time) %>%
+  distinct() %>% # because we have multiple measurements per subject
+  arrange(across(everything()))
+```
+
+The number of measurements per treatment, across all subjects, are shown below.
+
+```{r show_summary_data1, echo=FALSE, warning=FALSE, results='asis'}
+summaries$by_variable %>% knitr::kable(., n = nrow(.))
+```
+```{r show_summary_data2, echo=FALSE, warning=FALSE, results='asis'}
+summaries$by_treatment_before_after %>% knitr::kable(., n = nrow(.))
+```
+
+Below is a small overview of which treatments were applied to which subjects, and when.
+
+```{r show_summary_data3, echo=FALSE, warning=FALSE, results='asis'}
+summaries$by_subject_and_treatment %>% knitr::kable(., n = nrow(.))
+```
