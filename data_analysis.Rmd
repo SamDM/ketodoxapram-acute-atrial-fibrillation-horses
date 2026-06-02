@@ -385,7 +385,7 @@ write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "coef.tsv"))
 # write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
 ```
 
-# TODO
+<!-- # TODO
 
 - Save figures with/without model a SVG, PDF and PNG
-- Order horses by date?
+- Order horses by date? -->

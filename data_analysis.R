@@ -157,7 +157,7 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
     # create a dataset for drawing vertical lines on each dose application
     time_of_treatment_data <- clean_longform_data %>%
         filter(last_dose_timedelta == 0) %>%
-        arrange(treatment_fct, treatment_timedelta)
+        arrange(treatment, treatment_timedelta)
 
     # create empty base plot, no layers yet
     p <- ggplot(
@@ -350,13 +350,13 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     # plot_variable_of_subject(
     #     cleaned_data_long_ %>% filter(subject == "Ilon", measurement_name == variables_of_interest[1])
     # )
-    # plot_variable_across_subjects(
-    #     cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
-    # )
-    data_subset <- cleaned_data_long_ %>%
-        filter(measurement_name == variables_of_interest[1])
-    result <- build_model(data_subset %>% filter(is.finite(measurement)))
-    figure1 <- plot_model(data_subset, result$model1)
+    plot_variable_across_subjects(
+        cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
+    )
+    # data_subset <- cleaned_data_long_ %>%
+    #     filter(measurement_name == variables_of_interest[1])
+    # result <- build_model(data_subset %>% filter(is.finite(measurement)))
+    # plot_model(data_subset, result$model1)
 }
 
 ._interactive_testing()
