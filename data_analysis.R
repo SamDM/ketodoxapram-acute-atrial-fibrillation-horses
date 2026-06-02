@@ -4,6 +4,10 @@ library(nlme)
 
 variables_of_interest <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
 
+read_data <- function(fpath) {
+    suppressMessages(read_tsv(fpath, show_col_types = FALSE))
+}
+
 #' Parse raw data to add treatment (A or B) and
 #' dose application timing in a consistent format at the front of the table.
 #'
@@ -132,7 +136,7 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
     if (length(subject) != 1) {
         stop("subject must be unique", subject)
     }
-    
+
     # Make sure for this subject specifically that the factor levels
     # are in chronological order.
     # Note that this is impossible across subjects,
@@ -155,7 +159,11 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
         arrange(treatment_fct, treatment_timedelta)
 
     # create empty base plot, no layers yet
-    p <- ggplot(aes(x = treatment_timedelta, colour = treatment_fct), data = clean_longform_data)
+    p <- ggplot(
+        aes(x = treatment_timedelta, colour = treatment_fct),
+        # the filter below is because some horses don't have a measurement at time 0
+        data = clean_longform_data %>% filter(is.finite(measurement))
+    )
 
     # draw line and C.I. if model predictions are available
     if ("Estimate" %in% colnames(clean_longform_data)) {
@@ -170,7 +178,8 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
             geom_ribbon(aes(ymin = `Q2.5`, ymax = `Q97.5`, fill = treatment_fct, group = pred_group),
                 data = tbbl_bands, alpha = 0.3, color = NA
             ) +
-            geom_line(aes(y = Estimate, group = pred_group), data = tbbl_bands)
+            geom_line(aes(y = Estimate, group = pred_group), data = tbbl_bands) +
+            scale_fill_manual(values = treatment_colors, labels = legend_labels)
     }
 
     p <- p +
@@ -195,7 +204,6 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
         ) +
         geom_point(aes(y = measurement)) +
         scale_color_manual(values = treatment_colors, labels = legend_labels) +
-        scale_fill_manual(values = treatment_colors, labels = legend_labels) +
         scale_x_time(limits = x_limits) +
         scale_y_continuous() +
         coord_cartesian(ylim = y_limits) +
@@ -314,7 +322,7 @@ make_full_model_plot <- function(completed_data, processed_data, model_full) {
 }
 
 ._testing <- function() {
-    raw_data_ <- read_tsv(here::here("input_data/raw_data.tsv"), show_col_types = FALSE)
+    raw_data_ <- read_data(here::here("input_data/raw_data.tsv"))
     sanitized_data_wide_ <- sanitize_data(raw_data_)
     cleaned_data_long_ <- cleanup_filter_and_transform_data(sanitized_data_wide_, time_limit_hours = 24)
     # plot_variable_of_subject(
