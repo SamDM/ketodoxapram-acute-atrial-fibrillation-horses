@@ -256,7 +256,13 @@ plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.0
     figure
 }
 
-do_full_model_analysis <- function(processed_data) {
+build_model <- function(clean_longform_data) {
+    # assert single measurement
+    variable_of_interest <- unique(clean_longform_data$measurement_name)
+    if (length(variable_of_interest) != 1) {
+        stop("measurement variable must be unique", variable_of_interest)
+    }
+
     # model difference between
     # - treatment A and intercept
     # - treatment B and intercept
@@ -265,14 +271,14 @@ do_full_model_analysis <- function(processed_data) {
             shock_a + shock_b,
         random = list(subject = ~ treatment_a_applied + treatment_b_applied - 1, run = ~1),
         correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
-        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(processed_data)),
+        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(clean_longform_data)),
         control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
     )
 
     # model difference between
     # - any treatment and intercept
     # - treatment A and B
-    processed_data_renamed_vars <- processed_data %>% rename(
+    clean_longform_data_renamed_vars <- clean_longform_data %>% rename(
         treatment_b_versus_a = treatment_b_applied,
         shock_b_versus_a = shock_b,
     )
@@ -281,7 +287,7 @@ do_full_model_analysis <- function(processed_data) {
             shock + shock_b_versus_a,
         random = list(subject = ~ treatment_applied + treatment_b_versus_a - 1, run = ~1),
         correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
-        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(processed_data_renamed_vars)),
+        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(clean_longform_data_renamed_vars)),
         control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
     )
 
@@ -299,20 +305,29 @@ do_full_model_analysis <- function(processed_data) {
         mutate(model = "2")
     tbbl <- bind_rows(tbbl1, tbbl2)
     tbbl <- tbbl %>%
-        mutate(measurement = unique(processed_data$measurement_name)) %>%
-        select(measurement, model, everything())
+        mutate(measurement_name = variable_of_interest) %>%
+        select(measurement_name, model, everything())
     list(model1 = model1_full, model2 = model2_full, data = tbbl)
 }
 
-make_full_model_plot <- function(completed_data, processed_data, model_full) {
-    measurement_name <- unique(processed_data$measurement_name)
-    preds_tmp <- nlraa::predict_nlme(model_full, interval = "conf", plevel = 2)
-    preds <- bind_cols(
-        select(processed_data, subject, treatment, time, treatment_timedelta),
-        preds_tmp
+plot_model <- function(clean_longform_data, model, title_space = 0.02) {
+    # assert single measurement
+    variable_of_interest <- unique(clean_longform_data$measurement_name)
+    if (length(variable_of_interest) != 1) {
+        stop("measurement variable must be unique", variable_of_interest)
+    }
+
+    preds_tmp <- nlraa::predict_nlme(model, interval = "conf", plevel = 2)
+    preds_tmp <- bind_cols(
+        select(clean_longform_data, "time"),
+        as_tibble(preds_tmp)
     )
-    plot_pred <- plot_data(completed_data, measurement_name, bands_tbbl = preds)
-    plot_pred
+    print(preds_tmp)
+    expanded_data <- clean_longform_data %>%
+        left_join(preds_tmp, by = "time")
+    print(expanded_data)
+    figure <- plot_variable_across_subjects(expanded_data, title_space = title_space)
+    figure
 }
 
 ._report_mode <- function() {
