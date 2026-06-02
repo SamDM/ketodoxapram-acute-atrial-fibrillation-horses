@@ -265,9 +265,9 @@ Also see the `script.R` file for the full model analysis function.
 results <- map(variables_of_interest, function(variable_of_interest) {
   cat("Processing variable: ", variable_of_interest, "\n")
   data_subset <- datasets$cleaned_long %>%
-    filter(measurement_name == variable_of_interest) %>%
-    filter(is.finite(measurement))
-  result <- build_model(data_subset)
+    filter(measurement_name == variable_of_interest)
+    
+  result <- build_model(data_subset %>% filter(is.finite(measurement)))
   figure1 <- plot_model(data_subset, result$model1)
   figure2 <- plot_model(data_subset, result$model2)
   list(
@@ -278,8 +278,8 @@ results <- map(variables_of_interest, function(variable_of_interest) {
     coefs = result$data
   )
 })
-figures$models1 <- map(results, "plot1") # a list of all figures
-figures$models2 <- map(results, "plot2")
+figures$models1 <- map(results, "figure1") # a list of all figures
+figures$models2 <- map(results, "figure2")
 models$models1 <- map(results, "model1") # lists of all mixed models
 models$models2 <- map(results, "model2")
 coef_tbbls$base <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
@@ -344,3 +344,48 @@ It should be noted that the confidence bands reflect the confidence of the model
 not the uncertainty of individual measurements (otherwise, the bands would be a lot wider).
 
 The graph is the same for model 1 and model 2, this is expected (see model explanation above).
+
+```{r show_models, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
+i <- 0
+for (variable_of_interest in variables_of_interest) {
+    i <- i + 1
+    cat("\n")
+    cat("## ", variable_of_interest, " {.tabset} \n\n")
+
+    cat("### Model 1\n\n")
+    # show model summary
+    cat("````verbatim\n")
+    cat("```\n")
+    print(summary(models$models1[[i]]))
+    cat("```\n")
+    cat("````\n")
+    # show plot
+    print(figures$models1[[i]])
+    cat("\n")
+    cat("\n")
+
+    cat("### Model 2\n\n")
+    # show model summary
+    cat("````verbatim\n")
+    cat("```\n")
+    print(summary(models$models2[[i]]))
+    cat("```\n")
+    cat("````\n")
+    # show plot
+    print(figures$models1[[i]])
+    cat("\n")
+    cat("\n")
+
+    cat("\n")
+}
+```
+
+```{r save_results, include=FALSE}
+write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "coef.tsv"))
+# write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
+```
+
+# TODO
+
+- Save figures with/without model a SVG, PDF and PNG
+- Order horses by date?

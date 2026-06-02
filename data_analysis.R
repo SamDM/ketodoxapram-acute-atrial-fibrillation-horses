@@ -263,6 +263,9 @@ build_model <- function(clean_longform_data) {
         stop("measurement variable must be unique", variable_of_interest)
     }
 
+    clean_longform_data_nona <- clean_longform_data %>%
+        filter(is.finite(measurement))
+
     # model difference between
     # - treatment A and intercept
     # - treatment B and intercept
@@ -271,14 +274,14 @@ build_model <- function(clean_longform_data) {
             shock_a + shock_b,
         random = list(subject = ~ treatment_a_applied + treatment_b_applied - 1, run = ~1),
         correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
-        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(clean_longform_data)),
+        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(clean_longform_data_nona)),
         control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
     )
 
     # model difference between
     # - any treatment and intercept
     # - treatment A and B
-    clean_longform_data_renamed_vars <- clean_longform_data %>% rename(
+    clean_longform_data_renamed_vars <- clean_longform_data_nona %>% rename(
         treatment_b_versus_a = treatment_b_applied,
         shock_b_versus_a = shock_b,
     )
@@ -319,13 +322,11 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
 
     preds_tmp <- nlraa::predict_nlme(model, interval = "conf", plevel = 2)
     preds_tmp <- bind_cols(
-        select(clean_longform_data, "time"),
+        time = model$data$time,
         as_tibble(preds_tmp)
     )
-    print(preds_tmp)
     expanded_data <- clean_longform_data %>%
         left_join(preds_tmp, by = "time")
-    print(expanded_data)
     figure <- plot_variable_across_subjects(expanded_data, title_space = title_space)
     figure
 }
@@ -349,9 +350,13 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     # plot_variable_of_subject(
     #     cleaned_data_long_ %>% filter(subject == "Ilon", measurement_name == variables_of_interest[1])
     # )
-    plot_variable_across_subjects(
-        cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
-    )
+    # plot_variable_across_subjects(
+    #     cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
+    # )
+    data_subset <- cleaned_data_long_ %>%
+        filter(measurement_name == variables_of_interest[1])
+    result <- build_model(data_subset %>% filter(is.finite(measurement)))
+    figure1 <- plot_model(data_subset, result$model1)
 }
 
 ._interactive_testing()
