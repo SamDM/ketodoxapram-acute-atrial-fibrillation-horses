@@ -3,6 +3,7 @@ library(tidyverse)
 library(nlme)
 
 variables_of_interest <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
+variables_of_interest <- setNames(variables_of_interest, variables_of_interest)
 
 read_data <- function(fpath) {
     suppressMessages(read_tsv(fpath, show_col_types = FALSE))
@@ -179,7 +180,7 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
                 data = tbbl_bands, alpha = 0.3, color = NA
             ) +
             geom_line(aes(y = Estimate, group = pred_group), data = tbbl_bands) +
-            scale_fill_manual(values = treatment_colors, labels = legend_labels)
+            scale_fill_manual(values = treatment_colors, labels = legend_labels, name = "treatment")
     }
 
     p <- p +
@@ -203,7 +204,7 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
             show.legend = FALSE
         ) +
         geom_point(aes(y = measurement)) +
-        scale_color_manual(values = treatment_colors, labels = legend_labels) +
+        scale_color_manual(values = treatment_colors, labels = legend_labels, name = "treatment") +
         scale_x_time(limits = x_limits) +
         scale_y_continuous() +
         coord_cartesian(ylim = y_limits) +
@@ -211,7 +212,7 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
     p
 }
 
-plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.05) {
+plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.02) {
     # assert single measurement
     variable_of_interest <- unique(clean_longform_data$measurement_name)
     if (length(variable_of_interest) != 1) {
@@ -250,17 +251,10 @@ plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.0
             x = title_space, y = title_space,
             width = 1 - title_space, height = 1 - title_space
         ) +
-        cowplot::draw_label(variables_of_interest, x = title_space / 2, y = 0.5, angle = 90, vjust = 1, hjust = 0.5, size = 10) +
+        cowplot::draw_label(variable_of_interest, x = title_space / 2, y = 0.5, angle = 90, vjust = 1, hjust = 0.5, size = 10) +
         cowplot::draw_label(first_dose_timedelta_str, x = 0.4, y = title_space / 2, vjust = 0, hjust = 0.5, size = 10)
     figure
 }
-
-# plot_all_timeseries <- function(completed_data, time_limit_hours, title_space = 0.02) {
-#     imap(setNames(variables_of_interest, variables_of_interest), function(notused, timeseries_column) {
-#         plot_data(completed_data, timeseries_column, time_limit_hours, title_space)
-#         # ggsave(glue::glue("{out_dpath}/plot_{timeseries_column}.png"), plot, width = 10, height = 12, bg = "white")
-#     })
-# }
 
 do_full_model_analysis <- function(processed_data) {
     # model difference between
@@ -321,7 +315,19 @@ make_full_model_plot <- function(completed_data, processed_data, model_full) {
     plot_pred
 }
 
-._testing <- function() {
+._report_mode <- function() {
+    if (!exists("REPORT_MODE")) {
+        REPORT_MODE <<- FALSE
+    }
+    REPORT_MODE
+}
+
+._interactive_testing <- function() {
+    # don't run interactive testing when building the HTML report
+    if (._report_mode()) {
+        return
+    }
+
     raw_data_ <- read_data(here::here("input_data/raw_data.tsv"))
     sanitized_data_wide_ <- sanitize_data(raw_data_)
     cleaned_data_long_ <- cleanup_filter_and_transform_data(sanitized_data_wide_, time_limit_hours = 24)
@@ -333,4 +339,4 @@ make_full_model_plot <- function(completed_data, processed_data, model_full) {
     )
 }
 
-._testing()
+._interactive_testing()

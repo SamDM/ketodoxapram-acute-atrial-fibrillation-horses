@@ -1,0 +1,290 @@
+
+```{r summary_data, include=FALSE, cache=TRUE, warning=FALSE}
+all_data_processed <- map_dfr(timeseries_columns, function(column) {
+    processed_data <- get_dataset_for(completed_data, column = column)
+})
+summary_1 <- all_data_processed %>%
+    group_by(measurement_name) %>%
+    summarise(
+        n = n(),
+        mean = mean(measurement),
+        sd = sd(measurement),
+        median = median(measurement),
+        q1 = quantile(measurement, 0.25),
+        q3 = quantile(measurement, 0.75),
+    )
+summary_2 <- all_data_processed %>%
+    group_by(measurement_name, treatment, treatment_applied) %>%
+    summarise(
+        n = n(),
+        mean = mean(measurement),
+        sd = sd(measurement),
+        median = median(measurement),
+        q1 = quantile(measurement, 0.25),
+        q3 = quantile(measurement, 0.75),
+    )
+summary_3 <- all_data_processed %>%
+    filter(treatment_timedelta == 0) %>%
+    select(subject, treatment, time) %>%
+    distinct() %>%  # because we have multiple measurements per subject
+    arrange(across(everything()))
+```
+
+The number of measurements per treatment, across all subjects, are shown below.
+
+```{r show_summary_data1, echo=FALSE, warning=FALSE, results='asis'}
+summary_1 %>% knitr::kable(., n = nrow(.))
+```
+```{r show_summary_data2, echo=FALSE, warning=FALSE, results='asis'}
+summary_2 %>% knitr::kable(., n = nrow(.))
+```
+
+Below is a small overview of which treatments were applied to which subjects, and when.
+
+```{r show_summary_data3, echo=FALSE, warning=FALSE, results='asis'}
+summary_3 %>% knitr::kable(., n = nrow(.))
+```
+
+# Model formulation
+
+We use the following mixed-effects models for each measured variable.
+Each variable is modelled independently by two models:
+
+ 1. Any treatment versus baseline
+    $$
+    \Large
+    y_i = \beta_I + \beta_{t_a} \cdot t_a + \beta_{t_b} \cdot t_b + \beta_{s_a} \cdot s_a + \beta_{s_b} \cdot s_b
+      + b_{I, p_i, t_i} + b_{t_a,p_i} \cdot t_a + b_{t_b,p_i} \cdot t_b + \sigma_i
+    $$
+ 2. Treatment B versus treatment A
+    $$
+    \Large
+    y_i = \beta_I + \beta_{t} \cdot t + \beta_{t_{b \leftrightarrow a}} \cdot t_b + \beta_{s} \cdot s + \beta_{s_{b \leftrightarrow a}} \cdot s_b
+      + b_{I, p_i, t_i} + b_{t,p_i} \cdot t + b_{t_{b \leftrightarrow a},p_i} \cdot t_b + \sigma_i
+    $$
+
+In the above equations, there are five important components:
+the measurement of interest, the explanatory variables, the fixed effects, the random effects and the error term.
+Because many of the variables are shared between the two models, they are defined below only once,
+but note that some variables below are not used in both models.
+
+  - __The measurement of interest__. This is written as $y_i$, where $i$ denotes the index of the measurement. <br>
+    For example for `AFCL (ms)`, $i$ ranges from 1 to 370 because there were 370 measurements of `AFCL (ms)` across all subjects.
+  - __The explanatory variables__. These are known from the experimental design. <br>
+    Each symbol is explained below:
+      - $t_a$: this variable is 0 before treatment A is applied, and 1 after treatment A is applied.
+      - $t_b$: this variable is 0 before treatment B is applied, and 1 after treatment B is applied.
+      - $t$: this variable is 0 before any treatment is applied, and 1 after any treatment is applied.
+      - $s_a$: this variable is 1 in the first few minutes after treatment A is applied, and 0 otherwise.
+      - $s_b$: this variable is 1 in the first few minutes after treatment B is applied, and 0 otherwise.
+      - $s$: this variable is 1 in the first few minutes after any treatment is applied, and 0 otherwise.
+  - __The fixed effect coefficients__. These are estimated by the modelling procedure to predict the measurements from the explanatory variables. <br>
+    There is exactly one value for each fixed effect coefficient.
+    Furthermore, if the same symbol is used for a coefficient in both models, that coefficient also has the same value in both models.
+    The coefficients are defined at the population, i.e. they do not apply to a specific subject or time frame. <br>
+    Each symbol is explained below:
+      - $\beta_I$: the intercept, which is the expected value of the measurements before any treatment is applied.
+      - $\beta_{t_a}$: the expected change in the measurements after treatment A is applied.
+      - $\beta_{t_b}$: the expected change in the measurements after treatment B is applied.
+      - $\beta_{t}$: the expected change in the measurements after any treatment is applied.
+      - $\beta_{t_{b \leftrightarrow a}}$: the expected change in the measurements if treatment B is applied, compared to treatment A.
+      - $\beta_{s_a}$: the expected change in the measurements after treatment A is applied, in the first few minutes.
+      - $\beta_{s_b}$: the expected change in the measurements after treatment B is applied, in the first few minutes.
+      - $\beta_{s}$: the expected change in the measurements after any treatment is applied, in the first few minutes.
+      - $\beta_{s_{b \leftrightarrow a}}$: the expected change in the measurements if treatment B is applied, compared to treatment A, in the first few minutes.
+  - __The random effects__. These are structured errors that are assumed to be normally distributed. <br>
+    There are multiple random effects for each symbol in each model, because they depend on e.g. the subject or the subject x treatment combination.
+    The random effects allow for modelling the variability between subjects and between treatments within subjects.
+    For example, the effect of treatment B may systematically be different for each subject,
+    as such there are 6 values for $b_{t_b,p_i}$, to allow correction of population level predictions for a given subject $p_i$. <br>
+    Each symbol is explained below:
+      - $b_{I, p_i, t_i}$: the random intercept for each treatment time window $t_i$ within each subject $p_i$. <br>
+        In each model, there are 11 values for $b_{I, p_i, t_i}$ because there 6 subjects, with 2 treatments each, except for one subject.
+      - $b_{t_a,p_i}$: the random offset on the effect for treatment A for each subject $p_i$. <br>
+        In the first model, there are 5 values for $b_{t_a,p_i}$ because there are 5 subjects which received treatment $a$.
+      - $b_{t_b,p_i}$: the random offset on the effect for treatment B for each subject $p_i$. <br>
+        In each model, there are 6 values for $b_{t_b,p_i}$ because there are 6 subjects which received treatment $b$.
+      - $b_{t,p_i}$: the random offset on the effect for any treatment for each subject $p_i$. <br>
+        In the second model, there are 6 values for $b_{t,p_i}$ because there are 6 subjects.
+      - $b_{t_{b \leftrightarrow a},p_i}$: the random offset on the effect of treatment B, compared to treatment A, for each subject $p_i$. <br>
+        In the second model, there are 5 values for $b_{t_{b \leftrightarrow a},p_i}$ because there are 5 subjects where treament B can be compared to A.
+  - __The error term__. This is the residual error, which is assumed to be normally distributed. <br>
+    This is written as $\sigma_i$: the residual error for each measurement $i$. <br>
+    E.g. in the `AFCL  (ms)` model, there are 370 values for $\sigma_i$ because there are 370 measurements of `AFCL (ms)` across all subjects.
+    Because measurements are taken in a time series, the residual error is assumed to be correlated over time.
+    This means the measurements are not independent of each other,
+    because each measurment is dependent on values of the previous measurement.
+    To model this time dependency between measurements, we use a "first order" Continuous AutoRegresive (CAR1) error model.
+    This models predicition residuals as a joint multivariate gaussian distribution,
+    where the covariance matrix is a function of the time difference between measurements.
+    The covariance between any two residuals is given by $\text{COV}(\sigma_i, \sigma_j) = \sigma^2 \cdot \phi^{\Delta t_{ij}}$,
+    where:
+      - $\Delta t_{ij}$ is the time, in minutes between two measurements $i$ and $j$.
+      - $\sigma^2$ is the overal variance of the residuals.
+      - $\phi$ is the correlation coefficient, which is a value between 0 and 1.
+        A value of 0 means that the residuals are completely uncorrelated,
+        while a value of 1 means that the residuals are perfectly correlated.
+        In other words, the closer $\phi$ is to 1, the more similar subsequent residuals are to each other.
+
+    The values $\phi$ and $\sigma^2$ are estimated by the modelling procedure.
+    This implemented by the [`nlme::corCAR1`](https://rdrr.io/cran/nlme/man/corCAR1.html) function.
+
+The following notation is used for indexing:
+
+  - $i$: the index of the measurement.
+  - $p_i$: the index of the subject for measurement $i$.
+  - $t_i$: the index of the treatment for measurement $i$ (i.e. either treatment A or B).
+
+In our formulation, we set $t, t_a, t_b, s, s_a, s_b$ to 0 before any treatment is applied,
+_as well as at the exact moment the treatment has started_.
+This choice is made because treatment administration is not instantaneous.
+In other words, all treament and "shock" variables are set to 0 at time point 0.
+
+Finally, the choice for having two models is because want to ask three different questions
+
+ 1. What is the effect of treatment A compared to baseline?
+ 2. What is the effect of treatment B compared to baseline?
+ 3. What is the effect of treatment B compared to treatment A?
+
+The first model allows answering the first two questions, while the second model allows answering the third question.
+However, both models yield numerically identical predictions.
+Also, except for the coefficients unique to each model, all estimated coefficients are identical between the two models
+(In the result below, small fractional differences occur due to technical limitations in the implementation of the coefficient estimation code.
+ These are small enough that they don't have any biological meaning, and can be ignored).
+
+We will run both of the full mixed-effects model on all 7 variables.
+The models are fitted with the [`nlme::lme`](https://rdrr.io/cran/nlme/man/lme.html) function, using the `REML` criterion
+(see 'Pinheiro, José, and Douglas Bates. Mixed-effects models in S and S-PLUS. Springer science & business media, 2000.' for details).
+Also see the `script.R` file for the full model analysis function.
+
+```{r fit_models, include=FALSE, cache=TRUE, warning=FALSE}
+results <- map(timeseries_columns, function(column) {
+    cat("Processing column: ", column, "\n")
+    processed_data <- get_dataset_for(completed_data, column = column)
+    result <- do_full_model_analysis(processed_data)
+    plot1 <- make_full_model_plot(completed_data, processed_data, result$model1)
+    plot2 <- make_full_model_plot(completed_data, processed_data, result$model2)
+    list(
+        plot1 = plot1,
+        plot2 = plot2,
+        model1 = result$model1,
+        model2 = result$model2,
+        coefs = result$data,
+        data = processed_data
+    )
+})
+plots1_model <- map(results, "plot1") # a list of all figures
+plots2_model <- map(results, "plot2")
+models1 <- map(results, "model1") # lists of all mixed models
+models2 <- map(results, "model2")
+coef_tbbl <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
+data_tbbl <- bind_rows(map(results, "data")) # a tibble of all data used for modelling
+```
+
+# Significance of treatment effects {.tabset}
+
+Below are tables of the estimated coefficients for each model and each measured variable.
+Because multiple (2) models were fitted, on mutiple (7) variables, we have to do multiple testing correction.
+Below we use the Bonferroni correction, which is the most conservative method.
+I.e. we divide the significance threshold by the number of tests.
+
+We are only interested in the treatment coefficients,
+so we will do multiple testing correction only on those.
+All other coefficients are listed as well,
+but are purely for your information.
+We make no claims about them being significantly different from 0.
+
+```{r show_coefficients, include=FALSE}
+alpha <- 0.05
+coefs_to_test <- c("treatment_a_applied", "treatment_b_applied", "treatment_b_versus_a", "shock_a", "shock_b")
+coef_tbbl_extended <- coef_tbbl %>%
+    filter(coefficient %in% coefs_to_test) %>%
+    mutate(
+        critical_value = alpha / n(),
+        significant = `p-value` < critical_value,
+    ) %>%
+    select(measurement, coefficient, critical_value, significant) %>%
+    left_join(coef_tbbl, ., by = join_by(measurement, coefficient))
+
+coef_tbbl_extended_pretty <- coef_tbbl_extended %>%
+    mutate(
+        `p-value` = sprintf("%.3g", `p-value`),
+        critical_value = ifelse(
+            !is.na(critical_value),
+            sprintf("%.4f (=%.3f/%.0f)", critical_value, alpha, sum(!is.na(critical_value))),
+            NA
+        ),
+    )
+
+```
+
+## Tested coefficients
+```{r show_coefficients_tested, echo=FALSE, results='asis'}
+knitr::kable(coef_tbbl_extended_pretty %>% filter(!is.na(significant)), n = nrow(coef_tbbl_extended))
+```
+
+## All coefficients
+```{r show_coefficients_all, echo=FALSE, results='asis'}
+knitr::kable(coef_tbbl_extended_pretty, n = nrow(coef_tbbl_extended))
+```
+
+# Model plots {.tabset}
+
+Each model for each measured variable is shown below.
+For each model, the model "summary" is shown first,
+which offers more details about the model fit (compared to the coefficients tables above).
+
+A graph of the model fit is shown below the summary.
+On each graph, the estimated prediction is shown, as well as the 95% confidence interval.
+The random effects are included in this visualization.
+The confidence bands are obtained by the [`nlraa::predict_nlme`](https://rdrr.io/cran/nlraa/man/predict_nlme.html) method.
+It should be noted that the confidence bands reflect the confidence of the model fit (i.e. the coefficients),
+not the uncertainty of individual measurements (otherwise, the bands would be a lot wider).
+
+The graph is the same for model 1 and model 2, this is expected (see model explanation above).
+
+```{r show_models, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
+i <- 0
+for (timeseries_column in timeseries_columns) {
+    i <- i + 1
+    cat("\n")
+    cat("## ", timeseries_column, " {.tabset} \n\n")
+
+    cat("### Model 1\n\n")
+    # show model summary
+    cat("````verbatim\n")
+    cat("```\n")
+    print(summary(models1[[i]]))
+    cat("```\n")
+    cat("````\n")
+    # show plot
+    print(plots1_model[[i]])
+    cat("\n")
+    cat("\n")
+
+    cat("### Model 2\n\n")
+    # show model summary
+    cat("````verbatim\n")
+    cat("```\n")
+    print(summary(models2[[i]]))
+    cat("```\n")
+    cat("````\n")
+    # show plot
+    print(plots2_model[[i]])
+    cat("\n")
+    cat("\n")
+
+    cat("\n")
+}
+```
+
+```{r save_results, include=FALSE}
+output_dpath <- file.path(here::here(), "output_data")
+write_tsv(coef_tbbl_extended, file.path(output_dpath, "coef.tsv"))
+write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
+```
+
+# TODO
+
+- Save figures with/without model a SVG, PDF and PNG
+- Order horses by date?
