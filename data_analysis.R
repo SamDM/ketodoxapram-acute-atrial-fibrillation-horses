@@ -84,7 +84,7 @@ cleanup_filter_and_transform_data <- function(sanitized_data, time_limit_hours) 
                 # or the specific timepoints where a dose is given
                 at_dosage_time = last_dose_timedelta == 0,
                 # keep valid data in time window, but doseage timepoint is always included
-                keep = (has_sane_data & in_time_window) | at_dosage_time,
+                keep = (has_sane_data | at_dosage_time) & in_time_window,
             ) %>%
             filter(keep) %>%
             select(-has_sane_data, -in_time_window, -at_dosage_time, -keep) %>%

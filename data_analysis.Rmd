@@ -48,7 +48,7 @@ dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
 
 ```{r prep data, include=FALSE}
 params <- list(
-  time_limit_hours = 24,
+  time_limit_hours = 1,
   alpha = 0.05,
   coefs_to_test = c(
     "treatment_a_applied",
