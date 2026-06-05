@@ -1,0 +1,235 @@
+Paard	Datum	Periode	Dag	Lead	AERP meting S1S1 (ms)	AERP meting S1S2 (ms)	longest interval without capture		Conversie	ketodoxapram	Placebo
+Bagada									1		
+Periode 1									0		1
+Bagada	4/4/2023	1	1	Atriaal	800	240	230				
+Bagada	4/4/2023	1	1	Atriaal	500	240	230				
+Bagada	4/4/2023	1	1	Atriaal	330	230	220				
+Bagada	4/4/2023	1	1	Ventriculair	800	250	240				
+Bagada	4/4/2023	1	1	Ventriculair	500	250	240				
+Bagada	4/4/2023	1	1	Ventriculair	330	230	220				
+Bagada	4/5/2023	1	2	Atriaal	800	240	230				
+Bagada	4/5/2023	1	2	Atriaal	500	250	240				
+Bagada	4/5/2023	1	2	Atriaal	330	230	220				
+Bagada	4/5/2023	1	2	Ventriculair	800	240	230				
+Bagada	4/5/2023	1	2	Ventriculair	500	240	230				
+Bagada	4/5/2023	1	2	Ventriculair	330	230	220				
+Bagada	4/6/2023	1	3	Atriaal	800	250	240				
+Bagada	4/6/2023	1	3	Atriaal	500	250	240				
+Bagada	4/6/2023	1	3	Atriaal	330	230	220				
+Bagada	4/6/2023	1	3	Ventriculair	800	260	250				
+Bagada	4/6/2023	1	3	Ventriculair	500	260	250				
+Bagada	4/6/2023	1	3	Ventriculair	330	240	230				
+Periode 2									1	1	
+Bagada	7/12/2023	2	1	Atriaal	800	280	270				
+Bagada	7/12/2023	2	1	Atriaal	500	270	260				
+Bagada	7/12/2023	2	1	Atriaal	330	240	230				
+Bagada	7/12/2023	2	1	Ventriculair	800	270	260				
+Bagada	7/12/2023	2	1	Ventriculair	500	270	260				
+Bagada	7/12/2023	2	1	Ventriculair	330	250	240				
+Bagada	7/13/2023	2	2	Atriaal	800	280	270				
+Bagada	7/13/2023	2	2	Atriaal	500	270	260				
+Bagada	7/13/2023	2	2	Atriaal	330	240	230				
+Bagada	7/13/2023	2	2	Ventriculair	800	270	260				
+Bagada	7/13/2023	2	2	Ventriculair	500	270	260				
+Bagada	7/13/2023	2	2	Ventriculair	330	260	250				
+Bagada	7/14/2023	2	3	Atriaal	800						
+Bagada	7/14/2023	2	3	Atriaal	500						
+Bagada	7/14/2023	2	3	Atriaal	330						
+Bagada	7/14/2023	2	3	Ventriculair	800						
+Bagada	7/14/2023	2	3	Ventriculair	500						
+Bagada	7/14/2023	2	3	Ventriculair	330						
+Ilon									1		
+Periode 1									1	1	
+Ilon	4/4/2023	1	1	Atriaal	800	360	350				
+Ilon	4/4/2023	1	1	Atriaal	500	300	290				
+Ilon	4/4/2023	1	1	Atriaal	330	280	270				
+Ilon	4/4/2023	1	1	Ventriculair	800	320	310				
+Ilon	4/4/2023	1	1	Ventriculair	500	330	320				
+Ilon	4/4/2023	1	1	Ventriculair	330	280	270				
+Ilon	4/5/2023	1	2	Atriaal	800	330	320				
+Ilon	4/5/2023	1	2	Atriaal	500	300	290				
+Ilon	4/5/2023	1	2	Atriaal	330	260	250				
+Ilon	4/5/2023	1	2	Ventriculair	800	320	310				
+Ilon	4/5/2023	1	2	Ventriculair	500	320	310				
+Ilon	4/5/2023	1	2	Ventriculair	330	280	270				
+Ilon	4/6/2023	1	3	Atriaal	800	320	310				
+Ilon	4/6/2023	1	3	Atriaal	500	300	290				
+Ilon	4/6/2023	1	3	Atriaal	330	250	240				
+Ilon	4/6/2023	1	3	Ventriculair	800	320	310				
+Ilon	4/6/2023	1	3	Ventriculair	500	310	300				
+Ilon	4/6/2023	1	3	Ventriculair	330	270	260				
+Periode 2									0		0
+Ilon	7/10/2023	2	1	Atriaal	800	340	330				
+Ilon	7/10/2023	2	1	Atriaal	500	320	310				
+Ilon	7/10/2023	2	1	Atriaal	330	300	290				
+Ilon	7/10/2023	2	1	Ventriculair	800	310	300				
+Ilon	7/10/2023	2	1	Ventriculair	500	310	300				
+Ilon	7/10/2023	2	1	Ventriculair	330	270	260				
+Ilon	7/12/2023	2	2	Atriaal	800	340	330				
+Ilon	7/12/2023	2	2	Atriaal	500	310	300				
+Ilon	7/12/2023	2	2	Atriaal	330	260	250				
+Ilon	7/12/2023	2	2	Ventriculair	800	310	300				
+Ilon	7/12/2023	2	2	Ventriculair	500	290	280				
+Ilon	7/12/2023	2	2	Ventriculair	330	270	260				
+Ilon	7/13/2023	2	3	Atriaal	800	330	320				
+Ilon	7/13/2023	2	3	Atriaal	500	330	320				
+Ilon	7/13/2023	2	3	Atriaal	330	270	260				
+Ilon	7/13/2023	2	3	Ventriculair	800	280	270				
+Ilon	7/13/2023	2	3	Ventriculair	500	300	290				
+Ilon	7/13/2023	2	3	Ventriculair	330	270	260				
+Costa									1		
+Periode 1									1	1	
+Costa	4/4/2023	1	1	Atriaal	800	270	260				
+Costa	4/4/2023	1	1	Atriaal	500	250	240				
+Costa	4/4/2023	1	1	Atriaal	330	240	230				
+Costa	4/4/2023	1	1	Ventriculair	800	280	270				
+Costa	4/4/2023	1	1	Ventriculair	500	280	270				
+Costa	4/4/2023	1	1	Ventricualair	330	230	220				
+Costa	4/5/2023	1	2	Atriaal	800	260	250				
+Costa	4/5/2023	1	2	Atriaal	500	260	250				
+Costa	4/5/2023	1	2	Atriaal	330	230	220				
+Costa	4/5/2023	1	2	Ventriculair	800	280	270				
+Costa	4/5/2023	1	2	Ventriculair	500	260	250				
+Costa	4/5/2023	1	2	Ventriculair	330	240	230				
+Costa	4/6/2023	1	3	Atriaal	800	270	260				
+Costa	4/6/2023	1	3	Atriaal	500	250	240				
+Costa	4/6/2023	1	3	Atriaal	330	220	210				
+Costa	4/6/2023	1	3	Ventriculair	800	280	270				
+Costa	4/6/2023	1	3	Ventricualair	500	280	270				
+Costa	4/6/2023	1	3	Ventricualair	330	240	230				
+Periode 2											
+Costa	6/23/2023	2	1	Atriaal VM	800	300	290				
+Costa	6/23/2023	2	1	Atriaal VM	500	270	260				
+Costa	6/23/2023	2	1	Atriaal VM	330	230	220				
+Costa	6/23/2023	2	1	Ventriculair VM	800	310	300				
+Costa	6/23/2023	2	1	Ventriculair VM	500	250	240				
+Costa	6/23/2023	2	1	Ventriculauir VM	330	220	210				
+Costa	6/23/2023	2	2	Atriaal NM	800	250	240				
+Costa	6/23/2023	2	2	Atriaal NM	500	260	250				
+Costa	6/23/2023	2	2	Atriaal NM	330	220	210				
+Costa	6/23/2023	2	2	Ventriculair NM	800	250	240				
+Costa	6/23/2023	2	2	Ventriculair NM	500	230	220				
+Costa	6/23/2023	2	2	Ventricualair NM	330	220	210				
+Costa	6/24/2023	2	3	Atriaal	800	270	260				
+Costa	6/24/2023	2	3	Atriaal	500	260	250				
+Costa	6/24/2023	2	3	Atriaal	330	230	220				
+Costa	6/24/2023	2	3	Ventriculair	800	300	290				
+Costa	6/24/2023	2	3	Ventriculair	500	290	280				
+Costa	6/24/2023	2	3	Ventriculair	330	270	260				
+Max Frisco									0		
+Periode 1									0		0
+Max Frisco	1/4/2024	1	1	Atiaal	800	290	280				
+Max Frisco	1/4/2024	1	1	Atriaal	500	270	260				
+Max Frisco	1/4/2024	1	1	Atriaal 	330	250	240				
+Max Frisco	1/4/2024	1	1	Ventriculair	800	320	310				
+Max Frisco	1/4/2024	1	1	Ventriculair	500	290	280				
+Max Frisco	1/4/2024	1	1	Ventriculair	330	230	220				
+Max Frisco	1/5/2024	1	2	Atriaal	800	280	270				
+Max Frisco	1/5/2024	1	2	Atriaal	500	270	260				
+Max Frisco	1/5/2024	1	2	Atriaal	330	250	240				
+Max Frisco	1/5/2024	1	2	Ventriculair	800	300	290				
+Max Frisco	1/5/2024	1	2	Ventriculair	500	290	280				
+Max Frisco	1/5/2024	1	2	Ventriculair	330	260	250				
+Max Frisco	1/8/2024	1	3	Atriaal	800	270	260				
+Max Frisco	1/8/2024	1	3	Atriaal	500	270	260				
+Max Frisco	1/8/2024	1	3	Atriaal	330	250	240				
+Max Frisco	1/8/2024	1	3	Ventriculair	800	310	300				
+Max Frisco	1/8/2024	1	3	Ventriculair	500	300	290				
+Max Frisco	1/8/2024	1	3	Ventriculair	330	250	240				
+Periode 2									0	1	
+Max Frisco	2/9/2024	2	1	Atriaal	800	290	280				
+Max Frisco	2/9/2024	2	1	Atriaal	500	280	270				
+Max Frisco	2/9/2024	2	1	Atriaal	330	240	230				
+Max Frisco	2/9/2024	2	1	Ventriculair	800	290	280				
+Max Frisco	2/9/2024	2	1	Ventriculair	500	280	270				
+Max Frisco	2/9/2024	2	1	Ventriculair	330	260	250				
+Max Frisco	2/9/2024	2	2	Atriaal	800	290	280				
+Max Frisco	2/9/2024	2	2	Atriaal	500	270	260				
+Max Frisco	2/9/2024	2	2	Atriaal	330	240	230				
+Max Frisco	2/9/2024	2	2	Ventriculair	800	290	280				
+Max Frisco	2/9/2024	2	2	Ventriculair	500	280	270				
+Max Frisco	2/9/2024	2	2	Ventriculair	330	260	250				
+Max Frisco	2/10/2024	2	3	Atriaal	800	290	280				
+Max Frisco	2/10/2024	2	3	Atriaal	500	280	270				
+Max Frisco	2/10/2024	2	3	Atriaal	330	250	240				
+Max Frisco	2/10/2024	2	3	Ventriculair	800	300	290				
+Max Frisco	2/10/2024	2	3	Ventriculair	500	290	280				
+Max Frisco	2/10/2024	2	3	Ventriculair	330	240	230				
+Lancel									1		
+Periode 1									1	1	
+Lancel	1/17/2024	1	1	Atriaal	800	370	360				
+Lancel	1/17/2024	1	1	Atriaal	500	350	340				
+Lancel	1/17/2024	1	1	Atriaal	330	280	270				
+Lancel	1/17/2024	1	1	Ventriculair	800	370	360				
+Lancel	1/17/2024	1	1	Ventriculair	500	350	340				
+Lancel	1/17/2024	1	1	Ventriculair	330	270	260				
+Lancel	1/18/2024	1	2	Atriaal	800	370	360				
+Lancel	1/18/2024	1	2	Atriaal	500	350	340				
+Lancel	1/18/2024	1	2	Atriaal	330	280	270				
+Lancel	1/18/2024	1	2	Ventriculair	800	380	370				
+Lancel	1/18/2024	1	2	Ventriculair	500	340	330				
+Lancel	1/18/2024	1	2	Ventriculair	330	270	260				
+Lancel	1/19/2024	1	3	Atriaal	800	350	340				
+Lancel	1/19/2024	1	3	Atriaal	500	330	320				
+Lancel	1/19/2024	1	3	Atriaal	330	280	270				
+Lancel	1/19/2024	1	3	Ventriculair	800	360	350				
+Lancel	1/19/2024	1	3	Ventriculair	500	310	300				
+Lancel	1/19/2024	1	3	Ventriculair	330	270	260				
+Periode 2									0		1
+Lancel	3/14/2024	2	1	Atriaal	800	340	330				
+Lancel	3/14/2024	2	1	Atriaal	500	300	290				
+Lancel	3/14/2024	2	1	Atriaal	330	270	260				
+Lancel	3/14/2024	2	1	Ventriculair	800	300	290				
+Lancel	3/14/2024	2	1	Ventriculair	500	300	290				
+Lancel	3/14/2024	2	1	Ventriculair	330	240	230				
+Lancel	3/15/2024	2	2	Atriaal	800	350	340				
+Lancel	3/15/2024	2	2	Atriaal	500	310	300				
+Lancel	3/15/2024	2	2	Atriaal	330	270	260				
+Lancel	3/15/2024	2	2	Ventriculair	800	350	340				
+Lancel	3/15/2024	2	2	Ventriculair	500	300	290				
+Lancel	3/15/2024	2	2	Ventriculair	330	260	250				
+Lancel	3/18/2024	2	3	Atriaal	800	350	340				
+Lancel	3/18/2024	2	3	Atriaal	500	310	300				
+Lancel	3/18/2024	2	3	Atriaal	330	250	240				
+Lancel	3/18/2024	2	3	Ventriculair	800	320	310				
+Lancel	3/18/2024	2	3	Ventriculair	500	290	280				
+Lancel	3/18/2024	2	3	Ventriculair	330	240	230				
+Newt									0		
+Periode 1									0	1	
+Newt	1/4/2024	1	1	Atriaal	800	340	330				
+Newt	1/4/2024	1	1	Atriaal	500	300	290				
+Newt	1/4/2024	1	1	Atriaal	330	280	270				
+Newt	1/4/2024	1	1	Ventriculair	800	280	270				
+Newt	1/4/2024	1	1	Ventriculair	500	270	260				
+Newt	1/4/2024	1	1	Ventriculair	330	220	210				
+Newt	1/5/2024	1	2	Atriaal	800	330	320				
+Newt	1/5/2024	1	2	Atriaal	500	310	300				
+Newt	1/5/2024	1	2	Atriaal	330	280	270				
+Newt	1/5/2024	1	2	Ventriculair	800	270	260				
+Newt	1/5/2024	1	2	Ventriculair	500	260	250				
+Newt	1/5/2014	1	2	Ventriculair	330	240	230				
+Newt	1/8/2024	1	3	Atriaal	800	320	310				
+Newt	1/8/2024	1	3	Atriaal	500	300	290				
+Newt	1/8/2024	1	3	Atriaal	330	280	270				
+Newt	1/8/2024	1	3	Ventriculair	800	260	250				
+Newt	1/8/2024	1	3	Ventriculair	500	260	250				
+Newt	1/8/2024	1	3	Ventriculair	330	240	230				
+Periode 2									0		1
+Newt	3/14/2024	2	1	Atriaal	800	330	320				
+Newt	3/14/2024	2	1	Atriaal	500	310	300				
+Newt	3/14/2024	2	1	Atriaal	330	290	280				
+Newt	3/14/2024	2	1	Ventriculair	800	300	290				
+Newt	3/14/2024	2	1	Ventriculair	500	300	290				
+Newt	3/14/2024	2	1	Ventriculair	330	260	250				
+Newt	3/15/2024	2	2	Atriaal	800	340	330				
+Newt	3/15/2024	2	2	Atriaal	500	320	310				
+Newt	3/15/2024	2	2	Atriaal	330	280	270				
+Newt	3/15/2024	2	2	Ventriculair	800	300	290				
+Newt	3/15/2024	2	2	Ventriculair	500	280	270				
+Newt	3/15/2024	2	2	Ventriculair	330	260	250				
+Newt	3/18/2024	2	3	Atriaal	800	320	310				
+Newt	3/18/2024	2	3	Atriaal	500	300	290				
+Newt	3/18/2024	2	3	Atriaal	330	280	270				
+Newt	3/18/2024	2	3	Ventriculair	800	290	280				
+Newt	3/18/2024	2	3	Ventriculair	500	270	260				
+Newt	3/18/2024	2	3	Ventriculair	330	250	240				

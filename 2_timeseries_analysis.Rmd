@@ -60,7 +60,7 @@ params <- list(
 )
 
 datasets <- list()
-datasets$raw <- read_data(file.path(inp_dpath, "raw_data.tsv"))
+datasets$raw <- read_data(file.path(inp_dpath, "timeseries_data.tsv"))
 datasets$sanitized_wide <- sanitize_data(datasets$raw)
 datasets$cleaned_long <- cleanup_filter_and_transform_data(
   datasets$sanitized_wide,

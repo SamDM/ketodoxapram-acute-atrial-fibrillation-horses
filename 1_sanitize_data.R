@@ -1,6 +1,13 @@
 here::i_am("1_sanitize_data.R")
 library(tidyverse)
 
+._report_mode <- function() {
+    if (!exists("REPORT_MODE")) {
+        REPORT_MODE <<- FALSE
+    }
+    REPORT_MODE
+}
+
 variables_of_interest <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
 variables_of_interest <- setNames(variables_of_interest, variables_of_interest)
 
