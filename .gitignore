@@ -1,4 +1,4 @@
 /output_data/
-data_analysis*.html
-/data_analysis*_cache/
-/data_analysis*_files/
+*.html
+/*_cache/
+/*_files/

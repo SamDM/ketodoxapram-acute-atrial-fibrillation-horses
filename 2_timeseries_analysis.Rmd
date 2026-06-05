@@ -38,8 +38,8 @@ div.row>div:not(div+div) {
 options(dplyr.width = 10000)
 REPORT_MODE <- TRUE
 
-here::i_am("data_analysis.Rmd")
-source(here::here("data_analysis.R"))
+here::i_am("2_timeseries_analysis.Rmd")
+source(here::here("2_timeseries_analysis.R"))
 
 inp_dpath <- here::here("input_data")
 out_dpath <- here::here("output_data")

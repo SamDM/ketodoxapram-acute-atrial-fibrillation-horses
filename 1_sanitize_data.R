@@ -1,0 +1,66 @@
+here::i_am("1_sanitize_data.R")
+library(tidyverse)
+
+variables_of_interest <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
+variables_of_interest <- setNames(variables_of_interest, variables_of_interest)
+
+read_data <- function(fpath) {
+    suppressMessages(read_tsv(fpath, show_col_types = FALSE))
+}
+
+#' Parse raw data to add treatment (A or B) and
+#' dose application timing in a consistent format at the front of the table.
+#'
+#' - No filerting is done.
+#' - All "old" columns are kept.
+#' - Output is in "wide" format, i.e. many measured variables per row.
+sanitize_data <- function(raw_data) {
+    raw_data %>%
+        # cleanup column names and time format
+        rename(subject = `...1`) %>%
+        mutate(
+            time_hm = lubridate::hm(str_replace(`Tijdstip exact`, "u", ":"), quiet = TRUE),
+            time_date = lubridate::dmy(`Datum`),
+            time = time_date + time_hm
+        ) %>%
+        # assign treatment window per subject
+        group_by(subject) %>%
+        mutate(
+            time_a = ifelse(`Product A/B` == "A", time, NA),
+            time_b = ifelse(`Product A/B` == "B", time, NA),
+        ) %>%
+        fill(time_a, .direction = "downup") %>%
+        fill(time_b, .direction = "downup") %>%
+        mutate(
+            time_a = lubridate::as_datetime(time_a),
+            time_b = lubridate::as_datetime(time_b),
+            delta_a = time - time_a,
+            delta_b = time - time_b,
+            treatment = case_when(
+                is.na(delta_a) ~ "B",
+                is.na(delta_b) ~ "A",
+                abs(delta_a) <= abs(delta_b) ~ "A",
+                abs(delta_a) > abs(delta_b) ~ "B",
+            ),
+            treatment_timedelta = lubridate::duration(ifelse(treatment == "A", delta_a, delta_b), units = "seconds")
+        ) %>%
+        fill(treatment, .direction = "downup") %>%
+        mutate(treatment = ifelse(is.na(time_hm), NA, treatment)) %>%
+        ungroup() %>%
+        # calculate time since last dose injection per subject
+        group_by(subject, treatment) %>%
+        mutate(time_last_dose = lubridate::as_datetime(ifelse(`Tijdstip Fysio. P.` == -1, time, NA))) %>%
+        fill(time_last_dose, .direction = "down") %>%
+        mutate(last_dose_timedelta = time - time_last_dose) %>%
+        ungroup() %>%
+        # add indicator column to separate new columns from old
+        mutate(old_columns_right = "|") %>%
+        # remove temporary columns
+        select(-time_hm, -time_date, -time_a, -time_b, -delta_a, -delta_b, -time_last_dose) %>%
+        # group relevant columns at the front
+        select(
+            subject, treatment, time, treatment_timedelta, last_dose_timedelta,
+            all_of(variables_of_interest),
+            old_columns_right, everything()
+        )
+}
