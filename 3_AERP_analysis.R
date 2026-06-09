@@ -3,8 +3,8 @@ library(tidyverse)
 
 source(here::here("1_sanitize_data.R"))
 
-`convert_m/d/yyyy_to_d/m/yyy` <- function(x) {
-  format(as.Date(x, format = "%m/%d/%Y"), "%-d/%-m/%Y")
+`convert_m/d/yyyy_to_d/m/yyyy` <- function(x) {
+    format(as.Date(x, format = "%m/%d/%Y"), "%-d/%-m/%Y")
 }
 
 ._interactive_testing <- function() {
@@ -18,37 +18,24 @@ source(here::here("1_sanitize_data.R"))
     # timeseries_data_wide_ %>% print()
 
     aerp_data_ <- read_data(here::here("input_data/AERP_data.tsv")) %>%
-        rename(subject = Paard) %>%
-        mutate(Datum = `convert_m/d/yyyy_to_d/m/yyy`(Datum))
+        rename(subject = Paard, meting = Dag) %>%
+        mutate(Datum = `convert_m/d/yyyy_to_d/m/yyyy`(Datum))
     # aerp_data_ %>% print()
 
-    joined_ <- full_join(aerp_data_, timeseries_data_wide_, by = c("subject", "Datum", "Lead", "AERP meting S1S1 (ms)"))
-    # Problem discovered: combination of "Datum", "Lead" and "AERP S1S1" is not unique.
-    # Also, column "Dag" sometimes increases, while "Datum" stays the same.
+    joined_ <- full_join(aerp_data_, timeseries_data_wide_, by = c("subject", "Datum", "meting", "Lead", "AERP meting S1S1 (ms)"))
 
     differs <- which(!mapply(identical, joined_$`AERP meting S1S2 (ms).x`, joined_$`AERP meting S1S2 (ms).y`))
-    joined_sel_ <- select(joined_, subject, Datum, Lead, `AERP meting S1S1 (ms)`, `AERP meting S1S2 (ms).x`, `AERP meting S1S2 (ms).y`)
-    options(dplyr.width = 10000)
-    joined_sel_ %>% slice(differs)
-    
-    aerp_data_ %>% select(subject, Datum, Lead, `AERP meting S1S1 (ms)`) %>% slice(139)
-    timeseries_data_wide_ %>% select(subject, Datum, Lead, `AERP meting S1S1 (ms)`) %>% slice(418)
+    stopifnot(length(differs) == 0)
 
-    # mapply(identical())
-    # which joined_$`AERP meting S1S2 (ms).x` == joined_$`AERP meting S1S2 (ms).y`
-
-    # joined_
-    # colnames(joined_)
-
-    # foo <- timeseries_data_wide_ %>% select(subject, Datum, Lead, `AERP meting S1S1 (ms)`) %>% distinct %>% filter(!is.na(Lead)) %>% arrange
-    # bar <- aerp_data_ %>% select(subject, Datum, Lead, `AERP meting S1S1 (ms)`) %>% distinct %>% filter(!is.na(Lead)) %>% arrange
-
-    # foo$subject == bar$subject
-    # foo$Datum == bar$Datum
-
-    # foo
-    # bar
-    # foo == bar
+    cleaned_ <- joined_ %>% select(
+        subject,
+        date = Datum, peroid = Periode, measurement = meting, lead = Lead,
+        AERP_s1s1 = `AERP meting S1S1 (ms)`,
+        AERP_s1s2 = `AERP meting S1S2 (ms).x`,
+        AERP_resp = `longest interval without capture`,
+        conversion = `Conversie.x`
+    )
+    cleaned_ %>% filter(subject %>% stringr::str_detect("^Periode*"))
 }
 
 ._interactive_testing()

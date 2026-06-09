@@ -1,792 +1,792 @@
-	Datum	Tijdstip AFCL	Tijdstip Fysio. P.	Tijdstip exact	Lead	AERP meting S1S1 (ms)	AERP meting S1S2 (ms)	Echocardiografie 1	Echocardiografie 2	Echocardiografie 3	12-lead	Bloed in SR	Activatie ECG	Activatie pacemaker	Stop pacemaker	Sustained AF (uur)	Bloed AF voor keto	Echocardio sustained AF	AFCL  (ms)	Syst BP	Dias BP	MAP	PP	Adem freq	Hart freq	Product A/B	1ste dosis keto/placebo	Echocardio na toediening	Bloed 20 min na 1ste	2de dosis keto/placebo	3de dosis keto	Bloed 20 min na 3de	4de dosis keto	Bloed 20 min na 4de 	Conversie	Bloed 20 min na 2de	Echocardio 30 min SR	Conversie na 24u	Quinidine	Conversie na Quinidine	Echocardio na 48u	Stop Dual ECG
-Bagada																																										
-Bagada	16/12/2022							1																																		
-Bagada	4/4/2023				Atriaal	800	240																																			
-Bagada	4/4/2023				Atriaal	500	240																																			
-Bagada	4/4/2023				Atriaal	330	230																																			
-Bagada	4/4/2023				Ventriculair	800	250																																			
-Bagada	4/4/2023				Ventriculair	500	250																																			
-Bagada	4/4/2023				Ventriculair	330	230																																			
-Bagada	5/4/2023				Atriaal	800	240																																			
-Bagada	5/4/2023				Atriaal	500	250																																			
-Bagada	5/4/2023				Atriaal	330	230																																			
-Bagada	5/4/2023				Ventriculair	800	240																																			
-Bagada	5/4/2023				Ventriculair	500	240																																			
-Bagada	5/4/2023				Ventriculair	330	230																																			
-Bagada	6/4/2023				Atriaal	800	250																																			
-Bagada	6/4/2023				Atriaal	500	250																																			
-Bagada	6/4/2023				Atriaal	330	230																																			
-Bagada	6/4/2023				Ventriculair	800	260																																			
-Bagada	6/4/2023				Ventriculair	500	260																																			
-Bagada	6/4/2023				Ventriculair	330	240																																			
-Bagada	11/5/2023								1		1	1																														
-Bagada	12/5/2023									1																																
-Bagada	3/6/2023			11:49									1																													
-Bagada	3/6/2023			12:05										1																												
-Bagada	21/6/2023			8:15													1																									
-Bagada	21/6/2023	1		8:24											1	62		1	197																							
-Bagada	21/6/2023	2		8:26															200																							
-Bagada	21/6/2023	3		8:27															197																							
-Bagada	21/6/2023	4		8:28															199																							
-Bagada	21/6/2023	5		8:29															185																							
-Bagada	21/6/2023		1	8:40																86	46	58	40	16	76																	
-Bagada	21/6/2023		2	8:41																81	51	59	30	15	80																	
-Bagada	21/6/2023		3	8:42																94	63	73	31	17	76																	
-Bagada	21/6/2023		4	8:43																89	60	68	29	15	84																	
-Bagada	21/6/2023		5	8:44																88	41	58	47	17	80																	
-Bagada	21/6/2023		6	8:45																89	45	64	44	20	80																	
-Bagada	21/6/2023		7	8:46																90	48	58	42	15	56																	
-Bagada	21/6/2023		8	8:47																86	46	59	40	14	60																	
-Bagada	21/6/2023		9	8:48																88	47	60	41	12	60																	
-Bagada	21/6/2023		10	8:49																91	36	65	55	13	68																	
-Bagada	21/6/2023	-1	-1	8:55															193	83	52	62	31	12	64	A	1															
-Bagada	21/6/2023	0	0	8:56															191	87	49	63	38	12	68																	
-Bagada	21/6/2023	1	1	8:57															196	93	46	63	47	16	72																	
-Bagada	21/6/2023	2	2	8:58															185	85	49	59	36	16	72																	
-Bagada	21/6/2023	3	3	8:59															215	86	54	65	32	13	68																	
-Bagada	21/6/2023	4	4	9:00															185	90	50	67	40	13	64																	
-Bagada	21/6/2023	5	5	9:01															178	97	51	65	46	13	68			1														
-Bagada	21/6/2023	6		9:02															186																							
-Bagada	21/6/2023	7		9:03															180																							
-Bagada	21/6/2023	8		9:04															191																							
-Bagada	21/6/2023	9		9:05															198																							
-Bagada	21/6/2023	10	10	9:06																93	46	59	47	14	60																	
-Bagada	21/6/2023	15	15	9:11															190	87	53	63	34	10	56																	
-Bagada	21/6/2023	20	20	9:16															176	98	56	70	42	14	48				1													
-Bagada	21/6/2023	-1	-1	9:17															198	92	49	72	43	13	76					1												
-Bagada	21/6/2023	0	0	9:18															189	95	40	51	55	17	56																	
-Bagada	21/6/2023	1	1	9:19															189	83	36	65	47	14	80																	
-Bagada	21/6/2023	2	2	9:20															200	95	40	51	55	16	88																	
-Bagada	21/6/2023	3	3	9:21															176	90	54	69	36	15	84																	
-Bagada	21/6/2023	4	4	9:22															192	86	55	66	31	12	80																	
-Bagada	21/6/2023	5	5	9:23															194	83	45	56	38	11	60			1														
-Bagada	21/6/2023	6		9:24															180																							
-Bagada	21/6/2023	7		9:25															195																							
-Bagada	21/6/2023	8		9:26															197																							
-Bagada	21/6/2023	9		9:27															188																							
-Bagada	21/6/2023	10	10	9:28															194	90	62	70	28	14	84																	
-Bagada	21/6/2023	15	15	9:33															189	90	59	70	31	11	60																	
-Bagada	21/6/2023	20	20	9:38															176	90	56	70	34	13	80																	
-Bagada	22/6/2023			11:00																																		0	1			
-Bagada	22/6/2023			13:58																																				1		
-Bagada	24/6/2023																																								1	1
-Bagada	12/7/2023				Atriaal	800	280																																			
-Bagada	12/7/2023				Atriaal	500	270																																			
-Bagada	12/7/2023				Atriaal	330	240																																			
-Bagada	12/7/2023				Ventriculair	800	270																																			
-Bagada	12/7/2023				Ventriculair	500	270																																			
-Bagada	12/7/2023				Ventriculair	330	250																																			
-Bagada	13/7/2023				Atriaal	800	280				1	1																														
-Bagada	13/7/2023				Atriaal	500	270																																			
-Bagada	13/7/2023				Atriaal	330	240																																			
-Bagada	13/7/2023				Ventriculair	800	270																																			
-Bagada	13/7/2023				Ventriculair	500	270																																			
-Bagada	13/7/2023				Ventriculair	330	260																																			
-Bagada	14/7/2023				Atriaal	800		1																																		
-Bagada	14/7/2023				Atriaal	500																																				
-Bagada	14/7/2023				Atriaal	330																																				
-Bagada	14/7/2023				Ventriculair	800																																				
-Bagada	14/7/2023				Ventriculair	500																																				
-Bagada	14/7/2023				Ventriculair	330																																				
-Bagada	17/7/2023			15:36									1																													
-Bagada	17/7/2023			16:24										1																												
-Bagada	19/7/2023														1																											
-Bagada	22/7/2023			12:00									1																													
-Bagada	22/7/2023			12:15										1																												
-Bagada	31/7/2023			13:40											1	49																										
-Bagada	31/7/2023			13:48													1	1																								
-Bagada	31/7/2023	1		13:51															209																							
-Bagada	31/7/2023	2		13:52															200.8																							
-Bagada	31/7/2023	3		13:53															196.1																							
-Bagada	31/7/2023	4	1	13:54															191.4	116	92	100	24	16	68																	
-Bagada	31/7/2023	5	2	13:55															197.3	91	67	78	24	17	96																	
-Bagada	31/7/2023		3	13:56																90	55	68	35	16	84																	
-Bagada	31/7/2023		4	13:57																99	75	82	24	17	92																	
-Bagada	31/7/2023		5	13:58																122	56	87	66	14	108																	
-Bagada	31/7/2023		6	13:59																88	54	65	34	17	80																	
-Bagada	31/7/2023		7	14:00																91	53	66	38	14	80																	
-Bagada	31/7/2023		8	14:01																98	52	71	46	14	80																	
-Bagada	31/7/2023		9	14:02																80	32	39	48	14	88																	
-Bagada	31/7/2023		10	14:03																87	48	65	39	13	80																	
-Bagada	31/7/2023	-1	-1	14:05																94	61	71	33		88	B	1															
-Bagada	31/7/2023	0	0	14:06															220.7	109	75	88	34	21	100																	
-Bagada	31/7/2023	1	1	14:07															227.7	129	81	98	48	23	120																	
-Bagada	31/7/2023	2	2	14:08															220.7	105	78	94	27	17	116																	
-Bagada	31/7/2023	3	3	14:09															219.5	112	71	85	41	18	96																	
-Bagada	31/7/2023	4	4	14:10															230.1	88	42	61	46		96																	
-Bagada	31/7/2023	5	5	14:11															239.5	102	68	80	34	17	100			1														
-Bagada	31/7/2023	6		14:12															218.4																							
-Bagada	31/7/2023	7		14:13															224.2																							
-Bagada	31/7/2023	8		14:14															191.4																							
-Bagada	31/7/2023	9		14:15															216																							
-Bagada	31/7/2023	10	10	14:16															243	105	59	75	46	16	80																	
-Bagada	31/7/2023	15	15	14:21															199.6	106	56	68	50	17	100																	
-Bagada	31/7/2023	20	20	14:26															209	106	78	89	28	16	90				1													
-Bagada	31/7/2023	-1	-1	14:30															206.6	102	54	78	48	11	96					1												
-Bagada	31/7/2023	0	0	14:31															207.8	143	91	105	52	15	92																	
-Bagada	31/7/2023	1	1	14:32															214.6	146	92	129	54	17	112																	
-Bagada	31/7/2023	2	2	14:33															251.2	121	78	96	43	16	140																	
-Bagada	31/7/2023	3	3	14:34															210.2	118	54	85	64	15	116																	
-Bagada	31/7/2023	4	4	14:35															209	99	69	78	30		112																	
-Bagada	31/7/2023	5	5	14:36															199.6	110	76	86	34		124			1														
-Bagada	31/7/2023	6		14:37															214.8																							
-Bagada	31/7/2023	7		14:38															212.5																							
-Bagada	31/7/2023	8		14:39															206.6																							
-Bagada	31/7/2023	9	9	14:40															228.9																							
-Bagada	31/7/2023	10	10	14:41															232.4	101	74	82	27	17	80																	
-Bagada	31/7/2023	15	15	14:46															199	110	62	85	48	16	88																	
-Bagada	31/7/2023	20	20	14:51																93	68	75	25	15	68											1						
-Bagada	31/7/2023			14:53																															1							
-Bagada	31/7/2023			15:23																																	1					
-Bagada	2/8/2023																																								1	1
-Ilon	4/4/2023				Atriaal	800	360																																			
-Ilon	4/4/2023				Atriaal	500	300																																			
-Ilon	4/4/2023				Atriaal	330	280																																			
-Ilon	4/4/2023				Ventriculair	800	320																																			
-Ilon	4/4/2023				Ventriculair	500	330																																			
-Ilon	4/4/2023				Ventriculair	330	280																																			
-Ilon	5/4/2023				Atriaal	800	330																																			
-Ilon	5/4/2023				Atriaal	500	300																																			
-Ilon	5/4/2023				Atriaal	330	260																																			
-Ilon	5/4/2023				Ventriculair	800	320																																			
-Ilon	5/4/2023				Ventriculair	500	320																																			
-Ilon	5/4/2023				Ventriculair	330	280																																			
-Ilon	6/4/2023				Atriaal	800	320																																			
-Ilon	6/4/2023				Atriaal	500	300																																			
-Ilon	6/4/2023				Atriaal	330	250																																			
-Ilon	6/4/2023				Ventriculair	800	320																																			
-Ilon	6/4/2023				Ventriculair	500	310																																			
-Ilon	6/4/2023				Ventriculair	330	270																																			
-Ilon	28/4/2023							1																																		
-Ilon	30/5/2023								1		1	1																														
-Ilon	31/5/2023									1																																
-Ilon	3/6/2023			13:12									1																													
-Ilon	3/6/2023			13:35										1																												
-Ilon	14/6/2023			10:05													1	1																								
-Ilon	14/6/2023		1	10:35																133	92	106	41	40	60																	
-Ilon	14/6/2023		2	10:36																142	91	111	51	47	60																	
-Ilon	14/6/2023		3	10:37																112	84	90	28	41	52																	
-Ilon	14/6/2023		4	10:38																129	89	101	40	44	48																	
-Ilon	14/6/2023		5	10:39											1	56				133	74	90	59	48	60																	
-Ilon	14/6/2023	1	6	10:40															172	132	91	104	41	42	56																	
-Ilon	14/6/2023	2	7	10:41															169	138	83	102	55	40	56																	
-Ilon	14/6/2023	3	8	10:42															173	130	97	106	33	47	56																	
-Ilon	14/6/2023	4	9	10:43															159	128	90	104	38	40	56																	
-Ilon	14/6/2023	5	10	10:44															166	120	101	105	19	42	60																	
-Ilon	14/6/2023	-1	-1	10:55															136	134	77	95	57	37	52	B	1															
-Ilon	14/6/2023	0	0	10:56															196	139	95	112	44	38	56																	
-Ilon	14/6/2023	1	1	10:57															207	152	99	109	53	39	92																	
-Ilon	14/6/2023	2	2	10:58															213	189	134	152	55	33	108																	
-Ilon	14/6/2023	3	3	10:59															178	186	126	137	60	47	100																	
-Ilon	14/6/2023	4	4	11:00															194	170	114	131	56	37	88																	
-Ilon	14/6/2023	5	5	11:01															200	171	113	140	58	48	76			1														
-Ilon	14/6/2023	6		11:02															193																							
-Ilon	14/6/2023	7		11:03															186																							
-Ilon	14/6/2023	8		11:04															183																							
-Ilon	14/6/2023	9		11:05															200																							
-Ilon	14/6/2023	10	10	11:06															170	160	103	133	57	46	72																	
-Ilon	14/6/2023	15	15	11:11															190	143	103	117	40	47	68																	
-Ilon	14/6/2023	20	20	11:16															186	153	93	122	60	44	68				1													
-Ilon	14/6/2023	-1	-1	11:18															190	146	95	123	51	36	84					1												
-Ilon	14/6/2023	0	0	11:19															197	165	107	124	58	43	88																	
-Ilon	14/6/2023	1	1	11:20															196	166	124	139	42	50	100																	
-Ilon	14/6/2023	2	2	11:21															194	167	108	137	59	62	112																	
-Ilon	14/6/2023	3	3	11:22															175	167	114	133	53	59	100																	
-Ilon	14/6/2023		4	11:23																151	107	120	31	59	76										1							
-Ilon	14/6/2023		5	11:24																159	110	129	49	58	76			1														
-Ilon	14/6/2023		10	11:29																146	98	122	48	47	76																	
-Ilon	14/6/2023		15	11:34																157	113	128	44	52	68																	
-Ilon	14/6/2023		20	11:39																132	86	101	46	48	68																	
-Ilon	14/6/2023			11:49																																	1	0	0	0		
-Ilon	15/6/2023																																									1
-Ilon	16/6/2023																																								1	
-Ilon	10/7/2023				Atriaal	800	340																																			
-Ilon	10/7/2023				Atriaal	500	320																																			
-Ilon	10/7/2023				Atriaal	330	300																																			
-Ilon	10/7/2023				Ventriculair	800	310																																			
-Ilon	10/7/2023				Ventriculair	500	310																																			
-Ilon	10/7/2023				Ventriculair	330	270																																			
-Ilon	12/7/2023				Atriaal	800	340																																			
-Ilon	12/7/2023				Atriaal	500	310																																			
-Ilon	12/7/2023				Atriaal	330	260																																			
-Ilon	12/7/2023				Ventriculair	800	310																																			
-Ilon	12/7/2023				Ventriculair	500	290																																			
-Ilon	12/7/2023				Ventriculair	330	270																																			
-Ilon	13/7/2023				Atriaal	800	330	1				1																														
-Ilon	13/7/2023				Atriaal	500	330																																			
-Ilon	13/7/2023				Atriaal	330	270																																			
-Ilon	13/7/2023				Ventriculair	800	280																																			
-Ilon	13/7/2023				Ventriculair	500	300																																			
-Ilon	13/7/2023				Ventriculair	330	270																																			
-Ilon	17/7/2023										1																															
-Ilon	17/7/2023			15:40									1																													
-Ilon	17/7/2023			15:57										1																												
-Ilon	19/7/2023														1																											
-Ilon	22/7/2023			11:10									1																													
-Ilon	22/7/2023			11:37										1																												
-Ilon	5/8/2023			12:25													1																									
-Ilon	5/8/2023			12:26											1	49																										
-Ilon	5/8/2023		1	12:27																165	66	105	99		120																	
-Ilon	5/8/2023		2	12:28																130	71	89	59		72																	
-Ilon	5/8/2023		3	12:29																115	88	95	27		72																	
-Ilon	5/8/2023		4	12:30																134	60	82	74	15	96																	
-Ilon	5/8/2023	1	5	12:31															138.7	114	87	98	27	15	72																	
-Ilon	5/8/2023	2	6	12:32															129.3	120	68	87	52	20	72																	
-Ilon	5/8/2023		7	12:33																76	56	61	20	16	72																	
-Ilon	5/8/2023	3	8	12:34															150.4	125	74	99	51	21	72																	
-Ilon	5/8/2023	4	9	12:35															171.5	132	69	87	63	19	68																	
-Ilon	5/8/2023	5	10	12:36															151.6	122	66	76	56	21	68																	
-Ilon	5/8/2023			12:38														1																								
-Ilon	5/8/2023	-1	-1	12:46															168	123	78	93	45	19	72	A	1															
-Ilon	5/8/2023	0	0	12:47															169.1	119	87	97	32	18	92																	
-Ilon	5/8/2023	1	1	12:48															157.4	118	80	94	38	25	72																	
-Ilon	5/8/2023	2	2	12:49															153.9	103	57	71	46	23	72																	
-Ilon	5/8/2023	3	3	12:50															157.4	106	53	62	53	23	72																	
-Ilon	5/8/2023	4	4	12:51															168	116	64	80	52		84																	
-Ilon	5/8/2023	5	5	12:52															165.6	122	64	81	58	30	72			1														
-Ilon	5/8/2023	6		12:53															165.6																							
-Ilon	5/8/2023	7		12:54															162.1																							
-Ilon	5/8/2023	8		12:55															168																							
-Ilon	5/8/2023	9		12:56															151.6																							
-Ilon	5/8/2023	10	10	12:57															168	122	56	72	66	21	64																	
-Ilon	5/8/2023	15	15	13:02															155.1	102	76	83	26	23	72																	
-Ilon	5/8/2023	20	20	13:07															153.9	110	62	88	48	28	60				1													
-Ilon	5/8/2023	-1	-1	13:12															165.8	91	66	75	25	18	84					1												
-Ilon	5/8/2023	0	0	13:13															153.9	111	42	50	69	18	92																	
-Ilon	5/8/2023	1	1	13:14															169.1	102	49	77	53	19	72																	
-Ilon	5/8/2023	2	2	13:15															165.6					19	72																	
-Ilon	5/8/2023	3	3	13:16															158.6	110	70	80	40	17	92																	
-Ilon	5/8/2023	4	4	13:17															163.3	119	60	88	59		72																	
-Ilon	5/8/2023	5	5	13:18															153.9	125	66	76	59	15	92			1														
-Ilon	5/8/2023	6		13:19																																						
-Ilon	5/8/2023	7		13:20															156.3																							
-Ilon	5/8/2023	8		13:21															169.1																							
-Ilon	5/8/2023	9		13:22															162.1																							
-Ilon	5/8/2023	10	10	13:23															176.2	119	58	87	61	18	72																	
-Ilon	5/8/2023	15	15	13:28															172.7	103	59	67	44	21	68																	
-Ilon	5/8/2023	20	20	13:33															172.7	109	63	80	46	20	72										0	1	0					
-Ilon	6/8/2023			12:30																																		0	1			
-Ilon	6/8/2023			16:05																																				1		
-Ilon	8/8/2023																																								1	1
-Costa	16/12/2022							1																																		
-Costa	4/4/2023				Atriaal	800	270																																			
-Costa	4/4/2023				Atriaal	500	250																																			
-Costa	4/4/2023				Atriaal	330	240																																			
-Costa	4/4/2023				Ventriculair	800	280																																			
-Costa	4/4/2023				Ventriculair	500	280																																			
-Costa	4/4/2023				Ventricualair	330	230																																			
-Costa	5/4/2023				Atriaal	800	260																																			
-Costa	5/4/2023				Atriaal	500	260																																			
-Costa	5/4/2023				Atriaal	330	230																																			
-Costa	5/4/2023				Ventriculair	800	280																																			
-Costa	5/4/2023				Ventriculair	500	260																																			
-Costa	5/4/2023				Ventriculair	330	240																																			
-Costa	6/4/2023				Atriaal	800	270																																			
-Costa	6/4/2023				Atriaal	500	250																																			
-Costa	6/4/2023				Atriaal	330	220																																			
-Costa	6/4/2023				Ventriculair	800	280																																			
-Costa	6/4/2023				Ventricualair	500	280																																			
-Costa	6/4/2023				Ventricualair	330	240																																			
-Costa	12/4/2023								1																																	
-Costa	17/4/2023									1	1																															
-Costa	21/4/2023											1																														
-Costa	22/4/2023			10:00									1																													
-Costa	22/4/2023			10:15										1																												
-Costa	24/4/2023			12:02											1	1																										
-Costa	24/4/2023	1	1	12:08															216	100	55	74	45	8	68																	
-Costa	24/4/2023	2	2	12:09															212	96	55	67	41	12	76																	
-Costa	24/4/2023	3	3	12:10															215	99	59	71	40	8	80																	
-Costa	24/4/2023	4	4	12:11															240	101	60	72	41	12	96																	
-Costa	24/4/2023	5	5	12:12															230	98	54	68	44	12	80																	
-Costa	24/4/2023		6	12:13																102	63	76	39	8	80																	
-Costa	24/4/2023		7	12:14													1			88	44	56	44	12	64																	
-Costa	24/4/2023		8	12:15																95	39	65	56	12	84																	
-Costa	24/4/2023		9	12:16																95	48	64	47	12	84																	
-Costa	24/4/2023		10	12:17																99	41	69	58	8	80																	
-Costa	24/4/2023			12:38														1																								
-Costa	24/4/2023	-1	-1	13:03																124	66	81	58	16	84	B	1															
-Costa	24/4/2023	0	0	13:04															278					12	84																	
-Costa	24/4/2023	1	1	13:05															272	128	49	93	79	20	112																	
-Costa	24/4/2023	2	2	13:06															305	109	71	87	38	12	92																	
-Costa	24/4/2023	3	3	13:07															256	115	57	71	58	16	96																	
-Costa	24/4/2023	4	4	13:08															283	108	58	68	50	12	92																	
-Costa	24/4/2023	5	5	13:09															256	116	75	91	41	12	80			1														
-Costa	24/4/2023	6		13:10															249																							
-Costa	24/4/2023	7		13:11															251																							
-Costa	24/4/2023	8		13:12																																						
-Costa	24/4/2023	9		13:13															256																							
-Costa	24/4/2023	10	10	13:14															234	118	75	90	43	12	68																	
-Costa	24/4/2023	15	15	13:19															268	116	70	92	46	12	76																	
-Costa	24/4/2023	20	20	13:24																102	66	79	36	12	80				1													
-Costa	24/4/2023	-1	-1	13:30																133	71	86	62	16	92					1												
-Costa	24/4/2023	0	0	13:31															286	112	78	90	34	16	96																	
-Costa	24/4/2023	1	1	13:32																125	63	96	62	16	96																	
-Costa	24/4/2023	2	2	13:33																122	70	91	52	16	72										1							
-Costa	24/4/2023		3	13:34																119	54	69	65	12	64																	
-Costa	24/4/2023		4	13:35																112	56	83	56	12	60																	
-Costa	24/4/2023		5	13:36																115	52	82	63	12	56			1														
-Costa	24/4/2023		10	13:41																114	54	76	60	12	56																	
-Costa	24/4/2023		15	13:46																117	54	76	63	12	68																	
-Costa	24/4/2023		20	13:51																104	60	77	44	12	56											1						
-Costa	24/4/2023			14:03																																	1	0	0	0		
-Costa	26/4/2023																																									1
-Costa	11/5/2023																																								1	
-Costa	23/6/2023				Atriaal VM	800	300																																			
-Costa	23/6/2023				Atriaal VM	500	270																																			
-Costa	23/6/2023				Atriaal VM	330	230																																			
-Costa	23/6/2023				Ventriculair VM	800	310																																			
-Costa	23/6/2023				Ventriculair VM	500	250																																			
-Costa	23/6/2023				Ventriculauir VM	330	220																																			
-Costa	23/6/2023				Atriaal NM	800	250																																			
-Costa	23/6/2023				Atriaal NM	500	260																																			
-Costa	23/6/2023				Atriaal NM	330	220																																			
-Costa	23/6/2023				Ventriculair NM	800	250																																			
-Costa	23/6/2023				Ventriculair NM	500	230																																			
-Costa	23/6/2023				Ventricualair NM	330	220																																			
-Costa	24/6/2023				Atriaal	800	270																																			
-Costa	24/6/2023				Atriaal	500	260																																			
-Costa	24/6/2023				Atriaal	330	230																																			
-Costa	24/6/2023				Ventriculair	800	300																																			
-Costa	24/6/2023				Ventriculair	500	290																																			
-Costa	24/6/2023				Ventriculair	330	270																																			
-Max Frisco	5/12/2023							1																																		
-Max Frisco	4/1/2023								1																																	
-Max Frisco	4/1/2024				Atiaal	800	290																																			
-Max Frisco	4/1/2024				Atriaal	500	270																																			
-Max Frisco	4/1/2024				Atriaal 	330	250																																			
-Max Frisco	4/1/2024				Ventriculair	800	320																																			
-Max Frisco	4/1/2024				Ventriculair	500	290																																			
-Max Frisco	4/1/2024				Ventriculair	330	230																																			
-Max Frisco	5/1/2024									1																																
-Max Frisco	5/1/2024				Atriaal	800	280																																			
-Max Frisco	5/1/2024				Atriaal	500	270																																			
-Max Frisco	5/1/2024				Atriaal	330	250																																			
-Max Frisco	5/1/2024				Ventriculair	800	300																																			
-Max Frisco	5/1/2024				Ventriculair	500	290																																			
-Max Frisco	5/1/2024				Ventriculair	330	260																																			
-Max Frisco	8/1/2024				Atriaal	800	270																																			
-Max Frisco	8/1/2024				Atriaal	500	270																																			
-Max Frisco	8/1/2024				Atriaal	330	250																																			
-Max Frisco	8/1/2024				Ventriculair	800	310																																			
-Max Frisco	8/1/2024				Ventriculair	500	300																																			
-Max Frisco	8/1/2024				Ventriculair	330	250																																			
-Max Frisco	8/1/2024										1	1																														
-Max Frisco	8/1/2024			12:01									1																													
-Max Frisco	8/1/2024			12:07										1																												
-Max Frisco	18/1/2024			10:38													1	1																								
-Max Frisco	18/1/2024		1	10:41																104	56	73	48	13	44																	
-Max Frisco	18/1/2024		2	10:42																93	49	63	44	15	40																	
-Max Frisco	18/1/2024		3	10:43											1	49				90	58	70	32	13	48																	
-Max Frisco	18/1/2024	1	4	10:44															178.5	99	63	77	36	14	44																	
-Max Frisco	18/1/2024	2	5	10:45															148	98	67	76	31	11	44																	
-Max Frisco	18/1/2024	3	6	10:46															186.7	103	64	79	39	12	40																	
-Max Frisco	18/1/2024	4	7	10:47															165.6	90	65	73	25	12	48																	
-Max Frisco	18/1/2024		8	10:48																101	67	79	34	10	44																	
-Max Frisco	18/1/2024	5	9	10:49															156.3	101	67	75	34	8	40																	
-Max Frisco	18/1/2024		10	10:50																101	65	72	39	9	40																	
-Max Frisco	18/1/2024	-1	-1	11:20															179.7	100	61	79	39	12	40	A	1															
-Max Frisco	18/1/2024	0	0	11:21															155.1	89	55	64	34	11	28																	
-Max Frisco	18/1/2024	1	1	11:22															185.6	82	55	61	27	12	40																	
-Max Frisco	18/1/2024	2	2	11:23															130.5	82	62	66	20	13	36																	
-Max Frisco	18/1/2024	3	3	11:24															135.2	90	46	68	44	12	40																	
-Max Frisco	18/1/2024	4	4	11:25															138.7	97	59	74	38	10	40																	
-Max Frisco	18/1/2024	5	5	11:26															164.5	89	49	63	40	11	32			1														
-Max Frisco	18/1/2024	6		11:27															183																							
-Max Frisco	18/1/2024	7		11:28															149.2																							
-Max Frisco	18/1/2024	8		11:29															141																							
-Max Frisco	18/1/2024	9		11:30															178.5																							
-Max Frisco	18/1/2024	10	10	11:31															157.4	91	57	72	34	12	40																	
-Max Frisco	18/1/2024	15	15	11:36															135.2	95	51	64	44	10	36																	
-Max Frisco	18/1/2024	20	20	11:41															186.7	103	62	75	41	9	44				1													
-Max Frisco	18/1/2024	-1	-1	11:47															180.9	89	58	67	31	9	40					1												
-Max Frisco	18/1/2024	0	0	11:48															158.6	91	58	67	33	10	36																	
-Max Frisco	18/1/2024	1	1	11:49															172.7	85	48	56	37	9	32																	
-Max Frisco	18/1/2024	2	2	11:50															141	88	56	66	32	9	36																	
-Max Frisco	18/1/2024	3	3	11:51															177.3	85	51	65	34	10	40																	
-Max Frisco	18/1/2024	4	4	11:52															176.2	81	54	62	27	11	36																	
-Max Frisco	18/1/2024	5	5	11:53															129.3	87	50	59	37	10	36																	
-Max Frisco	18/1/2024	6		11:54															197.3																							
-Max Frisco	18/1/2024	7		11:55															137.5																							
-Max Frisco	18/1/2024	8		11:56															175																							
-Max Frisco	18/1/2024	9		11:57															187.9																							
-Max Frisco	18/1/2024	10	10	11:58															130.5	90	62	70	28	10	40																	
-Max Frisco	18/1/2024	15	15	12:03															134	92	55	67	37	12	36																	
-Max Frisco	18/1/2024	20	20	12:08															130.5	91	64	70	27	10	28											1						
-Max Frisco	19/1/2024			12:30																																			1			
-Max Frisco	19/1/2024			14:50																																				1		
-Max Frisco	20/1/2024			18:00																																						1
-Max Frisco	22/1/2024			16:48																																					1	
-Max Frisco	9/2/2024			VM	Atriaal	800	290																																			
-Max Frisco	9/2/2024			VM	Atriaal	500	280																																			
-Max Frisco	9/2/2024			VM	Atriaal	330	240																																			
-Max Frisco	9/2/2024			VM	Ventriculair	800	290																																			
-Max Frisco	9/2/2024			VM	Ventriculair	500	280																																			
-Max Frisco	9/2/2024			VM	Ventriculair	330	260																																			
-Max Frisco	9/2/2024			NM	Atriaal	800	290																																			
-Max Frisco	9/2/2024			NM	Atriaal	500	270																																			
-Max Frisco	9/2/2024			NM	Atriaal	330	240																																			
-Max Frisco	9/2/2024			NM	Ventriculair	800	290																																			
-Max Frisco	9/2/2024			NM	Ventriculair	500	280																																			
-Max Frisco	9/2/2024			NM	Ventriculair	330	260																																			
-Max Frisco	9/2/2024							1			1	1																														
-Max Frisco	10/2/2024				Atriaal	800	290																																			
-Max Frisco	10/2/2024				Atriaal	500	280																																			
-Max Frisco	10/2/2024				Atriaal	330	250																																			
-Max Frisco	10/2/2024				Ventriculair	800	300																																			
-Max Frisco	10/2/2024				Ventriculair	500	290																																			
-Max Frisco	10/2/2024				Ventriculair	330	240																																			
-Max Frisco	10/2/2024			13u20									1																													
-Max Frisco	10/2/2024			13u30										1																												
-Max Frisco	22/2/2024			18u15													1																									
-Max Frisco	22/2/2024			18u20														1																								
-Max Frisco	22/2/2024	1		18u24											1	48			172.7																							
-Max Frisco	22/2/2024	2		18u25															156.3																							
-Max Frisco	22/2/2024	3		18u26															130.5																							
-Max Frisco	22/2/2024	4	1	18u28															179.7	84	53	64	31	14	40																	
-Max Frisco	22/2/2024		2	18u29																123	101	108	22	13	48																	
-Max Frisco	22/2/2024	5	3	18u30															141	91	65	72	26	12	36																	
-Max Frisco	22/2/2024		4	18u31																88	61	71	27	11	36																	
-Max Frisco	22/2/2024		5	18u32																94	56	67	38	11	36																	
-Max Frisco	22/2/2024		6	18u33																99	62	70	37	12	56																	
-Max Frisco	22/2/2024		7	18u34																112	84	91	28	10	32																	
-Max Frisco	22/2/2024		8	18u35																82	58	63	24	10	40																	
-Max Frisco	22/2/2024		9	18u36																89	61	67	28	12	32																	
-Max Frisco	22/2/2024		10	18u37																73	47	58	26	14	36																	
-Max Frisco	22/2/2024	-1	-1	18u49															131.6	92	57	70	35	13	36	B	1															
-Max Frisco	22/2/2024	0	0	18u50															145.7	112	81	93	31	25	80																	
-Max Frisco	22/2/2024	1	1	18u51															216	148	98	124	50	47	68																	
-Max Frisco	22/2/2024	2	2	18u52															211.3	150	88	102	62	20	64																	
-Max Frisco	22/2/2024	3	3	18u53															197.3	131	89	101	42	18	68																	
-Max Frisco	22/2/2024	4	4	18u54															189.1	134	74	95	60	16	80																	
-Max Frisco	22/2/2024	5	5	18u55															217.2	134	75	99	59	16	76			1														
-Max Frisco	22/2/2024	6		18u56															217.2																							
-Max Frisco	22/2/2024	7		18u57															203.1																							
-Max Frisco	22/2/2024	8		18u58															220.7																							
-Max Frisco	22/2/2024	9		18u59															187.9																							
-Max Frisco	22/2/2024	10	10	19u00															187.9	105	64	76	41	12	60																	
-Max Frisco	22/2/2024	15	15	19u05															182	105	70	81	35	15	68																	
-Max Frisco	22/2/2024	20	20	19u10															179.7	103	69	78	34	14	56				1													
-Max Frisco	22/2/2024	-1	-1	19u15															191.4	107	69	81	38	13	56					1												
-Max Frisco	22/2/2024	0	0	19u16															202	143	80	92	63	19	84																	
-Max Frisco	22/2/2024	1	1	19u17															218.4	162	99	112	63	30	108																	
-Max Frisco	22/2/2024	2	2	19u18															217.2	145	73	91	72	46	88																	
-Max Frisco	22/2/2024	3	3	19u19															217.2	121	77	90	44	33	84																	
-Max Frisco	22/2/2024	4	4	19u20															209	125	55	70	70	24	92																	
-Max Frisco	22/2/2024	5	5	19u21															211.3	96	54	69	42	17	84			1														
-Max Frisco	22/2/2024	6		19u22															223.1																							
-Max Frisco	22/2/2024	7		19u23															202																							
-Max Frisco	22/2/2024	8		19u24															204.3																							
-Max Frisco	22/2/2024	9		19u25															221.9																							
-Max Frisco	22/2/2024	10	10	19u26															212.5	116	62	72	54	13	68																	
-Max Frisco	22/2/2024	15	15	19u31															189.1	110	68	81	42	16	60																	
-Max Frisco	22/2/2024	20	20	19u36															210.2	116	77	89	39	13	64											1						
-Max Frisco	22/2/2024	-1	-1	20u05															180.9	112	77	88	35	19	48						1											
-Max Frisco	22/2/2024	0	0	20u06															228.9	147	115	125	32	30	60																	
-Max Frisco	22/2/2024	1	1	20u07															218.4	153	105	126	48	28	108																	
-Max Frisco	22/2/2024	2	2	20u08															216	169	114	124	55	27	72																	
-Max Frisco	22/2/2024	3	3	20u09															187.9	131	78	96	53	26	64																	
-Max Frisco	22/2/2024	4	4	20u10															219.5	98	55	74	43	22	56																	
-Max Frisco	22/2/2024	5	5	20u11															204.3	120	71	88	49	12	60			1														
-Max Frisco	22/2/2024	6		20u12															186.7																							
-Max Frisco	22/2/2024	7		20u13															192.6																							
-Max Frisco	22/2/2024	8		20u14															200.8																							
-Max Frisco	22/2/2024	9		20u15															218.4																							
-Max Frisco	22/2/2024	10	10	20u16															200.8	108	70	83	38	20	60																	
-Max Frisco	22/2/2024	15	15	20u21															210.2	114	80	90	34	21	56																	
-Max Frisco	22/2/2024	20	20	20u26															178.6	111	76	88	35	18	52							1										
-Max Frisco	22/2/2024	-1	-1	20u51															213.7	105	70	81	35	19	56								1									
-Max Frisco	22/2/2024	0	0	20u52															206.6	160	118	133	42	31	68																	
-Max Frisco	22/2/2024	1	1	20u53															241.8	139	93	105	46	35	64																	
-Max Frisco	22/2/2024	2	2	20u54															198.4	121	88	100	33	19	60																	
-Max Frisco	22/2/2024	3	3	20u55															180.9	126	88	100	38	27	52																	
-Max Frisco	22/2/2024	4	4	20u56															216	118	76	93	42	24	60																	
-Max Frisco	22/2/2024	5	5	20u57															227.7	118	64	82	54	22	60			1														
-Max Frisco	22/2/2024	6		20u58															206.6																							
-Max Frisco	22/2/2024	7		20u59															221.9																							
-Max Frisco	22/2/2024	8		21u00															198.4																							
-Max Frisco	22/2/2024	9		21u01															241.8																							
-Max Frisco	22/2/2024	10	10	21u02															223.1	114	71	89	43	19	52																	
-Max Frisco	22/2/2024	15	15	21u07															187.9	121	72	84	49	20	52																	
-Max Frisco	22/2/2024	20	20	21u12															217.2	123	73	86	50	15	52									1								
-Max Frisco	24/2/2024			08u30																																		0	1			
-Max Frisco	24/2/2024			11u00																																				1		
-Max Frisco	26/2/2024																																								1	1
-Lancel	19/12/2023							1																																		
-Lancel	16/1/2024								1																																	
-Lancel	17/1/2024				Atriaal	800	370																																			
-Lancel	17/1/2024				Atriaal	500	350																																			
-Lancel	17/1/2024				Atriaal	330	280																																			
-Lancel	17/1/2024				Ventriculair	800	370																																			
-Lancel	17/1/2024				Ventriculair	500	350																																			
-Lancel	17/1/2024				Ventriculair	330	270																																			
-Lancel	18/1/2024				Atriaal	800	370																																			
-Lancel	18/1/2024				Atriaal	500	350																																			
-Lancel	18/1/2024				Atriaal	330	280																																			
-Lancel	18/1/2024				Ventriculair	800	380																																			
-Lancel	18/1/2024				Ventriculair	500	340																																			
-Lancel	18/1/2024				Ventriculair	330	270																																			
-Lancel	19/1/2024				Atriaal	800	350																																			
-Lancel	19/1/2024				Atriaal	500	330																																			
-Lancel	19/1/2024				Atriaal	330	280																																			
-Lancel	19/1/2024				Ventriculair	800	360																																			
-Lancel	19/1/2024				Ventriculair	500	310																																			
-Lancel	19/1/2024				Ventriculair	330	270																																			
-Lancel	19/1/2024									1	1	1																														
-Lancel	19/1/2024			16u40									1																													
-Lancel	19/1/2024			16u50										1																												
-Lancel	8/2/2024			08u50													1																									
-Lancel	8/2/2024			08u54											1	58																										
-Lancel	8/2/2024	1		08u56															200.8																							
-Lancel	8/2/2024	2	1	08u57															173.8	108	82	92	26	7	55																	
-Lancel	8/2/2024		2	08u58																100	68	81	32	9	64																	
-Lancel	8/2/2024	3	3	08u59															185.6	105	59	80	46	8	56																	
-Lancel	8/2/2024	4	4	09u00															193.8	109	80	86	29	8	52																	
-Lancel	8/2/2024		5	09u01																107	66	83	41	9	52																	
-Lancel	8/2/2024	5	6	09u02															184.4	109	67	83	42	8	56																	
-Lancel	8/2/2024		7	09u03																104	67	81	37	9	52																	
-Lancel	8/2/2024		8	09u04																100	64	76	36	8	64																	
-Lancel	8/2/2024		9	09u05																110	70	86	40	7	56																	
-Lancel	8/2/2024		10	09u06																99	45	77	54	9	64																	
-Lancel	8/2/2024			09u20														1																								
-Lancel	8/2/2024	-1	-1	09u29															175	100	62	71	38	10	48	B	1															
-Lancel	8/2/2024	0	0	09u30															204.3	111	86	94	25	9	64																	
-Lancel	8/2/2024	1	1	09u31															228.9	148	107	120	41	9	60																	
-Lancel	8/2/2024	2	2	09u32															230.1	143	92	100	51	11	72																	
-Lancel	8/2/2024	3	3	09u33															238.3	123	91	104	32	10	68																	
-Lancel	8/2/2024	4	4	09u34															225.4	121	81	88	40	12	72																	
-Lancel	8/2/2024	5	5	09u35															254.7	130	86	101	44	12	60			1														
-Lancel	8/2/2024	6		09u36															246.5																							
-Lancel	8/2/2024	7		09u37															279.3																							
-Lancel	8/2/2024			09u38																															1							
-Lancel	8/2/2024		10	09u40																132	92	106	40	9	52																	
-Lancel	8/2/2024		15	09u45																146	117	130	29	9	56																	
-Lancel	8/2/2024		20	09u50																146	98	116	48	11	56				1													
-Lancel	8/2/2024			10u08																																	1					
-Lancel	10/2/2024																																						0	0	1	1
-Lancel	14/3/2024							1																																		
-Lancel	14/3/2024				Atriaal	800	340																																			
-Lancel	14/3/2024				Atriaal	500	300																																			
-Lancel	14/3/2024				Atriaal	330	270																																			
-Lancel	14/3/2024				Ventriculair	800	300																																			
-Lancel	14/3/2024				Ventriculair	500	300																																			
-Lancel	14/3/2024				Ventriculair	330	240																																			
-Lancel	15/3/2024				Atriaal	800	350				1																															
-Lancel	15/3/2024				Atriaal	500	310																																			
-Lancel	15/3/2024				Atriaal	330	270																																			
-Lancel	15/3/2024				Ventriculair	800	350																																			
-Lancel	15/3/2024				Ventriculair	500	300																																			
-Lancel	15/3/2024				Ventriculair	330	260																																			
-Lancel	18/3/2024				Atriaal	800	350																																			
-Lancel	18/3/2024				Atriaal	500	310																																			
-Lancel	18/3/2024				Atriaal	330	250																																			
-Lancel	18/3/2024				Ventriculair	800	320																																			
-Lancel	18/3/2024				Ventriculair	500	290																																			
-Lancel	18/3/2024				Ventriculair	330	240																																			
-Lancel	19/3/2024											1	1	1																												
-Lancel	8/4/2024			16u07											1	51u																										
-Lancel	8/4/2024			16u12													1																									
-Lancel	8/4/2024																	1																								
-Lancel	8/4/2024		1	16u14																102	74	87	28	15	48																	
-Lancel	8/4/2024	1	2	16u15															144.5	101	66	79	35	16	48																	
-Lancel	8/4/2024	2	3	16u16															178.5	97	70	82	27	14	44																	
-Lancel	8/4/2024	3	4	16u17															146.9	104	68	81	36	13	48																	
-Lancel	8/4/2024	4	5	16u18															177.3	101	60	73	41	13	44																	
-Lancel	8/4/2024	5	6	16u19															169.1	106	49	56	57	14	44																	
-Lancel	8/4/2024		7	16u20																98	53	67	45	12	52																	
-Lancel	8/4/2024		8	16u21																104	59	71	45	13	44																	
-Lancel	8/4/2024		9	16u22																99	72	77	27	12	65																	
-Lancel	8/4/2024		10	16u23																105	64	76	41	14	40																	
-Lancel	8/4/2024	-1	-1	16u40															184.4	126	78	86	48	12	44	A	1															
-Lancel	8/4/2024	0	0	16u41															182	108	70	84	38	14	52																	
-Lancel	8/4/2024	1	1	16u42															177.3	124	63	76	61	13	48																	
-Lancel	8/4/2024	2	2	16u43															179.7	64	40	46	24	13	48																	
-Lancel	8/4/2024	3	3	16u44															162.1	102	61	76	41	12	52																	
-Lancel	8/4/2024	4	4	16u45															166.8	99	66	76	33	13	48																	
-Lancel	8/4/2024	5	5	16u46															163.3	103	64	73	39	12	44			1														
-Lancel	8/4/2024	6		16u47															186.7																							
-Lancel	8/4/2024	7		16u48															173.8																							
-Lancel	8/4/2024	8		16u49															178.5																							
-Lancel	8/4/2024	9		16u50															176.2																							
-Lancel	8/4/2024	10	10	16u51															172.7	91	59	67	32	12	48																	
-Lancel	8/4/2024	15	15	16u56															180.9	106	65	78	41	12	44																	
-Lancel	8/4/2024	20	20	17u01															155.1	113	65	79	48	12	52				1													
-Lancel	8/4/2024	-1	-1	17u05															144.2	113	78	91	35	13	44					1												
-Lancel	8/4/2024	0	0	17u06															152.7	106	70	78	36	13	44																	
-Lancel	8/4/2024	1	1	17u07															153.9	112	57	64	55	14	44																	
-Lancel	8/4/2024	2	2	17u08															184.4	99	66	76	33	12	48																	
-Lancel	8/4/2024	3	3	17u09															180.9	97	57	69	40	13	48																	
-Lancel	8/4/2024	4	4	17u10															183.2	100	66	75	34	12	44																	
-Lancel	8/4/2024	5	5	17u11															177.3	123	58	73	65	12	48																	
-Lancel	8/4/2024	6		17u12															158.6																							
-Lancel	8/4/2024	7		17u13															171.5																							
-Lancel	8/4/2024	8		17u14															172.7																							
-Lancel	8/4/2024	9		17u15															156.3																							
-Lancel	8/4/2024	10	10	17u16															187.9	99	48	61	51	13	44																	
-Lancel	8/4/2024	15	15	17u21															170.3	121	67	86	54	12	48																	
-Lancel	8/4/2024	20	20	17u26															179.7	133	61	67	72	13	40				1							1						
-Lancel	9/4/2024			16u20																																			1			
-Lancel	9/4/2024			17u38																																				1		
-Lancel	11/4/2024			17u00																																					1	1
-Newt	29/11/2023							1																																		
-Newt	3/1/2024								1																																	
-Newt	4/1/2024									1																																
-Newt	4/1/2024				Atriaal	800	340																																			
-Newt	4/1/2024				Atriaal	500	300																																			
-Newt	4/1/2024				Atriaal	330	280																																			
-Newt	4/1/2024				Ventriculair	800	280																																			
-Newt	4/1/2024				Ventriculair	500	270																																			
-Newt	4/1/2024				Ventriculair	330	220																																			
-Newt	5/1/2024				Atriaal	800	330																																			
-Newt	5/1/2024				Atriaal	500	310																																			
-Newt	5/1/2024				Atriaal	330	280																																			
-Newt	5/1/2024				Ventriculair	800	270																																			
-Newt	5/1/2024				Ventriculair	500	260																																			
-Newt	5/1/2014				Ventriculair	330	240																																			
-Newt	8/1/2024				Atriaal	800	320																																			
-Newt	8/1/2024				Atriaal	500	300																																			
-Newt	8/1/2024				Atriaal	330	280																																			
-Newt	8/1/2024				Ventriculair	800	260																																			
-Newt	8/1/2024				Ventriculair	500	260																																			
-Newt	8/1/2024				Ventriculair	330	240																																			
-Newt	8/1/2024										1	1																														
-Newt	1/2/2024												1	1																												
-Newt	13/2/2024			10u15											1		1	1																								
-Newt	15/2/2024			10u15												48																										
-Newt	15/2/2024	1		10u50															178.5																							
-Newt	15/2/2024	2		10u51															192.6																							
-Newt	15/2/2024	3	1	10u52															192.6	101	77	84	24	16	40																	
-Newt	15/2/2024		2	10u53																106	73	82	33	18	44																	
-Newt	15/2/2024	4	3	10u54															177.3	96	64	76	32	18	44																	
-Newt	15/2/2024	5	4	10u55															197.3	100	67	81	33	14	52																	
-Newt	15/2/2024		5	10u56																98	62	81	36	17	44																	
-Newt	15/2/2024		6	10u57																98	58	70	40	19	40																	
-Newt	15/2/2024		7	10u58																97	65	81	32	19	44																	
-Newt	15/2/2024		8	10u59																98	60	75	38	20	48																	
-Newt	15/2/2024		9	11u00																94	56	69	38	15	48																	
-Newt	15/2/2024		10	11u01																92	67	73	25	17	44																	
-Newt	15/2/2024	-1	-1	11u07															172.7	100	72	83	28	20	52	B	1															
-Newt	15/2/2024	0	0	11u08															176.2	109	89	97	20	18	56																	
-Newt	15/2/2024	1	1	11u09															219.5	108	64	80	44	21	60																	
-Newt	15/2/2024	2	2	11u10															212.5	125	94	108	31	23	52																	
-Newt	15/2/2024	3	3	11u11															212.5	96	66	76	30	19	56																	
-Newt	15/2/2024	4	4	11u12															216	125	82	101	43	18	52																	
-Newt	15/2/2024	5	5	11u13															206.6	133	92	106	41	20	64			1														
-Newt	15/2/2024	6		11u14															205																							
-Newt	15/2/2024	7		11u15															200.8																							
-Newt	15/2/2024	8		11u16															192.6																							
-Newt	15/2/2024	9		11u17															198.4																							
-Newt	15/2/2024	10	10	11u18															212.5	118	87	96	31	18	52																	
-Newt	15/2/2024	15	15	11u23															200.8	120	92	100	28	23	52																	
-Newt	15/2/2024	20	20	11u28															185.6	96	80	84	16	21	48				1													
-Newt	15/2/2024	-1	-1	11u32															184.4	114	82	94	32	24	56																	
-Newt	15/2/2024	0	0	11u33															217.2	153	99	127	54	19	56																	
-Newt	15/2/2024	1	1	11u34															233.6	146	111	121	35	18	80																	
-Newt	15/2/2024	2	2	11u35															194.9	125	85	99	40	19	72																	
-Newt	15/2/2024	3	3	11u36															225.4	126	62	71	64	20	68																	
-Newt	15/2/2024	4	4	11u37															212.5	119	82	96	37	21	60																	
-Newt	15/2/2024	5	5	11u38															223.1	120	81	95	39	20	68			1														
-Newt	15/2/2024	6		11u39															194.9																							
-Newt	15/2/2024	7		11u40															187.9																							
-Newt	15/2/2024	8		11u41															210.2																							
-Newt	15/2/2024	9		11u42															183.2																							
-Newt	15/2/2024	10	10	11u43															200.8	125	90	101	35	23	64																	
-Newt	15/2/2024	15	15	11u48															204.3	137	81	96	56	21	56																	
-Newt	15/2/2024	20	20	11u53															227.7	126	91	100	35	21	52											1						
-Newt	15/2/2024	-1	-1	12u23															204.3	125	97	106	28	20	40						1											
-Newt	15/2/2024	0	0	12u24															210.2	155	124	133	31	17	48																	
-Newt	15/2/2024	1	1	12u25															219.5	164	116	139	48	19	56																	
-Newt	15/2/2024	2	2	12u26															210.2	152	117	132	35	17	64																	
-Newt	15/2/2024	3	3	12u27															243	116	90	97	26	15	60																	
-Newt	15/2/2024	4	4	12u28															227.7	123	86	99	37	21	56																	
-Newt	15/2/2024	5	5	12u29															238.3	124	85	99	39	21	68																	
-Newt	15/2/2024	6		12u30															182																							
-Newt	15/2/2024	7		12u31															193.8																							
-Newt	15/2/2024	8		12u32															219.5																							
-Newt	15/2/2024	9		12u33															200.8																							
-Newt	15/2/2024	10	10	12u34															196.1	109	81	91	28	23	60																	
-Newt	15/2/2024	15	15	12u39															204.3	121	89	97	32	22	56																	
-Newt	15/2/2024	20	20	12u44															224.2	120	87	98	33	20	52							1										
-Newt	15/2/2024	-1	-1	13u08															219.5	118	96	104	22	23	48								1									
-Newt	15/2/2024	0	0	13u09															219.5	119	88	101	31	16	68																	
-Newt	15/2/2024	1	1	13u10															218.4	138	103	116	35	19	64																	
-Newt	15/2/2024	2	2	13u11															221.9	127	89	100	38	17	68																	
-Newt	15/2/2024	3	3	13u12															251.2	113	70	80	43	21	68																	
-Newt	15/2/2024	4	4	13u13															207.8	127	74	97	53	20	52																	
-Newt	15/2/2024	5	5	13u14															221.9	128	97	107	31	21	56																	
-Newt	15/2/2024	6		13u15															218.4																							
-Newt	15/2/2024	7		13u16															224.2																							
-Newt	15/2/2024	8		13u17															177.3																							
-Newt	15/2/2024	9		13u18															187.9																							
-Newt	15/2/2024	10	10	13u19															216	128	85	96	43	20	48																	
-Newt	15/2/2024	15	15	13u24															210.2	127	75	85	52	22	64																	
-Newt	15/2/2024	20	20	13u29															217.2	120	83	94	37	21	56									1								
-Newt	16/2/2024			12u00																																		0	1			
-Newt	16/2/2024			14u38																																				1		
-Newt	18/2/2024																																								1	1
-Newt	14/3/2024							1																																		
-Newt	14/3/2024				Atriaal	800	330																																			
-Newt	14/3/2024				Atriaal	500	310																																			
-Newt	14/3/2024				Atriaal	330	290																																			
-Newt	14/3/2024				Ventriculair	800	300																																			
-Newt	14/3/2024				Ventriculair	500	300																																			
-Newt	14/3/2024				Ventriculair	330	260																																			
-Newt	15/3/2024				Atriaal	800	340																																			
-Newt	15/3/2024				Atriaal	500	320																																			
-Newt	15/3/2024				Atriaal	330	280																																			
-Newt	15/3/2024				Ventriculair	800	300																																			
-Newt	15/3/2024				Ventriculair	500	280																																			
-Newt	15/3/2024				Ventriculair	330	260																																			
-Newt	18/3/2024				Atriaal	800	320																																			
-Newt	18/3/2024				Atriaal	500	300																																			
-Newt	18/3/2024				Atriaal	330	280																																			
-Newt	18/3/2024				Ventriculair	800	290																																			
-Newt	18/3/2024				Ventriculair	500	270																																			
-Newt	18/3/2024				Ventriculair	330	250																																			
-Newt	19/3/2024										1	1																														
-Newt	19/3/2024			13u35									1																													
-Newt	19/3/2024			15u00										1																												
-Newt	27/3/2024			11u20											1	48																										
-Newt	29/3/2024																																									
-Newt	29/3/2024			10u35													1	1																								
-Newt	29/3/2024	1	1	10u54															189	89	60	70	29	28	48																	
-Newt	29/3/2024	2	2	10u55															190	91	58	69	33	17	60																	
-Newt	29/3/2024	3	3	10u56															206	96	60	74	36	25	60																	
-Newt	29/3/2024	4	4	10u57															205	90	58	70	32	20	64																	
-Newt	29/3/2024	5	5	10u58															190	91	58	69	33	21	56																	
-Newt	29/3/2024		6	10u59																89	49	61	40	26	52																	
-Newt	29/3/2024		7	11u00																85	53	64	32	30	56																	
-Newt	29/3/2024		8	11u01																95	56	70	39	26	52																	
-Newt	29/3/2024		9	11u02																94	58	68	36	21	76																	
-Newt	29/3/2024		10	11u03																87	51	62	36	15	48																	
-Newt	29/3/2024	-1	-1	11u11															184	105	59	74	46	25	56	A	1															
-Newt	29/3/2024	0	0	11u12															205	101	74	82	27	21	48																	
-Newt	29/3/2024	1	1	11u13															204	110	68	84	42	20	56																	
-Newt	29/3/2024	2	2	11u14															204	99	56	72	34	20	56																	
-Newt	29/3/2024	3	3	11u15															186	95	48	61	47	21	56																	
-Newt	29/3/2024	4	4	11u16															202	93	55	69	38	22	48																	
-Newt	29/3/2024	5	5	11u17															202	102	67	78	35	21	52			1														
-Newt	29/3/2024	6		11u18															184																							
-Newt	29/3/2024	7		11u19															194																							
-Newt	29/3/2024	8		11u20															200																							
-Newt	29/3/2024	9		11u21															216																							
-Newt	29/3/2024	10	10	11u22															196	106	60	71	46	20	40																	
-Newt	29/3/2024	15	15	11u27															175	95	69	78	26	17	56																	
-Newt	29/3/2024	20	20	11u32															189	98	64	78	34	24	52				1													
-Newt	29/3/2024	-1	-1	11u36															195	100	62	76	38	17	44					1												
-Newt	29/3/2024	0	0	11u37															182	98	58	75	40	17	52																	
-Newt	29/3/2024	1	1	11u38															190	96	68	78	28	19	44																	
-Newt	29/3/2024	2	2	11u39															187	99	69	78	30	17	60																	
-Newt	29/3/2024	3	3	11u40															225	103	59	64	44	19	64																	
-Newt	29/3/2023	4	4	11u41															197	106	60	89	46	16	48																	
-Newt	29/3/2024	5	5	11u42															236	94	60	71	34	16	52			1														
-Newt	29/3/2024	6		11u43															186																							
-Newt	29/3/2024	7		11u44															185																							
-Newt	29/3/2024	8		11u45															210																							
-Newt	29/3/2024	9		11u46															192																							
-Newt	29/3/2024	10	10	11u47															199	108	57	72	51	23	60																	
-Newt	29/3/2024	15	15	11u52															183	104	69	81	35	21	52																	
-Newt	29/3/2024	20	20	11u57															207	111	75	86	36	21	48											1						
-Newt	30/3/2024			13u20																																			1			
-Newt	30/3/2024			14u27																																				1		
-Newt	1/4/2024			14u00																																						1
-Newt	1/4/2024			19u30																																					1	
+	Datum	Tijdstip AFCL	Tijdstip Fysio. P.	Tijdstip exact	meting	Lead	AERP meting S1S1 (ms)	AERP meting S1S2 (ms)	Echocardiografie 1	Echocardiografie 2	Echocardiografie 3	12-lead	Bloed in SR	Activatie ECG	Activatie pacemaker	Stop pacemaker	Sustained AF (uur)	Bloed AF voor keto	Echocardio sustained AF	AFCL  (ms)	Syst BP	Dias BP	MAP	PP	Adem freq	Hart freq	Product A/B	1ste dosis keto/placebo	Echocardio na toediening	Bloed 20 min na 1ste	2de dosis keto/placebo	3de dosis keto	Bloed 20 min na 3de	4de dosis keto	Bloed 20 min na 4de 	Conversie	Bloed 20 min na 2de	Echocardio 30 min SR	Conversie na 24u	Quinidine	Conversie na Quinidine	Echocardio na 48u	Stop Dual ECG
+Bagada																																											
+Bagada	16/12/2022								1																																		
+Bagada	4/4/2023				1	Atriaal	800	240																																			
+Bagada	4/4/2023				1	Atriaal	500	240																																			
+Bagada	4/4/2023				1	Atriaal	330	230																																			
+Bagada	4/4/2023				1	Ventriculair	800	250																																			
+Bagada	4/4/2023				1	Ventriculair	500	250																																			
+Bagada	4/4/2023				1	Ventriculair	330	230																																			
+Bagada	5/4/2023				2	Atriaal	800	240																																			
+Bagada	5/4/2023				2	Atriaal	500	250																																			
+Bagada	5/4/2023				2	Atriaal	330	230																																			
+Bagada	5/4/2023				2	Ventriculair	800	240																																			
+Bagada	5/4/2023				2	Ventriculair	500	240																																			
+Bagada	5/4/2023				2	Ventriculair	330	230																																			
+Bagada	6/4/2023				3	Atriaal	800	250																																			
+Bagada	6/4/2023				3	Atriaal	500	250																																			
+Bagada	6/4/2023				3	Atriaal	330	230																																			
+Bagada	6/4/2023				3	Ventriculair	800	260																																			
+Bagada	6/4/2023				3	Ventriculair	500	260																																			
+Bagada	6/4/2023				3	Ventriculair	330	240																																			
+Bagada	11/5/2023									1		1	1																														
+Bagada	12/5/2023										1																																
+Bagada	3/6/2023			11:49										1																													
+Bagada	3/6/2023			12:05											1																												
+Bagada	21/6/2023			8:15														1																									
+Bagada	21/6/2023	1		8:24												1	62		1	197																							
+Bagada	21/6/2023	2		8:26																200																							
+Bagada	21/6/2023	3		8:27																197																							
+Bagada	21/6/2023	4		8:28																199																							
+Bagada	21/6/2023	5		8:29																185																							
+Bagada	21/6/2023		1	8:40																	86	46	58	40	16	76																	
+Bagada	21/6/2023		2	8:41																	81	51	59	30	15	80																	
+Bagada	21/6/2023		3	8:42																	94	63	73	31	17	76																	
+Bagada	21/6/2023		4	8:43																	89	60	68	29	15	84																	
+Bagada	21/6/2023		5	8:44																	88	41	58	47	17	80																	
+Bagada	21/6/2023		6	8:45																	89	45	64	44	20	80																	
+Bagada	21/6/2023		7	8:46																	90	48	58	42	15	56																	
+Bagada	21/6/2023		8	8:47																	86	46	59	40	14	60																	
+Bagada	21/6/2023		9	8:48																	88	47	60	41	12	60																	
+Bagada	21/6/2023		10	8:49																	91	36	65	55	13	68																	
+Bagada	21/6/2023	-1	-1	8:55																193	83	52	62	31	12	64	A	1															
+Bagada	21/6/2023	0	0	8:56																191	87	49	63	38	12	68																	
+Bagada	21/6/2023	1	1	8:57																196	93	46	63	47	16	72																	
+Bagada	21/6/2023	2	2	8:58																185	85	49	59	36	16	72																	
+Bagada	21/6/2023	3	3	8:59																215	86	54	65	32	13	68																	
+Bagada	21/6/2023	4	4	9:00																185	90	50	67	40	13	64																	
+Bagada	21/6/2023	5	5	9:01																178	97	51	65	46	13	68			1														
+Bagada	21/6/2023	6		9:02																186																							
+Bagada	21/6/2023	7		9:03																180																							
+Bagada	21/6/2023	8		9:04																191																							
+Bagada	21/6/2023	9		9:05																198																							
+Bagada	21/6/2023	10	10	9:06																	93	46	59	47	14	60																	
+Bagada	21/6/2023	15	15	9:11																190	87	53	63	34	10	56																	
+Bagada	21/6/2023	20	20	9:16																176	98	56	70	42	14	48				1													
+Bagada	21/6/2023	-1	-1	9:17																198	92	49	72	43	13	76					1												
+Bagada	21/6/2023	0	0	9:18																189	95	40	51	55	17	56																	
+Bagada	21/6/2023	1	1	9:19																189	83	36	65	47	14	80																	
+Bagada	21/6/2023	2	2	9:20																200	95	40	51	55	16	88																	
+Bagada	21/6/2023	3	3	9:21																176	90	54	69	36	15	84																	
+Bagada	21/6/2023	4	4	9:22																192	86	55	66	31	12	80																	
+Bagada	21/6/2023	5	5	9:23																194	83	45	56	38	11	60			1														
+Bagada	21/6/2023	6		9:24																180																							
+Bagada	21/6/2023	7		9:25																195																							
+Bagada	21/6/2023	8		9:26																197																							
+Bagada	21/6/2023	9		9:27																188																							
+Bagada	21/6/2023	10	10	9:28																194	90	62	70	28	14	84																	
+Bagada	21/6/2023	15	15	9:33																189	90	59	70	31	11	60																	
+Bagada	21/6/2023	20	20	9:38																176	90	56	70	34	13	80																	
+Bagada	22/6/2023			11:00																																			0	1			
+Bagada	22/6/2023			13:58																																					1		
+Bagada	24/6/2023																																									1	1
+Bagada	12/7/2023				1	Atriaal	800	280																																			
+Bagada	12/7/2023				1	Atriaal	500	270																																			
+Bagada	12/7/2023				1	Atriaal	330	240																																			
+Bagada	12/7/2023				1	Ventriculair	800	270																																			
+Bagada	12/7/2023				1	Ventriculair	500	270																																			
+Bagada	12/7/2023				1	Ventriculair	330	250																																			
+Bagada	13/7/2023				2	Atriaal	800	280				1	1																														
+Bagada	13/7/2023				2	Atriaal	500	270																																			
+Bagada	13/7/2023				2	Atriaal	330	240																																			
+Bagada	13/7/2023				2	Ventriculair	800	270																																			
+Bagada	13/7/2023				2	Ventriculair	500	270																																			
+Bagada	13/7/2023				2	Ventriculair	330	260																																			
+Bagada	14/7/2023				3	Atriaal	800		1																																		
+Bagada	14/7/2023				3	Atriaal	500																																				
+Bagada	14/7/2023				3	Atriaal	330																																				
+Bagada	14/7/2023				3	Ventriculair	800																																				
+Bagada	14/7/2023				3	Ventriculair	500																																				
+Bagada	14/7/2023				3	Ventriculair	330																																				
+Bagada	17/7/2023			15:36										1																													
+Bagada	17/7/2023			16:24											1																												
+Bagada	19/7/2023															1																											
+Bagada	22/7/2023			12:00										1																													
+Bagada	22/7/2023			12:15											1																												
+Bagada	31/7/2023			13:40												1	49																										
+Bagada	31/7/2023			13:48														1	1																								
+Bagada	31/7/2023	1		13:51																209																							
+Bagada	31/7/2023	2		13:52																200.8																							
+Bagada	31/7/2023	3		13:53																196.1																							
+Bagada	31/7/2023	4	1	13:54																191.4	116	92	100	24	16	68																	
+Bagada	31/7/2023	5	2	13:55																197.3	91	67	78	24	17	96																	
+Bagada	31/7/2023		3	13:56																	90	55	68	35	16	84																	
+Bagada	31/7/2023		4	13:57																	99	75	82	24	17	92																	
+Bagada	31/7/2023		5	13:58																	122	56	87	66	14	108																	
+Bagada	31/7/2023		6	13:59																	88	54	65	34	17	80																	
+Bagada	31/7/2023		7	14:00																	91	53	66	38	14	80																	
+Bagada	31/7/2023		8	14:01																	98	52	71	46	14	80																	
+Bagada	31/7/2023		9	14:02																	80	32	39	48	14	88																	
+Bagada	31/7/2023		10	14:03																	87	48	65	39	13	80																	
+Bagada	31/7/2023	-1	-1	14:05																	94	61	71	33		88	B	1															
+Bagada	31/7/2023	0	0	14:06																220.7	109	75	88	34	21	100																	
+Bagada	31/7/2023	1	1	14:07																227.7	129	81	98	48	23	120																	
+Bagada	31/7/2023	2	2	14:08																220.7	105	78	94	27	17	116																	
+Bagada	31/7/2023	3	3	14:09																219.5	112	71	85	41	18	96																	
+Bagada	31/7/2023	4	4	14:10																230.1	88	42	61	46		96																	
+Bagada	31/7/2023	5	5	14:11																239.5	102	68	80	34	17	100			1														
+Bagada	31/7/2023	6		14:12																218.4																							
+Bagada	31/7/2023	7		14:13																224.2																							
+Bagada	31/7/2023	8		14:14																191.4																							
+Bagada	31/7/2023	9		14:15																216																							
+Bagada	31/7/2023	10	10	14:16																243	105	59	75	46	16	80																	
+Bagada	31/7/2023	15	15	14:21																199.6	106	56	68	50	17	100																	
+Bagada	31/7/2023	20	20	14:26																209	106	78	89	28	16	90				1													
+Bagada	31/7/2023	-1	-1	14:30																206.6	102	54	78	48	11	96					1												
+Bagada	31/7/2023	0	0	14:31																207.8	143	91	105	52	15	92																	
+Bagada	31/7/2023	1	1	14:32																214.6	146	92	129	54	17	112																	
+Bagada	31/7/2023	2	2	14:33																251.2	121	78	96	43	16	140																	
+Bagada	31/7/2023	3	3	14:34																210.2	118	54	85	64	15	116																	
+Bagada	31/7/2023	4	4	14:35																209	99	69	78	30		112																	
+Bagada	31/7/2023	5	5	14:36																199.6	110	76	86	34		124			1														
+Bagada	31/7/2023	6		14:37																214.8																							
+Bagada	31/7/2023	7		14:38																212.5																							
+Bagada	31/7/2023	8		14:39																206.6																							
+Bagada	31/7/2023	9	9	14:40																228.9																							
+Bagada	31/7/2023	10	10	14:41																232.4	101	74	82	27	17	80																	
+Bagada	31/7/2023	15	15	14:46																199	110	62	85	48	16	88																	
+Bagada	31/7/2023	20	20	14:51																	93	68	75	25	15	68											1						
+Bagada	31/7/2023			14:53																																1							
+Bagada	31/7/2023			15:23																																		1					
+Bagada	2/8/2023																																									1	1
+Ilon	4/4/2023				1	Atriaal	800	360																																			
+Ilon	4/4/2023				1	Atriaal	500	300																																			
+Ilon	4/4/2023				1	Atriaal	330	280																																			
+Ilon	4/4/2023				1	Ventriculair	800	320																																			
+Ilon	4/4/2023				1	Ventriculair	500	330																																			
+Ilon	4/4/2023				1	Ventriculair	330	280																																			
+Ilon	5/4/2023				2	Atriaal	800	330																																			
+Ilon	5/4/2023				2	Atriaal	500	300																																			
+Ilon	5/4/2023				2	Atriaal	330	260																																			
+Ilon	5/4/2023				2	Ventriculair	800	320																																			
+Ilon	5/4/2023				2	Ventriculair	500	320																																			
+Ilon	5/4/2023				2	Ventriculair	330	280																																			
+Ilon	6/4/2023				3	Atriaal	800	320																																			
+Ilon	6/4/2023				3	Atriaal	500	300																																			
+Ilon	6/4/2023				3	Atriaal	330	250																																			
+Ilon	6/4/2023				3	Ventriculair	800	320																																			
+Ilon	6/4/2023				3	Ventriculair	500	310																																			
+Ilon	6/4/2023				3	Ventriculair	330	270																																			
+Ilon	28/4/2023								1																																		
+Ilon	30/5/2023									1		1	1																														
+Ilon	31/5/2023										1																																
+Ilon	3/6/2023			13:12										1																													
+Ilon	3/6/2023			13:35											1																												
+Ilon	14/6/2023			10:05														1	1																								
+Ilon	14/6/2023		1	10:35																	133	92	106	41	40	60																	
+Ilon	14/6/2023		2	10:36																	142	91	111	51	47	60																	
+Ilon	14/6/2023		3	10:37																	112	84	90	28	41	52																	
+Ilon	14/6/2023		4	10:38																	129	89	101	40	44	48																	
+Ilon	14/6/2023		5	10:39												1	56				133	74	90	59	48	60																	
+Ilon	14/6/2023	1	6	10:40																172	132	91	104	41	42	56																	
+Ilon	14/6/2023	2	7	10:41																169	138	83	102	55	40	56																	
+Ilon	14/6/2023	3	8	10:42																173	130	97	106	33	47	56																	
+Ilon	14/6/2023	4	9	10:43																159	128	90	104	38	40	56																	
+Ilon	14/6/2023	5	10	10:44																166	120	101	105	19	42	60																	
+Ilon	14/6/2023	-1	-1	10:55																136	134	77	95	57	37	52	B	1															
+Ilon	14/6/2023	0	0	10:56																196	139	95	112	44	38	56																	
+Ilon	14/6/2023	1	1	10:57																207	152	99	109	53	39	92																	
+Ilon	14/6/2023	2	2	10:58																213	189	134	152	55	33	108																	
+Ilon	14/6/2023	3	3	10:59																178	186	126	137	60	47	100																	
+Ilon	14/6/2023	4	4	11:00																194	170	114	131	56	37	88																	
+Ilon	14/6/2023	5	5	11:01																200	171	113	140	58	48	76			1														
+Ilon	14/6/2023	6		11:02																193																							
+Ilon	14/6/2023	7		11:03																186																							
+Ilon	14/6/2023	8		11:04																183																							
+Ilon	14/6/2023	9		11:05																200																							
+Ilon	14/6/2023	10	10	11:06																170	160	103	133	57	46	72																	
+Ilon	14/6/2023	15	15	11:11																190	143	103	117	40	47	68																	
+Ilon	14/6/2023	20	20	11:16																186	153	93	122	60	44	68				1													
+Ilon	14/6/2023	-1	-1	11:18																190	146	95	123	51	36	84					1												
+Ilon	14/6/2023	0	0	11:19																197	165	107	124	58	43	88																	
+Ilon	14/6/2023	1	1	11:20																196	166	124	139	42	50	100																	
+Ilon	14/6/2023	2	2	11:21																194	167	108	137	59	62	112																	
+Ilon	14/6/2023	3	3	11:22																175	167	114	133	53	59	100																	
+Ilon	14/6/2023		4	11:23																	151	107	120	31	59	76										1							
+Ilon	14/6/2023		5	11:24																	159	110	129	49	58	76			1														
+Ilon	14/6/2023		10	11:29																	146	98	122	48	47	76																	
+Ilon	14/6/2023		15	11:34																	157	113	128	44	52	68																	
+Ilon	14/6/2023		20	11:39																	132	86	101	46	48	68																	
+Ilon	14/6/2023			11:49																																		1	0	0	0		
+Ilon	15/6/2023																																										1
+Ilon	16/6/2023																																									1	
+Ilon	10/7/2023				1	Atriaal	800	340																																			
+Ilon	10/7/2023				1	Atriaal	500	320																																			
+Ilon	10/7/2023				1	Atriaal	330	300																																			
+Ilon	10/7/2023				1	Ventriculair	800	310																																			
+Ilon	10/7/2023				1	Ventriculair	500	310																																			
+Ilon	10/7/2023				1	Ventriculair	330	270																																			
+Ilon	12/7/2023				2	Atriaal	800	340																																			
+Ilon	12/7/2023				2	Atriaal	500	310																																			
+Ilon	12/7/2023				2	Atriaal	330	260																																			
+Ilon	12/7/2023				2	Ventriculair	800	310																																			
+Ilon	12/7/2023				2	Ventriculair	500	290																																			
+Ilon	12/7/2023				2	Ventriculair	330	270																																			
+Ilon	13/7/2023				3	Atriaal	800	330	1				1																														
+Ilon	13/7/2023				3	Atriaal	500	330																																			
+Ilon	13/7/2023				3	Atriaal	330	270																																			
+Ilon	13/7/2023				3	Ventriculair	800	280																																			
+Ilon	13/7/2023				3	Ventriculair	500	300																																			
+Ilon	13/7/2023				3	Ventriculair	330	270																																			
+Ilon	17/7/2023											1																															
+Ilon	17/7/2023			15:40										1																													
+Ilon	17/7/2023			15:57											1																												
+Ilon	19/7/2023															1																											
+Ilon	22/7/2023			11:10										1																													
+Ilon	22/7/2023			11:37											1																												
+Ilon	5/8/2023			12:25														1																									
+Ilon	5/8/2023			12:26												1	49																										
+Ilon	5/8/2023		1	12:27																	165	66	105	99		120																	
+Ilon	5/8/2023		2	12:28																	130	71	89	59		72																	
+Ilon	5/8/2023		3	12:29																	115	88	95	27		72																	
+Ilon	5/8/2023		4	12:30																	134	60	82	74	15	96																	
+Ilon	5/8/2023	1	5	12:31																138.7	114	87	98	27	15	72																	
+Ilon	5/8/2023	2	6	12:32																129.3	120	68	87	52	20	72																	
+Ilon	5/8/2023		7	12:33																	76	56	61	20	16	72																	
+Ilon	5/8/2023	3	8	12:34																150.4	125	74	99	51	21	72																	
+Ilon	5/8/2023	4	9	12:35																171.5	132	69	87	63	19	68																	
+Ilon	5/8/2023	5	10	12:36																151.6	122	66	76	56	21	68																	
+Ilon	5/8/2023			12:38															1																								
+Ilon	5/8/2023	-1	-1	12:46																168	123	78	93	45	19	72	A	1															
+Ilon	5/8/2023	0	0	12:47																169.1	119	87	97	32	18	92																	
+Ilon	5/8/2023	1	1	12:48																157.4	118	80	94	38	25	72																	
+Ilon	5/8/2023	2	2	12:49																153.9	103	57	71	46	23	72																	
+Ilon	5/8/2023	3	3	12:50																157.4	106	53	62	53	23	72																	
+Ilon	5/8/2023	4	4	12:51																168	116	64	80	52		84																	
+Ilon	5/8/2023	5	5	12:52																165.6	122	64	81	58	30	72			1														
+Ilon	5/8/2023	6		12:53																165.6																							
+Ilon	5/8/2023	7		12:54																162.1																							
+Ilon	5/8/2023	8		12:55																168																							
+Ilon	5/8/2023	9		12:56																151.6																							
+Ilon	5/8/2023	10	10	12:57																168	122	56	72	66	21	64																	
+Ilon	5/8/2023	15	15	13:02																155.1	102	76	83	26	23	72																	
+Ilon	5/8/2023	20	20	13:07																153.9	110	62	88	48	28	60				1													
+Ilon	5/8/2023	-1	-1	13:12																165.8	91	66	75	25	18	84					1												
+Ilon	5/8/2023	0	0	13:13																153.9	111	42	50	69	18	92																	
+Ilon	5/8/2023	1	1	13:14																169.1	102	49	77	53	19	72																	
+Ilon	5/8/2023	2	2	13:15																165.6					19	72																	
+Ilon	5/8/2023	3	3	13:16																158.6	110	70	80	40	17	92																	
+Ilon	5/8/2023	4	4	13:17																163.3	119	60	88	59		72																	
+Ilon	5/8/2023	5	5	13:18																153.9	125	66	76	59	15	92			1														
+Ilon	5/8/2023	6		13:19																																							
+Ilon	5/8/2023	7		13:20																156.3																							
+Ilon	5/8/2023	8		13:21																169.1																							
+Ilon	5/8/2023	9		13:22																162.1																							
+Ilon	5/8/2023	10	10	13:23																176.2	119	58	87	61	18	72																	
+Ilon	5/8/2023	15	15	13:28																172.7	103	59	67	44	21	68																	
+Ilon	5/8/2023	20	20	13:33																172.7	109	63	80	46	20	72										0	1	0					
+Ilon	6/8/2023			12:30																																			0	1			
+Ilon	6/8/2023			16:05																																					1		
+Ilon	8/8/2023																																									1	1
+Costa	16/12/2022								1																																		
+Costa	4/4/2023				1	Atriaal	800	270																																			
+Costa	4/4/2023				1	Atriaal	500	250																																			
+Costa	4/4/2023				1	Atriaal	330	240																																			
+Costa	4/4/2023				1	Ventriculair	800	280																																			
+Costa	4/4/2023				1	Ventriculair	500	280																																			
+Costa	4/4/2023				1	Ventricualair	330	230																																			
+Costa	5/4/2023				2	Atriaal	800	260																																			
+Costa	5/4/2023				2	Atriaal	500	260																																			
+Costa	5/4/2023				2	Atriaal	330	230																																			
+Costa	5/4/2023				2	Ventriculair	800	280																																			
+Costa	5/4/2023				2	Ventriculair	500	260																																			
+Costa	5/4/2023				2	Ventriculair	330	240																																			
+Costa	6/4/2023				3	Atriaal	800	270																																			
+Costa	6/4/2023				3	Atriaal	500	250																																			
+Costa	6/4/2023				3	Atriaal	330	220																																			
+Costa	6/4/2023				3	Ventriculair	800	280																																			
+Costa	6/4/2023				3	Ventricualair	500	280																																			
+Costa	6/4/2023				3	Ventricualair	330	240																																			
+Costa	12/4/2023									1																																	
+Costa	17/4/2023										1	1																															
+Costa	21/4/2023												1																														
+Costa	22/4/2023			10:00										1																													
+Costa	22/4/2023			10:15											1																												
+Costa	24/4/2023			12:02												1	1																										
+Costa	24/4/2023	1	1	12:08																216	100	55	74	45	8	68																	
+Costa	24/4/2023	2	2	12:09																212	96	55	67	41	12	76																	
+Costa	24/4/2023	3	3	12:10																215	99	59	71	40	8	80																	
+Costa	24/4/2023	4	4	12:11																240	101	60	72	41	12	96																	
+Costa	24/4/2023	5	5	12:12																230	98	54	68	44	12	80																	
+Costa	24/4/2023		6	12:13																	102	63	76	39	8	80																	
+Costa	24/4/2023		7	12:14														1			88	44	56	44	12	64																	
+Costa	24/4/2023		8	12:15																	95	39	65	56	12	84																	
+Costa	24/4/2023		9	12:16																	95	48	64	47	12	84																	
+Costa	24/4/2023		10	12:17																	99	41	69	58	8	80																	
+Costa	24/4/2023			12:38															1																								
+Costa	24/4/2023	-1	-1	13:03																	124	66	81	58	16	84	B	1															
+Costa	24/4/2023	0	0	13:04																278					12	84																	
+Costa	24/4/2023	1	1	13:05																272	128	49	93	79	20	112																	
+Costa	24/4/2023	2	2	13:06																305	109	71	87	38	12	92																	
+Costa	24/4/2023	3	3	13:07																256	115	57	71	58	16	96																	
+Costa	24/4/2023	4	4	13:08																283	108	58	68	50	12	92																	
+Costa	24/4/2023	5	5	13:09																256	116	75	91	41	12	80			1														
+Costa	24/4/2023	6		13:10																249																							
+Costa	24/4/2023	7		13:11																251																							
+Costa	24/4/2023	8		13:12																																							
+Costa	24/4/2023	9		13:13																256																							
+Costa	24/4/2023	10	10	13:14																234	118	75	90	43	12	68																	
+Costa	24/4/2023	15	15	13:19																268	116	70	92	46	12	76																	
+Costa	24/4/2023	20	20	13:24																	102	66	79	36	12	80				1													
+Costa	24/4/2023	-1	-1	13:30																	133	71	86	62	16	92					1												
+Costa	24/4/2023	0	0	13:31																286	112	78	90	34	16	96																	
+Costa	24/4/2023	1	1	13:32																	125	63	96	62	16	96																	
+Costa	24/4/2023	2	2	13:33																	122	70	91	52	16	72										1							
+Costa	24/4/2023		3	13:34																	119	54	69	65	12	64																	
+Costa	24/4/2023		4	13:35																	112	56	83	56	12	60																	
+Costa	24/4/2023		5	13:36																	115	52	82	63	12	56			1														
+Costa	24/4/2023		10	13:41																	114	54	76	60	12	56																	
+Costa	24/4/2023		15	13:46																	117	54	76	63	12	68																	
+Costa	24/4/2023		20	13:51																	104	60	77	44	12	56											1						
+Costa	24/4/2023			14:03																																		1	0	0	0		
+Costa	26/4/2023																																										1
+Costa	11/5/2023																																									1	
+Costa	23/6/2023				1	Atriaal VM	800	300																																			
+Costa	23/6/2023				1	Atriaal VM	500	270																																			
+Costa	23/6/2023				1	Atriaal VM	330	230																																			
+Costa	23/6/2023				1	Ventriculair VM	800	310																																			
+Costa	23/6/2023				1	Ventriculair VM	500	250																																			
+Costa	23/6/2023				1	Ventriculauir VM	330	220																																			
+Costa	23/6/2023				2	Atriaal NM	800	250																																			
+Costa	23/6/2023				2	Atriaal NM	500	260																																			
+Costa	23/6/2023				2	Atriaal NM	330	220																																			
+Costa	23/6/2023				2	Ventriculair NM	800	250																																			
+Costa	23/6/2023				2	Ventriculair NM	500	230																																			
+Costa	23/6/2023				2	Ventricualair NM	330	220																																			
+Costa	24/6/2023				3	Atriaal	800	270																																			
+Costa	24/6/2023				3	Atriaal	500	260																																			
+Costa	24/6/2023				3	Atriaal	330	230																																			
+Costa	24/6/2023				3	Ventriculair	800	300																																			
+Costa	24/6/2023				3	Ventriculair	500	290																																			
+Costa	24/6/2023				3	Ventriculair	330	270																																			
+Max Frisco	5/12/2023								1																																		
+Max Frisco	4/1/2023									1																																	
+Max Frisco	4/1/2024				1	Atiaal	800	290																																			
+Max Frisco	4/1/2024				1	Atriaal	500	270																																			
+Max Frisco	4/1/2024				1	Atriaal 	330	250																																			
+Max Frisco	4/1/2024				1	Ventriculair	800	320																																			
+Max Frisco	4/1/2024				1	Ventriculair	500	290																																			
+Max Frisco	4/1/2024				1	Ventriculair	330	230																																			
+Max Frisco	5/1/2024										1																																
+Max Frisco	5/1/2024				2	Atriaal	800	280																																			
+Max Frisco	5/1/2024				2	Atriaal	500	270																																			
+Max Frisco	5/1/2024				2	Atriaal	330	250																																			
+Max Frisco	5/1/2024				2	Ventriculair	800	300																																			
+Max Frisco	5/1/2024				2	Ventriculair	500	290																																			
+Max Frisco	5/1/2024				2	Ventriculair	330	260																																			
+Max Frisco	8/1/2024				3	Atriaal	800	270																																			
+Max Frisco	8/1/2024				3	Atriaal	500	270																																			
+Max Frisco	8/1/2024				3	Atriaal	330	250																																			
+Max Frisco	8/1/2024				3	Ventriculair	800	310																																			
+Max Frisco	8/1/2024				3	Ventriculair	500	300																																			
+Max Frisco	8/1/2024				3	Ventriculair	330	250																																			
+Max Frisco	8/1/2024											1	1																														
+Max Frisco	8/1/2024			12:01										1																													
+Max Frisco	8/1/2024			12:07											1																												
+Max Frisco	18/1/2024			10:38														1	1																								
+Max Frisco	18/1/2024		1	10:41																	104	56	73	48	13	44																	
+Max Frisco	18/1/2024		2	10:42																	93	49	63	44	15	40																	
+Max Frisco	18/1/2024		3	10:43												1	49				90	58	70	32	13	48																	
+Max Frisco	18/1/2024	1	4	10:44																178.5	99	63	77	36	14	44																	
+Max Frisco	18/1/2024	2	5	10:45																148	98	67	76	31	11	44																	
+Max Frisco	18/1/2024	3	6	10:46																186.7	103	64	79	39	12	40																	
+Max Frisco	18/1/2024	4	7	10:47																165.6	90	65	73	25	12	48																	
+Max Frisco	18/1/2024		8	10:48																	101	67	79	34	10	44																	
+Max Frisco	18/1/2024	5	9	10:49																156.3	101	67	75	34	8	40																	
+Max Frisco	18/1/2024		10	10:50																	101	65	72	39	9	40																	
+Max Frisco	18/1/2024	-1	-1	11:20																179.7	100	61	79	39	12	40	A	1															
+Max Frisco	18/1/2024	0	0	11:21																155.1	89	55	64	34	11	28																	
+Max Frisco	18/1/2024	1	1	11:22																185.6	82	55	61	27	12	40																	
+Max Frisco	18/1/2024	2	2	11:23																130.5	82	62	66	20	13	36																	
+Max Frisco	18/1/2024	3	3	11:24																135.2	90	46	68	44	12	40																	
+Max Frisco	18/1/2024	4	4	11:25																138.7	97	59	74	38	10	40																	
+Max Frisco	18/1/2024	5	5	11:26																164.5	89	49	63	40	11	32			1														
+Max Frisco	18/1/2024	6		11:27																183																							
+Max Frisco	18/1/2024	7		11:28																149.2																							
+Max Frisco	18/1/2024	8		11:29																141																							
+Max Frisco	18/1/2024	9		11:30																178.5																							
+Max Frisco	18/1/2024	10	10	11:31																157.4	91	57	72	34	12	40																	
+Max Frisco	18/1/2024	15	15	11:36																135.2	95	51	64	44	10	36																	
+Max Frisco	18/1/2024	20	20	11:41																186.7	103	62	75	41	9	44				1													
+Max Frisco	18/1/2024	-1	-1	11:47																180.9	89	58	67	31	9	40					1												
+Max Frisco	18/1/2024	0	0	11:48																158.6	91	58	67	33	10	36																	
+Max Frisco	18/1/2024	1	1	11:49																172.7	85	48	56	37	9	32																	
+Max Frisco	18/1/2024	2	2	11:50																141	88	56	66	32	9	36																	
+Max Frisco	18/1/2024	3	3	11:51																177.3	85	51	65	34	10	40																	
+Max Frisco	18/1/2024	4	4	11:52																176.2	81	54	62	27	11	36																	
+Max Frisco	18/1/2024	5	5	11:53																129.3	87	50	59	37	10	36																	
+Max Frisco	18/1/2024	6		11:54																197.3																							
+Max Frisco	18/1/2024	7		11:55																137.5																							
+Max Frisco	18/1/2024	8		11:56																175																							
+Max Frisco	18/1/2024	9		11:57																187.9																							
+Max Frisco	18/1/2024	10	10	11:58																130.5	90	62	70	28	10	40																	
+Max Frisco	18/1/2024	15	15	12:03																134	92	55	67	37	12	36																	
+Max Frisco	18/1/2024	20	20	12:08																130.5	91	64	70	27	10	28											1						
+Max Frisco	19/1/2024			12:30																																				1			
+Max Frisco	19/1/2024			14:50																																					1		
+Max Frisco	20/1/2024			18:00																																							1
+Max Frisco	22/1/2024			16:48																																						1	
+Max Frisco	9/2/2024			VM	1	Atriaal	800	290																																			
+Max Frisco	9/2/2024			VM	1	Atriaal	500	280																																			
+Max Frisco	9/2/2024			VM	1	Atriaal	330	240																																			
+Max Frisco	9/2/2024			VM	1	Ventriculair	800	290																																			
+Max Frisco	9/2/2024			VM	1	Ventriculair	500	280																																			
+Max Frisco	9/2/2024			VM	1	Ventriculair	330	260																																			
+Max Frisco	9/2/2024			NM	2	Atriaal	800	290																																			
+Max Frisco	9/2/2024			NM	2	Atriaal	500	270																																			
+Max Frisco	9/2/2024			NM	2	Atriaal	330	240																																			
+Max Frisco	9/2/2024			NM	2	Ventriculair	800	290																																			
+Max Frisco	9/2/2024			NM	2	Ventriculair	500	280																																			
+Max Frisco	9/2/2024			NM	2	Ventriculair	330	260																																			
+Max Frisco	9/2/2024								1			1	1																														
+Max Frisco	10/2/2024				3	Atriaal	800	290																																			
+Max Frisco	10/2/2024				3	Atriaal	500	280																																			
+Max Frisco	10/2/2024				3	Atriaal	330	250																																			
+Max Frisco	10/2/2024				3	Ventriculair	800	300																																			
+Max Frisco	10/2/2024				3	Ventriculair	500	290																																			
+Max Frisco	10/2/2024				3	Ventriculair	330	240																																			
+Max Frisco	10/2/2024			13u20										1																													
+Max Frisco	10/2/2024			13u30											1																												
+Max Frisco	22/2/2024			18u15														1																									
+Max Frisco	22/2/2024			18u20															1																								
+Max Frisco	22/2/2024	1		18u24												1	48			172.7																							
+Max Frisco	22/2/2024	2		18u25																156.3																							
+Max Frisco	22/2/2024	3		18u26																130.5																							
+Max Frisco	22/2/2024	4	1	18u28																179.7	84	53	64	31	14	40																	
+Max Frisco	22/2/2024		2	18u29																	123	101	108	22	13	48																	
+Max Frisco	22/2/2024	5	3	18u30																141	91	65	72	26	12	36																	
+Max Frisco	22/2/2024		4	18u31																	88	61	71	27	11	36																	
+Max Frisco	22/2/2024		5	18u32																	94	56	67	38	11	36																	
+Max Frisco	22/2/2024		6	18u33																	99	62	70	37	12	56																	
+Max Frisco	22/2/2024		7	18u34																	112	84	91	28	10	32																	
+Max Frisco	22/2/2024		8	18u35																	82	58	63	24	10	40																	
+Max Frisco	22/2/2024		9	18u36																	89	61	67	28	12	32																	
+Max Frisco	22/2/2024		10	18u37																	73	47	58	26	14	36																	
+Max Frisco	22/2/2024	-1	-1	18u49																131.6	92	57	70	35	13	36	B	1															
+Max Frisco	22/2/2024	0	0	18u50																145.7	112	81	93	31	25	80																	
+Max Frisco	22/2/2024	1	1	18u51																216	148	98	124	50	47	68																	
+Max Frisco	22/2/2024	2	2	18u52																211.3	150	88	102	62	20	64																	
+Max Frisco	22/2/2024	3	3	18u53																197.3	131	89	101	42	18	68																	
+Max Frisco	22/2/2024	4	4	18u54																189.1	134	74	95	60	16	80																	
+Max Frisco	22/2/2024	5	5	18u55																217.2	134	75	99	59	16	76			1														
+Max Frisco	22/2/2024	6		18u56																217.2																							
+Max Frisco	22/2/2024	7		18u57																203.1																							
+Max Frisco	22/2/2024	8		18u58																220.7																							
+Max Frisco	22/2/2024	9		18u59																187.9																							
+Max Frisco	22/2/2024	10	10	19u00																187.9	105	64	76	41	12	60																	
+Max Frisco	22/2/2024	15	15	19u05																182	105	70	81	35	15	68																	
+Max Frisco	22/2/2024	20	20	19u10																179.7	103	69	78	34	14	56				1													
+Max Frisco	22/2/2024	-1	-1	19u15																191.4	107	69	81	38	13	56					1												
+Max Frisco	22/2/2024	0	0	19u16																202	143	80	92	63	19	84																	
+Max Frisco	22/2/2024	1	1	19u17																218.4	162	99	112	63	30	108																	
+Max Frisco	22/2/2024	2	2	19u18																217.2	145	73	91	72	46	88																	
+Max Frisco	22/2/2024	3	3	19u19																217.2	121	77	90	44	33	84																	
+Max Frisco	22/2/2024	4	4	19u20																209	125	55	70	70	24	92																	
+Max Frisco	22/2/2024	5	5	19u21																211.3	96	54	69	42	17	84			1														
+Max Frisco	22/2/2024	6		19u22																223.1																							
+Max Frisco	22/2/2024	7		19u23																202																							
+Max Frisco	22/2/2024	8		19u24																204.3																							
+Max Frisco	22/2/2024	9		19u25																221.9																							
+Max Frisco	22/2/2024	10	10	19u26																212.5	116	62	72	54	13	68																	
+Max Frisco	22/2/2024	15	15	19u31																189.1	110	68	81	42	16	60																	
+Max Frisco	22/2/2024	20	20	19u36																210.2	116	77	89	39	13	64											1						
+Max Frisco	22/2/2024	-1	-1	20u05																180.9	112	77	88	35	19	48						1											
+Max Frisco	22/2/2024	0	0	20u06																228.9	147	115	125	32	30	60																	
+Max Frisco	22/2/2024	1	1	20u07																218.4	153	105	126	48	28	108																	
+Max Frisco	22/2/2024	2	2	20u08																216	169	114	124	55	27	72																	
+Max Frisco	22/2/2024	3	3	20u09																187.9	131	78	96	53	26	64																	
+Max Frisco	22/2/2024	4	4	20u10																219.5	98	55	74	43	22	56																	
+Max Frisco	22/2/2024	5	5	20u11																204.3	120	71	88	49	12	60			1														
+Max Frisco	22/2/2024	6		20u12																186.7																							
+Max Frisco	22/2/2024	7		20u13																192.6																							
+Max Frisco	22/2/2024	8		20u14																200.8																							
+Max Frisco	22/2/2024	9		20u15																218.4																							
+Max Frisco	22/2/2024	10	10	20u16																200.8	108	70	83	38	20	60																	
+Max Frisco	22/2/2024	15	15	20u21																210.2	114	80	90	34	21	56																	
+Max Frisco	22/2/2024	20	20	20u26																178.6	111	76	88	35	18	52							1										
+Max Frisco	22/2/2024	-1	-1	20u51																213.7	105	70	81	35	19	56								1									
+Max Frisco	22/2/2024	0	0	20u52																206.6	160	118	133	42	31	68																	
+Max Frisco	22/2/2024	1	1	20u53																241.8	139	93	105	46	35	64																	
+Max Frisco	22/2/2024	2	2	20u54																198.4	121	88	100	33	19	60																	
+Max Frisco	22/2/2024	3	3	20u55																180.9	126	88	100	38	27	52																	
+Max Frisco	22/2/2024	4	4	20u56																216	118	76	93	42	24	60																	
+Max Frisco	22/2/2024	5	5	20u57																227.7	118	64	82	54	22	60			1														
+Max Frisco	22/2/2024	6		20u58																206.6																							
+Max Frisco	22/2/2024	7		20u59																221.9																							
+Max Frisco	22/2/2024	8		21u00																198.4																							
+Max Frisco	22/2/2024	9		21u01																241.8																							
+Max Frisco	22/2/2024	10	10	21u02																223.1	114	71	89	43	19	52																	
+Max Frisco	22/2/2024	15	15	21u07																187.9	121	72	84	49	20	52																	
+Max Frisco	22/2/2024	20	20	21u12																217.2	123	73	86	50	15	52									1								
+Max Frisco	24/2/2024			08u30																																			0	1			
+Max Frisco	24/2/2024			11u00																																					1		
+Max Frisco	26/2/2024																																									1	1
+Lancel	19/12/2023								1																																		
+Lancel	16/1/2024									1																																	
+Lancel	17/1/2024				1	Atriaal	800	370																																			
+Lancel	17/1/2024				1	Atriaal	500	350																																			
+Lancel	17/1/2024				1	Atriaal	330	280																																			
+Lancel	17/1/2024				1	Ventriculair	800	370																																			
+Lancel	17/1/2024				1	Ventriculair	500	350																																			
+Lancel	17/1/2024				1	Ventriculair	330	270																																			
+Lancel	18/1/2024				2	Atriaal	800	370																																			
+Lancel	18/1/2024				2	Atriaal	500	350																																			
+Lancel	18/1/2024				2	Atriaal	330	280																																			
+Lancel	18/1/2024				2	Ventriculair	800	380																																			
+Lancel	18/1/2024				2	Ventriculair	500	340																																			
+Lancel	18/1/2024				2	Ventriculair	330	270																																			
+Lancel	19/1/2024				3	Atriaal	800	350																																			
+Lancel	19/1/2024				3	Atriaal	500	330																																			
+Lancel	19/1/2024				3	Atriaal	330	280																																			
+Lancel	19/1/2024				3	Ventriculair	800	360																																			
+Lancel	19/1/2024				3	Ventriculair	500	310																																			
+Lancel	19/1/2024				3	Ventriculair	330	270																																			
+Lancel	19/1/2024										1	1	1																														
+Lancel	19/1/2024			16u40										1																													
+Lancel	19/1/2024			16u50											1																												
+Lancel	8/2/2024			08u50														1																									
+Lancel	8/2/2024			08u54												1	58																										
+Lancel	8/2/2024	1		08u56																200.8																							
+Lancel	8/2/2024	2	1	08u57																173.8	108	82	92	26	7	55																	
+Lancel	8/2/2024		2	08u58																	100	68	81	32	9	64																	
+Lancel	8/2/2024	3	3	08u59																185.6	105	59	80	46	8	56																	
+Lancel	8/2/2024	4	4	09u00																193.8	109	80	86	29	8	52																	
+Lancel	8/2/2024		5	09u01																	107	66	83	41	9	52																	
+Lancel	8/2/2024	5	6	09u02																184.4	109	67	83	42	8	56																	
+Lancel	8/2/2024		7	09u03																	104	67	81	37	9	52																	
+Lancel	8/2/2024		8	09u04																	100	64	76	36	8	64																	
+Lancel	8/2/2024		9	09u05																	110	70	86	40	7	56																	
+Lancel	8/2/2024		10	09u06																	99	45	77	54	9	64																	
+Lancel	8/2/2024			09u20															1																								
+Lancel	8/2/2024	-1	-1	09u29																175	100	62	71	38	10	48	B	1															
+Lancel	8/2/2024	0	0	09u30																204.3	111	86	94	25	9	64																	
+Lancel	8/2/2024	1	1	09u31																228.9	148	107	120	41	9	60																	
+Lancel	8/2/2024	2	2	09u32																230.1	143	92	100	51	11	72																	
+Lancel	8/2/2024	3	3	09u33																238.3	123	91	104	32	10	68																	
+Lancel	8/2/2024	4	4	09u34																225.4	121	81	88	40	12	72																	
+Lancel	8/2/2024	5	5	09u35																254.7	130	86	101	44	12	60			1														
+Lancel	8/2/2024	6		09u36																246.5																							
+Lancel	8/2/2024	7		09u37																279.3																							
+Lancel	8/2/2024			09u38																																1							
+Lancel	8/2/2024		10	09u40																	132	92	106	40	9	52																	
+Lancel	8/2/2024		15	09u45																	146	117	130	29	9	56																	
+Lancel	8/2/2024		20	09u50																	146	98	116	48	11	56				1													
+Lancel	8/2/2024			10u08																																		1					
+Lancel	10/2/2024																																							0	0	1	1
+Lancel	14/3/2024								1																																		
+Lancel	14/3/2024				1	Atriaal	800	340																																			
+Lancel	14/3/2024				1	Atriaal	500	300																																			
+Lancel	14/3/2024				1	Atriaal	330	270																																			
+Lancel	14/3/2024				1	Ventriculair	800	300																																			
+Lancel	14/3/2024				1	Ventriculair	500	300																																			
+Lancel	14/3/2024				1	Ventriculair	330	240																																			
+Lancel	15/3/2024				2	Atriaal	800	350				1																															
+Lancel	15/3/2024				2	Atriaal	500	310																																			
+Lancel	15/3/2024				2	Atriaal	330	270																																			
+Lancel	15/3/2024				2	Ventriculair	800	350																																			
+Lancel	15/3/2024				2	Ventriculair	500	300																																			
+Lancel	15/3/2024				2	Ventriculair	330	260																																			
+Lancel	18/3/2024				3	Atriaal	800	350																																			
+Lancel	18/3/2024				3	Atriaal	500	310																																			
+Lancel	18/3/2024				3	Atriaal	330	250																																			
+Lancel	18/3/2024				3	Ventriculair	800	320																																			
+Lancel	18/3/2024				3	Ventriculair	500	290																																			
+Lancel	18/3/2024				3	Ventriculair	330	240																																			
+Lancel	19/3/2024												1	1	1																												
+Lancel	8/4/2024			16u07												1	51u																										
+Lancel	8/4/2024			16u12														1																									
+Lancel	8/4/2024																		1																								
+Lancel	8/4/2024		1	16u14																	102	74	87	28	15	48																	
+Lancel	8/4/2024	1	2	16u15																144.5	101	66	79	35	16	48																	
+Lancel	8/4/2024	2	3	16u16																178.5	97	70	82	27	14	44																	
+Lancel	8/4/2024	3	4	16u17																146.9	104	68	81	36	13	48																	
+Lancel	8/4/2024	4	5	16u18																177.3	101	60	73	41	13	44																	
+Lancel	8/4/2024	5	6	16u19																169.1	106	49	56	57	14	44																	
+Lancel	8/4/2024		7	16u20																	98	53	67	45	12	52																	
+Lancel	8/4/2024		8	16u21																	104	59	71	45	13	44																	
+Lancel	8/4/2024		9	16u22																	99	72	77	27	12	65																	
+Lancel	8/4/2024		10	16u23																	105	64	76	41	14	40																	
+Lancel	8/4/2024	-1	-1	16u40																184.4	126	78	86	48	12	44	A	1															
+Lancel	8/4/2024	0	0	16u41																182	108	70	84	38	14	52																	
+Lancel	8/4/2024	1	1	16u42																177.3	124	63	76	61	13	48																	
+Lancel	8/4/2024	2	2	16u43																179.7	64	40	46	24	13	48																	
+Lancel	8/4/2024	3	3	16u44																162.1	102	61	76	41	12	52																	
+Lancel	8/4/2024	4	4	16u45																166.8	99	66	76	33	13	48																	
+Lancel	8/4/2024	5	5	16u46																163.3	103	64	73	39	12	44			1														
+Lancel	8/4/2024	6		16u47																186.7																							
+Lancel	8/4/2024	7		16u48																173.8																							
+Lancel	8/4/2024	8		16u49																178.5																							
+Lancel	8/4/2024	9		16u50																176.2																							
+Lancel	8/4/2024	10	10	16u51																172.7	91	59	67	32	12	48																	
+Lancel	8/4/2024	15	15	16u56																180.9	106	65	78	41	12	44																	
+Lancel	8/4/2024	20	20	17u01																155.1	113	65	79	48	12	52				1													
+Lancel	8/4/2024	-1	-1	17u05																144.2	113	78	91	35	13	44					1												
+Lancel	8/4/2024	0	0	17u06																152.7	106	70	78	36	13	44																	
+Lancel	8/4/2024	1	1	17u07																153.9	112	57	64	55	14	44																	
+Lancel	8/4/2024	2	2	17u08																184.4	99	66	76	33	12	48																	
+Lancel	8/4/2024	3	3	17u09																180.9	97	57	69	40	13	48																	
+Lancel	8/4/2024	4	4	17u10																183.2	100	66	75	34	12	44																	
+Lancel	8/4/2024	5	5	17u11																177.3	123	58	73	65	12	48																	
+Lancel	8/4/2024	6		17u12																158.6																							
+Lancel	8/4/2024	7		17u13																171.5																							
+Lancel	8/4/2024	8		17u14																172.7																							
+Lancel	8/4/2024	9		17u15																156.3																							
+Lancel	8/4/2024	10	10	17u16																187.9	99	48	61	51	13	44																	
+Lancel	8/4/2024	15	15	17u21																170.3	121	67	86	54	12	48																	
+Lancel	8/4/2024	20	20	17u26																179.7	133	61	67	72	13	40				1							1						
+Lancel	9/4/2024			16u20																																				1			
+Lancel	9/4/2024			17u38																																					1		
+Lancel	11/4/2024			17u00																																						1	1
+Newt	29/11/2023								1																																		
+Newt	3/1/2024									1																																	
+Newt	4/1/2024										1																																
+Newt	4/1/2024				1	Atriaal	800	340																																			
+Newt	4/1/2024				1	Atriaal	500	300																																			
+Newt	4/1/2024				1	Atriaal	330	280																																			
+Newt	4/1/2024				1	Ventriculair	800	280																																			
+Newt	4/1/2024				1	Ventriculair	500	270																																			
+Newt	4/1/2024				1	Ventriculair	330	220																																			
+Newt	5/1/2024				2	Atriaal	800	330																																			
+Newt	5/1/2024				2	Atriaal	500	310																																			
+Newt	5/1/2024				2	Atriaal	330	280																																			
+Newt	5/1/2024				2	Ventriculair	800	270																																			
+Newt	5/1/2024				2	Ventriculair	500	260																																			
+Newt	5/1/2014				2	Ventriculair	330	240																																			
+Newt	8/1/2024				3	Atriaal	800	320																																			
+Newt	8/1/2024				3	Atriaal	500	300																																			
+Newt	8/1/2024				3	Atriaal	330	280																																			
+Newt	8/1/2024				3	Ventriculair	800	260																																			
+Newt	8/1/2024				3	Ventriculair	500	260																																			
+Newt	8/1/2024				3	Ventriculair	330	240																																			
+Newt	8/1/2024											1	1																														
+Newt	1/2/2024													1	1																												
+Newt	13/2/2024			10u15												1		1	1																								
+Newt	15/2/2024			10u15													48																										
+Newt	15/2/2024	1		10u50																178.5																							
+Newt	15/2/2024	2		10u51																192.6																							
+Newt	15/2/2024	3	1	10u52																192.6	101	77	84	24	16	40																	
+Newt	15/2/2024		2	10u53																	106	73	82	33	18	44																	
+Newt	15/2/2024	4	3	10u54																177.3	96	64	76	32	18	44																	
+Newt	15/2/2024	5	4	10u55																197.3	100	67	81	33	14	52																	
+Newt	15/2/2024		5	10u56																	98	62	81	36	17	44																	
+Newt	15/2/2024		6	10u57																	98	58	70	40	19	40																	
+Newt	15/2/2024		7	10u58																	97	65	81	32	19	44																	
+Newt	15/2/2024		8	10u59																	98	60	75	38	20	48																	
+Newt	15/2/2024		9	11u00																	94	56	69	38	15	48																	
+Newt	15/2/2024		10	11u01																	92	67	73	25	17	44																	
+Newt	15/2/2024	-1	-1	11u07																172.7	100	72	83	28	20	52	B	1															
+Newt	15/2/2024	0	0	11u08																176.2	109	89	97	20	18	56																	
+Newt	15/2/2024	1	1	11u09																219.5	108	64	80	44	21	60																	
+Newt	15/2/2024	2	2	11u10																212.5	125	94	108	31	23	52																	
+Newt	15/2/2024	3	3	11u11																212.5	96	66	76	30	19	56																	
+Newt	15/2/2024	4	4	11u12																216	125	82	101	43	18	52																	
+Newt	15/2/2024	5	5	11u13																206.6	133	92	106	41	20	64			1														
+Newt	15/2/2024	6		11u14																205																							
+Newt	15/2/2024	7		11u15																200.8																							
+Newt	15/2/2024	8		11u16																192.6																							
+Newt	15/2/2024	9		11u17																198.4																							
+Newt	15/2/2024	10	10	11u18																212.5	118	87	96	31	18	52																	
+Newt	15/2/2024	15	15	11u23																200.8	120	92	100	28	23	52																	
+Newt	15/2/2024	20	20	11u28																185.6	96	80	84	16	21	48				1													
+Newt	15/2/2024	-1	-1	11u32																184.4	114	82	94	32	24	56																	
+Newt	15/2/2024	0	0	11u33																217.2	153	99	127	54	19	56																	
+Newt	15/2/2024	1	1	11u34																233.6	146	111	121	35	18	80																	
+Newt	15/2/2024	2	2	11u35																194.9	125	85	99	40	19	72																	
+Newt	15/2/2024	3	3	11u36																225.4	126	62	71	64	20	68																	
+Newt	15/2/2024	4	4	11u37																212.5	119	82	96	37	21	60																	
+Newt	15/2/2024	5	5	11u38																223.1	120	81	95	39	20	68			1														
+Newt	15/2/2024	6		11u39																194.9																							
+Newt	15/2/2024	7		11u40																187.9																							
+Newt	15/2/2024	8		11u41																210.2																							
+Newt	15/2/2024	9		11u42																183.2																							
+Newt	15/2/2024	10	10	11u43																200.8	125	90	101	35	23	64																	
+Newt	15/2/2024	15	15	11u48																204.3	137	81	96	56	21	56																	
+Newt	15/2/2024	20	20	11u53																227.7	126	91	100	35	21	52											1						
+Newt	15/2/2024	-1	-1	12u23																204.3	125	97	106	28	20	40						1											
+Newt	15/2/2024	0	0	12u24																210.2	155	124	133	31	17	48																	
+Newt	15/2/2024	1	1	12u25																219.5	164	116	139	48	19	56																	
+Newt	15/2/2024	2	2	12u26																210.2	152	117	132	35	17	64																	
+Newt	15/2/2024	3	3	12u27																243	116	90	97	26	15	60																	
+Newt	15/2/2024	4	4	12u28																227.7	123	86	99	37	21	56																	
+Newt	15/2/2024	5	5	12u29																238.3	124	85	99	39	21	68																	
+Newt	15/2/2024	6		12u30																182																							
+Newt	15/2/2024	7		12u31																193.8																							
+Newt	15/2/2024	8		12u32																219.5																							
+Newt	15/2/2024	9		12u33																200.8																							
+Newt	15/2/2024	10	10	12u34																196.1	109	81	91	28	23	60																	
+Newt	15/2/2024	15	15	12u39																204.3	121	89	97	32	22	56																	
+Newt	15/2/2024	20	20	12u44																224.2	120	87	98	33	20	52							1										
+Newt	15/2/2024	-1	-1	13u08																219.5	118	96	104	22	23	48								1									
+Newt	15/2/2024	0	0	13u09																219.5	119	88	101	31	16	68																	
+Newt	15/2/2024	1	1	13u10																218.4	138	103	116	35	19	64																	
+Newt	15/2/2024	2	2	13u11																221.9	127	89	100	38	17	68																	
+Newt	15/2/2024	3	3	13u12																251.2	113	70	80	43	21	68																	
+Newt	15/2/2024	4	4	13u13																207.8	127	74	97	53	20	52																	
+Newt	15/2/2024	5	5	13u14																221.9	128	97	107	31	21	56																	
+Newt	15/2/2024	6		13u15																218.4																							
+Newt	15/2/2024	7		13u16																224.2																							
+Newt	15/2/2024	8		13u17																177.3																							
+Newt	15/2/2024	9		13u18																187.9																							
+Newt	15/2/2024	10	10	13u19																216	128	85	96	43	20	48																	
+Newt	15/2/2024	15	15	13u24																210.2	127	75	85	52	22	64																	
+Newt	15/2/2024	20	20	13u29																217.2	120	83	94	37	21	56									1								
+Newt	16/2/2024			12u00																																			0	1			
+Newt	16/2/2024			14u38																																					1		
+Newt	18/2/2024																																									1	1
+Newt	14/3/2024								1																																		
+Newt	14/3/2024				1	Atriaal	800	330																																			
+Newt	14/3/2024				1	Atriaal	500	310																																			
+Newt	14/3/2024				1	Atriaal	330	290																																			
+Newt	14/3/2024				1	Ventriculair	800	300																																			
+Newt	14/3/2024				1	Ventriculair	500	300																																			
+Newt	14/3/2024				1	Ventriculair	330	260																																			
+Newt	15/3/2024				2	Atriaal	800	340																																			
+Newt	15/3/2024				2	Atriaal	500	320																																			
+Newt	15/3/2024				2	Atriaal	330	280																																			
+Newt	15/3/2024				2	Ventriculair	800	300																																			
+Newt	15/3/2024				2	Ventriculair	500	280																																			
+Newt	15/3/2024				2	Ventriculair	330	260																																			
+Newt	18/3/2024				3	Atriaal	800	320																																			
+Newt	18/3/2024				3	Atriaal	500	300																																			
+Newt	18/3/2024				3	Atriaal	330	280																																			
+Newt	18/3/2024				3	Ventriculair	800	290																																			
+Newt	18/3/2024				3	Ventriculair	500	270																																			
+Newt	18/3/2024				3	Ventriculair	330	250																																			
+Newt	19/3/2024											1	1																														
+Newt	19/3/2024			13u35										1																													
+Newt	19/3/2024			15u00											1																												
+Newt	27/3/2024			11u20												1	48																										
+Newt	29/3/2024																																										
+Newt	29/3/2024			10u35														1	1																								
+Newt	29/3/2024	1	1	10u54																189	89	60	70	29	28	48																	
+Newt	29/3/2024	2	2	10u55																190	91	58	69	33	17	60																	
+Newt	29/3/2024	3	3	10u56																206	96	60	74	36	25	60																	
+Newt	29/3/2024	4	4	10u57																205	90	58	70	32	20	64																	
+Newt	29/3/2024	5	5	10u58																190	91	58	69	33	21	56																	
+Newt	29/3/2024		6	10u59																	89	49	61	40	26	52																	
+Newt	29/3/2024		7	11u00																	85	53	64	32	30	56																	
+Newt	29/3/2024		8	11u01																	95	56	70	39	26	52																	
+Newt	29/3/2024		9	11u02																	94	58	68	36	21	76																	
+Newt	29/3/2024		10	11u03																	87	51	62	36	15	48																	
+Newt	29/3/2024	-1	-1	11u11																184	105	59	74	46	25	56	A	1															
+Newt	29/3/2024	0	0	11u12																205	101	74	82	27	21	48																	
+Newt	29/3/2024	1	1	11u13																204	110	68	84	42	20	56																	
+Newt	29/3/2024	2	2	11u14																204	99	56	72	34	20	56																	
+Newt	29/3/2024	3	3	11u15																186	95	48	61	47	21	56																	
+Newt	29/3/2024	4	4	11u16																202	93	55	69	38	22	48																	
+Newt	29/3/2024	5	5	11u17																202	102	67	78	35	21	52			1														
+Newt	29/3/2024	6		11u18																184																							
+Newt	29/3/2024	7		11u19																194																							
+Newt	29/3/2024	8		11u20																200																							
+Newt	29/3/2024	9		11u21																216																							
+Newt	29/3/2024	10	10	11u22																196	106	60	71	46	20	40																	
+Newt	29/3/2024	15	15	11u27																175	95	69	78	26	17	56																	
+Newt	29/3/2024	20	20	11u32																189	98	64	78	34	24	52				1													
+Newt	29/3/2024	-1	-1	11u36																195	100	62	76	38	17	44					1												
+Newt	29/3/2024	0	0	11u37																182	98	58	75	40	17	52																	
+Newt	29/3/2024	1	1	11u38																190	96	68	78	28	19	44																	
+Newt	29/3/2024	2	2	11u39																187	99	69	78	30	17	60																	
+Newt	29/3/2024	3	3	11u40																225	103	59	64	44	19	64																	
+Newt	29/3/2023	4	4	11u41																197	106	60	89	46	16	48																	
+Newt	29/3/2024	5	5	11u42																236	94	60	71	34	16	52			1														
+Newt	29/3/2024	6		11u43																186																							
+Newt	29/3/2024	7		11u44																185																							
+Newt	29/3/2024	8		11u45																210																							
+Newt	29/3/2024	9		11u46																192																							
+Newt	29/3/2024	10	10	11u47																199	108	57	72	51	23	60																	
+Newt	29/3/2024	15	15	11u52																183	104	69	81	35	21	52																	
+Newt	29/3/2024	20	20	11u57																207	111	75	86	36	21	48											1						
+Newt	30/3/2024			13u20																																				1			
+Newt	30/3/2024			14u27																																					1		
+Newt	1/4/2024			14u00																																							1
+Newt	1/4/2024			19u30																																						1	
