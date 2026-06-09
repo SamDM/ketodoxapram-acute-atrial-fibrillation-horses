@@ -13,29 +13,61 @@ source(here::here("1_sanitize_data.R"))
         return
     }
 
+    # First dataset with timeseries data
     timeseries_data_ <- read_data(here::here("input_data/timeseries_data.tsv"))
     timeseries_data_wide_ <- sanitize_data(timeseries_data_)
     # timeseries_data_wide_ %>% print()
 
+    # New dataset with AERP response measurements
     aerp_data_ <- read_data(here::here("input_data/AERP_data.tsv")) %>%
         rename(subject = Paard, meting = Dag) %>%
         mutate(Datum = `convert_m/d/yyyy_to_d/m/yyyy`(Datum))
     # aerp_data_ %>% print()
 
+    # Join both datasets
     joined_ <- full_join(aerp_data_, timeseries_data_wide_, by = c("subject", "Datum", "meting", "Lead", "AERP meting S1S1 (ms)"))
 
+    # And check if the existing data still matches
     differs <- which(!mapply(identical, joined_$`AERP meting S1S2 (ms).x`, joined_$`AERP meting S1S2 (ms).y`))
-    stopifnot(length(differs) == 0)
+    stopifnot(length(differs) == 0) # it does
 
+    # Select relevant columns only
     cleaned_ <- joined_ %>% select(
         subject,
-        date = Datum, peroid = Periode, measurement = meting, lead = Lead,
+        date = Datum, period = Periode, measurement = meting, lead = Lead,
         AERP_s1s1 = `AERP meting S1S1 (ms)`,
         AERP_s1s2 = `AERP meting S1S2 (ms).x`,
         AERP_resp = `longest interval without capture`,
         conversion = `Conversie.x`
     )
-    cleaned_ %>% filter(subject %>% stringr::str_detect("^Periode*"))
+
+    # output object
+    tbbls <- list()
+
+    # The subject column contains period identifiers,
+    # and the `conversion` column contains wether or not a horse converted
+    # during that period.
+    # Also, the first row of each subject contains if the horse converted
+    # in any of the two periods (i.e. redundant information)
+    #
+    # I will pull the column apart into a subject and period columns again,
+    # and check if the conversion logic holds
+    tbbls$conversion <- cleaned_ %>%
+        filter(
+            stringr::str_detect(subject, "^Periode \\d") | # get rows where subject is "Period \\d"
+                lead(stringr::str_detect(subject, "^Periode \\d")) # and the row above that
+        ) %>%
+        filter(is.na(lead)) %>% # exclude actual measurement rows
+        select(subject, conversion) %>%
+        mutate(period = ifelse( # pull subject column apart
+            stringr::str_detect(subject, "Periode 1"),
+            yes = "1", no = ifelse(
+                stringr::str_detect(subject, "Periode 2"), yes = "2", no = "either"
+            )
+        )) %>%
+        mutate(subject = ifelse(stringr::str_detect(subject, "Periode \\d"), yes = NA, no = subject)) %>%
+        tidyr::fill(subject, .direction = "down") %>%
+        select(subject, period, conversion)
 }
 
 ._interactive_testing()
