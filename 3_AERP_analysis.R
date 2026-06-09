@@ -52,7 +52,7 @@ source(here::here("1_sanitize_data.R"))
     #
     # I will pull the column apart into a subject and period columns again,
     # and check if the conversion logic holds
-    tbbls$conversion <- cleaned_ %>%
+    conversion_ <- cleaned_ %>%
         filter(
             stringr::str_detect(subject, "^Periode \\d") | # get rows where subject is "Period \\d"
                 lead(stringr::str_detect(subject, "^Periode \\d")) # and the row above that
@@ -65,9 +65,26 @@ source(here::here("1_sanitize_data.R"))
                 stringr::str_detect(subject, "Periode 2"), yes = "2", no = "either"
             )
         )) %>%
+        # remove "Periode \\d" values from subject column, and fill in subject name instead
         mutate(subject = ifelse(stringr::str_detect(subject, "Periode \\d"), yes = NA, no = subject)) %>%
         tidyr::fill(subject, .direction = "down") %>%
         select(subject, period, conversion)
+    tbbls$conversion <- conversion_ %>%
+        filter(period != "either") %>%
+        left_join(
+            conversion_ %>%
+                filter(period == "either") %>%
+                select(subject, conversion_any_period = conversion),
+            by = "subject"
+        )
+
+    tbbls$cleaned <- cleaned_ %>%
+        filter(!is.na(period)) %>%
+        select(-conversion) %>%
+        mutate(period = as.character(period)) %>%
+        left_join(tbbls$conversion, by = c("subject", "period"))
+    
+    tbbls
 }
 
 ._interactive_testing()
