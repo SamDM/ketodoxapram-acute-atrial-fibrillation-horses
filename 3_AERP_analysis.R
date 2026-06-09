@@ -7,19 +7,14 @@ source(here::here("1_sanitize_data.R"))
     format(as.Date(x, format = "%m/%d/%Y"), "%-d/%-m/%Y")
 }
 
-._interactive_testing <- function() {
-    # don't run interactive testing when building the HTML report
-    if (._report_mode()) {
-        return
-    }
-
+data_cleanup <- function(fpath_old, fpath_new) {
     # First dataset with timeseries data
-    timeseries_data_ <- read_data(here::here("input_data/timeseries_data.tsv"))
+    timeseries_data_ <- read_data(fpath_old)
     timeseries_data_wide_ <- sanitize_data(timeseries_data_)
     # timeseries_data_wide_ %>% print()
 
     # New dataset with AERP response measurements
-    aerp_data_ <- read_data(here::here("input_data/AERP_data.tsv")) %>%
+    aerp_data_ <- read_data(fpath_new) %>%
         rename(subject = Paard, meting = Dag) %>%
         mutate(Datum = `convert_m/d/yyyy_to_d/m/yyyy`(Datum))
     # aerp_data_ %>% print()
@@ -78,13 +73,26 @@ source(here::here("1_sanitize_data.R"))
             by = "subject"
         )
 
+    # join cleaned conversion data with AERP measuerements
     tbbls$cleaned <- cleaned_ %>%
         filter(!is.na(period)) %>%
         select(-conversion) %>%
         mutate(period = as.character(period)) %>%
         left_join(tbbls$conversion, by = c("subject", "period"))
-    
+
     tbbls
+}
+
+._interactive_testing <- function() {
+    # don't run interactive testing when building the HTML report
+    if (._report_mode()) {
+        return
+    }
+
+    data_cleanup(
+        here::here("input_data/timeseries_data.tsv"),
+        here::here("input_data/AERP_data.tsv")
+    )
 }
 
 ._interactive_testing()
