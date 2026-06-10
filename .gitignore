@@ -1,4 +1,5 @@
 /output_data/
 *.html
+*.pdf
 /*_cache/
 /*_files/

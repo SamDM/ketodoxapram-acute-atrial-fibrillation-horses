@@ -194,7 +194,7 @@ test_differences <- function(aerp_tbbl) {
 ._interactive_testing <- function() {
     # don't run interactive testing when building the HTML report
     if (._report_mode()) {
-        return
+        return()
     }
     options(dplyr.width = 10000)
 

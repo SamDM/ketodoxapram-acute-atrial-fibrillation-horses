@@ -1,0 +1,239 @@
+---
+title: "Analysis of the Atrial Effective Refractory Period (AERP)"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 3
+---
+
+```{css, echo=FALSE}
+/* CSS width changes */
+
+/* Entire page - make wider, default setting is much too narrow */
+/* https://stackoverflow.com/questions/38367392/override-rmarkdown-theme-in-order-to-change-html-page-width/54348996#54348996 */
+div.main-container {
+  max-width: 1600px !important;
+  width: 1600px !important;
+}
+/* body {
+      max-width: 1600px !important;
+} */
+/* TOC column - move to left edge */
+/* https://medium.com/@TheAtlasTeam/fixed-width-sidebars-in-bootstrap-6bd83db75669 */
+div.row>div:not(div+div) {
+  position: fixed;
+  right: 0px;
+}
+/* TOC container within the TOC column - make narrower */
+#TOC {
+  max-width: 340px !important;
+  width: 340px !important;
+}
+```
+
+
+```{r setup, include=FALSE}
+options(dplyr.width = 10000)
+REPORT_MODE <- TRUE
+
+here::i_am("3_AERP_analysis.Rmd")
+source(here::here("3_AERP_analysis.R"))
+
+inp_dpath <- here::here("input_data")
+out_dpath <- here::here("output_data")
+dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
+```
+
+```{r prep data, include=FALSE}
+aerp_data <- data_cleanup(
+  file.path(inp_dpath, "timeseries_data.tsv"),
+  file.path(inp_dpath, "AERP_data.tsv")
+)
+```
+
+# Overview of the data
+
+This report investigates the __Atrial Effective Refractory Period (AERP)__ in six horses.
+The central research question is whether the AERP differs between two observation periods:
+
+  - __Period 1__: before the onset of atrial fibrillation (AF).
+  - __Period 2__: after the horse was cured from AF.
+
+Each horse was measured under a range of controlled conditions.
+The AERP was determined at three different __S1S1 stimulation cycle lengths__ (330, 500 and 800 ms),
+in two __leads__ (Atrial and Ventricular), in each of the two __periods__.
+To account for measurement noise, this whole protocol was repeated on three separate
+__measurement days__ per horse.
+This results in a total of `r nrow(aerp_data$aerp)` AERP measurements.
+
+The figure below shows all measurements at once.
+Each column is a horse and each row is a lead.
+Within each panel, the AERP (vertical axis) is plotted against the S1S1 cycle length (horizontal axis).
+Period 1 (filled points) and period 2 (open points) are distinguished by colour and shape,
+and the three repeated measurement days are drawn as separate (dashed) lines.
+
+```{r overview_figure, echo=FALSE, warning=FALSE, message=FALSE, fig.width=14, fig.height=7}
+figure_overview <- plot_aerp_data(aerp_data$aerp)
+ggsave(file.path(out_dpath, "plot_AERP.png"), figure_overview, width = 14, height = 7, bg = "white")
+figure_overview
+```
+
+Not every horse converted (i.e. spontaneously returned to a normal sinus rhythm) in both periods.
+The table below summarises, for each horse and period, whether the horse converted during that
+specific observation period, and whether it converted in either of the two periods.
+For one horse (Costa, period 2) conversion status was not measured.
+
+```{r converted_table, echo=FALSE, warning=FALSE, results='asis'}
+recode_converted <- function(x) {
+  dplyr::case_when(
+    x == 1 ~ "Yes",
+    x == 0 ~ "No",
+    is.na(x) ~ "Not measured"
+  )
+}
+
+aerp_data$converted %>%
+  mutate(
+    converted = recode_converted(converted),
+    converted_any_period = recode_converted(converted_any_period)
+  ) %>%
+  rename(
+    Horse = subject,
+    Period = period,
+    `Converted during this period` = converted,
+    `Converted in either period` = converted_any_period
+  ) %>%
+  knitr::kable(., n = nrow(.))
+```
+
+# Model formulation
+
+We model the AERP with a single linear mixed-effects model.
+The model relates each AERP measurement to the experimental conditions under which it was taken
+(the S1S1 cycle length, the period and the lead), while accounting for the fact that repeated
+measurements within the same horse are not independent of each other.
+
+$$
+\Large
+y_i = \beta_I + \beta_{c_{500}} \cdot c_{500} + \beta_{c_{800}} \cdot c_{800}
+  + \beta_{p} \cdot p + \beta_{l} \cdot l
+  + b_{I, p_i} + b_{I, p_i, m_i} + \sigma_i
+$$
+
+In the equation above, there are five important components:
+the measurement of interest, the explanatory variables, the fixed effects, the random effects
+and the error term. Each symbol is explained below.
+
+  - __The measurement of interest__. This is written as $y_i$, where $i$ denotes the index of the
+    measurement. <br>
+    $i$ ranges from 1 to 210, because 210 of the `r nrow(aerp_data$aerp)` measurements had a usable
+    AERP value (the remaining few rows contained missing values and were excluded automatically).
+  - __The explanatory variables__. These are known from the experimental design. <br>
+    Each symbol is explained below:
+      - $c_{500}$: this variable is 1 when the S1S1 cycle length is 500 ms, and 0 otherwise.
+      - $c_{800}$: this variable is 1 when the S1S1 cycle length is 800 ms, and 0 otherwise.
+      - $p$: this variable is 0 in period 1 (before AF) and 1 in period 2 (after cure).
+      - $l$: this variable is 0 for the Atrial lead and 1 for the Ventricular lead.
+
+    Note that the S1S1 cycle length is encoded as two separate 0/1 variables rather than as a
+    single number. This treats it as a __factor__ with three categories (330, 500 and 800 ms),
+    where 330 ms acts as the reference. We made this choice because the effect of the cycle length
+    on the AERP is clearly non-linear (it saturates: increasing the cycle length adds less and less
+    to the AERP), and because there are only three levels to distinguish.
+  - __The fixed effect coefficients__. These are estimated by the modelling procedure to predict the
+    measurements from the explanatory variables. There is exactly one value for each fixed effect
+    coefficient, and they apply at the population level (i.e. they do not apply to one specific
+    horse). <br>
+    Each symbol is explained below:
+      - $\beta_I$: the intercept, which is the expected AERP under the reference conditions, namely
+        an S1S1 cycle length of 330 ms, in period 1, in the Atrial lead.
+      - $\beta_{c_{500}}$: the expected change in AERP when the S1S1 cycle length is 500 ms instead
+        of 330 ms.
+      - $\beta_{c_{800}}$: the expected change in AERP when the S1S1 cycle length is 800 ms instead
+        of 330 ms.
+      - $\beta_{p}$: the expected change in AERP in period 2 (after cure) compared to period 1.
+        This coefficient answers the central research question.
+      - $\beta_{l}$: the expected change in AERP in the Ventricular lead compared to the Atrial
+        lead.
+  - __The random effects__. These are structured errors that are assumed to be normally
+    distributed. They allow the model to account for the fact that some horses simply have a higher
+    or lower AERP than others, and that the overall level can drift slightly from one measurement
+    day to the next. <br>
+    Each symbol is explained below:
+      - $b_{I, p_i}$: a random intercept for each horse $p_i$. There are 6 values, one per horse.
+        This captures the systematic differences in AERP between individual horses.
+      - $b_{I, p_i, m_i}$: a random intercept for each measurement day $m_i$ within each horse
+        $p_i$. There are 18 values (6 horses × 3 measurement days). This captures small shifts in
+        the overall AERP level between the repeated measurement days of a horse.
+  - __The error term__. This is the residual error, written as $\sigma_i$: the leftover error for
+    each measurement $i$ that is not explained by any of the terms above. It is assumed to be
+    normally distributed and independent between measurements.
+
+The following notation is used for indexing:
+
+  - $i$: the index of the measurement.
+  - $p_i$: the horse (subject) of measurement $i$.
+  - $m_i$: the measurement day of measurement $i$, within its horse.
+
+The model is fitted with the [`nlme::lme`](https://rdrr.io/cran/nlme/man/lme.html) function using
+the __maximum likelihood (ML)__ criterion. ML is used here (rather than the more common REML)
+because we also want to test whether the effect of the period depends on the lead, and that test
+compares two models that differ only in their fixed effects, which requires ML estimation.
+
+To test for such a __period × lead interaction__, we fit a second, slightly larger model that adds
+an interaction term (`AERP ~ AERP_s1s1 + period * lead`) and compare it to the model above with a
+likelihood-ratio test. As shown in the results, this interaction is not significant, so it is not
+part of the final model presented above.
+
+# Model results
+
+Below are the full results of the model. The first block is the summary of the fitted model
+(the model above, without the interaction). The second block is the likelihood-ratio test that
+compares the model without the interaction (`model_main`) against the model with the period × lead
+interaction (`model_interaction`).
+
+```{r fit_model, include=FALSE, cache=TRUE, warning=FALSE}
+aerp_results <- test_differences(aerp_data$aerp)
+```
+
+```{r show_summary, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(aerp_results$summary)
+cat("```\n")
+cat("````\n")
+```
+
+```{r show_lrt, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(aerp_results$lrt)
+cat("```\n")
+cat("````\n")
+```
+
+# Conclusions
+
+The model leads to the following conclusions.
+
+  - __S1S1 cycle length__ (a nuisance covariate). This has a strong and highly significant effect
+    on the AERP (both coefficients have a p-value below 0.001). Going from 330 to 500 ms adds about
+    34 ms to the AERP, but going all the way from 330 to 800 ms adds only about 49 ms: the effect
+    clearly saturates. The cycle length is not of biological interest in itself here; it is included
+    only so that its effect is properly accounted for when estimating the period and lead effects.
+  - __Period__ (the central research question). There is __no significant difference__ between
+    period 1 and period 2 (estimate −0.3 ms, p = 0.90). In other words, the AERP does __not__ change
+    after a horse is cured from atrial fibrillation.
+  - __Lead__. The Ventricular lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
+    and this difference is significant (p = 0.026).
+  - __Period × Lead interaction__. The likelihood-ratio test is not significant (p = 0.15),
+    meaning there is no evidence that the (absence of a) period effect differs between the two leads.
+    This interaction was therefore dropped from the final model.
+  - __Variability between horses__. Most of the variability in the AERP is between individual horses:
+    the between-horse standard deviation is about 21.9 ms, which is large compared to the
+    measurement-day-within-horse standard deviation of about 3.0 ms. In practice this means that
+    individual horses differ substantially in their baseline AERP, but that the AERP of a given
+    horse is quite stable across its repeated measurement days.
+```
