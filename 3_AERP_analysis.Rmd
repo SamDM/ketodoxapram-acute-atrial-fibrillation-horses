@@ -128,6 +128,30 @@ aerp_data$converted %>%
   knitr::kable(., n = nrow(.))
 ```
 
+<details>
+<summary>Full AERP data (click to expand)</summary>
+
+```{r full_aerp_table, echo=FALSE, warning=FALSE, results='asis'}
+aerp_data$aerp %>%
+  mutate(converted = recode_converted(converted)) %>%
+  select(-converted_any_period) %>%
+  rename(
+    Horse = subject,
+    Date = date,
+    Period = period,
+    Timeslot = measurement,
+    Lead = lead,
+    `S1S1 (ms)` = AERP_s1s1,
+    `S1S2 (ms)` = AERP_s1s2,
+    `AERP (ms)` = AERP,
+    Converted = converted
+  ) %>%
+  knitr::kable(format = "html", table.attr = 'class="table table-condensed table-hover"') %>%
+  cat()
+```
+
+</details>
+
 # Model formulation
 
 We model the AERP with a single linear mixed-effects model.
