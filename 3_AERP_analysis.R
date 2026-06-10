@@ -101,14 +101,14 @@ data_cleanup <- function(fpath_old, fpath_new) {
 }
 
 plot_aerp_data <- function(aerp_tbbl) {
-    padding <- 0.06
+    padding <- 7
     offsets <- setNames(
         seq(-padding, padding, length.out = nlevels(aerp_tbbl$measurement)),
         levels(aerp_tbbl$measurement)
     )
     plot_data <- aerp_tbbl %>%
         mutate(
-            x_pos = as.numeric(AERP_s1s1) + offsets[as.character(measurement)],
+            x_pos = as.numeric(as.character(AERP_s1s1)) + offsets[as.character(measurement)],
             y_pos = AERP_resp + offsets[as.character(measurement)]
         )
 
@@ -119,12 +119,12 @@ plot_aerp_data <- function(aerp_tbbl) {
             colour = period, group = interaction(measurement, period)
         )
     ) +
+        geom_vline(
+            xintercept = as.numeric(levels(aerp_tbbl$AERP_s1s1)),
+            colour = "gray40", linetype = "dotted"
+        ) +
         geom_point(aes(shape = period)) +
         geom_line() +
-        scale_x_continuous(
-            breaks = seq_along(levels(aerp_tbbl$AERP_s1s1)),
-            labels = levels(aerp_tbbl$AERP_s1s1)
-        ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         facet_grid(rows = vars(lead), cols = vars(subject))
 }
