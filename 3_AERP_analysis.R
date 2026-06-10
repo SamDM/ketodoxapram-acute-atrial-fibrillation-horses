@@ -27,28 +27,30 @@ data_cleanup <- function(fpath_old, fpath_new) {
     stopifnot(length(differs) == 0) # it does
 
     # Select relevant columns only
-    cleaned_ <- joined_ %>% select(
-        subject,
-        date = Datum, period = Periode, measurement = meting, lead = Lead,
-        AERP_s1s1 = `AERP meting S1S1 (ms)`,
-        AERP_s1s2 = `AERP meting S1S2 (ms).x`,
-        AERP_resp = `longest interval without capture`,
-        conversion = `Conversie.x`
-    ) %>% mutate(
-        # don't treat measurement as numeric
-        measurement = as.factor(measurement),
-        # don't treat stimulation time as numeric
-        AERP_s1s1 = as.factor(AERP_s1s1),
-        # fix spelling errors / remove VN and NM suffixes
-        lead = lead %>%
-            stringr::str_remove("\\s*(VM|NM)\\s*$") %>%
-            stringr::str_trim() %>%
-            dplyr::case_when(
-                stringr::str_detect(., "^[Aa]tr?i") ~ "Atriaal",
-                stringr::str_detect(., "^[Vv]entri") ~ "Ventriculair",
-                .default = .
-            )
-    )
+    cleaned_ <- joined_ %>%
+        select(
+            subject,
+            date = Datum, period = Periode, measurement = meting, lead = Lead,
+            AERP_s1s1 = `AERP meting S1S1 (ms)`,
+            AERP_s1s2 = `AERP meting S1S2 (ms).x`,
+            AERP_resp = `longest interval without capture`,
+            conversion = `Conversie.x`
+        ) %>%
+        mutate(
+            # don't treat measurement as numeric
+            measurement = as.factor(measurement),
+            # don't treat stimulation time as numeric
+            AERP_s1s1 = as.factor(AERP_s1s1),
+            # fix spelling errors / remove VN and NM suffixes
+            lead = lead %>%
+                stringr::str_remove("\\s*(VM|NM)\\s*$") %>%
+                stringr::str_trim() %>%
+                dplyr::case_when(
+                    stringr::str_detect(., "^[Aa]tr?i") ~ "Atriaal",
+                    stringr::str_detect(., "^[Vv]entri") ~ "Ventriculair",
+                    .default = .
+                )
+        )
 
     # output object
     tbbls <- list()
@@ -98,11 +100,30 @@ data_cleanup <- function(fpath_old, fpath_new) {
 }
 
 plot_aerp_data <- function(aerp_data) {
-    ggplot(aerp_data, aes(x = measurement, y = AERP_resp, colour = period)) +
-        geom_point(aes(size = AERP_s1s1, shape = period)) +
-        geom_line(aes(group = interaction(AERP_s1s1, period), linewidth = AERP_s1s1), alpha = 0.6) +
-        scale_size_manual(values = c("330" = 1, "500" = 2, "800" = 3)) +
-        scale_linewidth_manual(values = c("330" = 0.5, "500" = 1, "800" = 1.5)) +
+    padding <- 0.06
+    offsets <- setNames(
+        seq(-padding, padding, length.out = nlevels(aerp_data$measurement)),
+        levels(aerp_data$measurement)
+    )
+    plot_data <- aerp_data %>%
+        mutate(
+            x_pos = as.numeric(AERP_s1s1) + offsets[as.character(measurement)],
+            y_pos = AERP_resp + offsets[as.character(measurement)]
+        )
+
+    ggplot(
+        plot_data,
+        aes(
+            x = x_pos, y = y_pos,
+            colour = period, group = interaction(measurement, period)
+        )
+    ) +
+        geom_point(aes(shape = period)) +
+        geom_line() +
+        scale_x_continuous(
+            breaks = seq_along(levels(aerp_data$AERP_s1s1)),
+            labels = levels(aerp_data$AERP_s1s1)
+        ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         facet_grid(rows = vars(lead), cols = vars(subject))
 }
@@ -120,7 +141,9 @@ plot_aerp_data <- function(aerp_data) {
     )
 
     aerp_data_ %>% print()
-    aerp_data_$aerp %>% plot_aerp_data() %>% print()
+    aerp_data_$aerp %>%
+        plot_aerp_data() %>%
+        print()
 }
 
 ._interactive_testing()
