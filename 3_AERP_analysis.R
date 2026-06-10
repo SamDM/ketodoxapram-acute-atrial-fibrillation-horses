@@ -100,31 +100,65 @@ data_cleanup <- function(fpath_old, fpath_new) {
     tbbls
 }
 
+make_phase_dash_segs <- function(data, x_col, y_col, dash_period, on_len, phase) {
+    data <- data[!is.na(data[[y_col]]), ]
+    n <- nrow(data)
+    if (n < 2L) return(data.frame())
+    segs <- list()
+    for (i in seq_len(n - 1L)) {
+        x1 <- data[[x_col]][i];  x2 <- data[[x_col]][i + 1L]
+        y1 <- data[[y_col]][i];  y2 <- data[[y_col]][i + 1L]
+        dx <- x2 - x1;  dy <- y2 - y1
+        for (k in seq.int(floor((x1 - phase) / dash_period), ceiling((x2 - phase) / dash_period))) {
+            sx1 <- max(phase + k * dash_period,           x1)
+            sx2 <- min(phase + k * dash_period + on_len,  x2)
+            if (sx1 >= sx2) next
+            t1 <- (sx1 - x1) / dx;  t2 <- (sx2 - x1) / dx
+            segs[[length(segs) + 1L]] <- data.frame(
+                x = sx1, xend = sx2, y = y1 + t1 * dy, yend = y1 + t2 * dy
+            )
+        }
+    }
+    if (length(segs) == 0L) return(data.frame())
+    do.call(rbind, segs)
+}
+
 plot_aerp_data <- function(aerp_tbbl) {
-    padding <- 10
-    offsets <- setNames(
-        seq(-padding, padding, length.out = nlevels(aerp_tbbl$measurement)),
+    n_meas      <- nlevels(aerp_tbbl$measurement)
+    dash_period <- 30  # ms — tune to taste
+    gap         <- 2   # ms — visual buffer on each side of each dash
+    slot        <- dash_period / n_meas
+    on_len      <- slot - 2 * gap
+    phases      <- setNames(
+        (seq_len(n_meas) - 1L) * slot + gap,
         levels(aerp_tbbl$measurement)
     )
-    plot_data <- aerp_tbbl %>%
-        mutate(
-            x_pos = as.numeric(as.character(AERP_s1s1)) + offsets[as.character(measurement)],
-            y_pos = AERP_resp + offsets[as.character(measurement)] / 100
-        )
 
-    ggplot(
-        plot_data,
-        aes(
-            x = x_pos, y = y_pos,
-            colour = period, group = interaction(measurement, period)
-        )
-    ) +
+    plot_data <- aerp_tbbl %>%
+        mutate(x_num = as.numeric(as.character(AERP_s1s1))) %>%
+        arrange(subject, period, measurement, lead, x_num)
+
+    dash_segs <- plot_data %>%
+        group_by(subject, period, measurement, lead) %>%
+        group_modify(~make_phase_dash_segs(
+            .x, "x_num", "AERP_resp", dash_period, on_len,
+            phases[as.character(.y$measurement)]
+        )) %>%
+        ungroup()
+
+    ggplot() +
         geom_vline(
             xintercept = as.numeric(levels(aerp_tbbl$AERP_s1s1)),
             colour = "gray40", linetype = "dotted"
         ) +
-        geom_point(aes(shape = period)) +
-        geom_line() +
+        geom_segment(
+            data = dash_segs,
+            aes(x = x, xend = xend, y = y, yend = yend, colour = period)
+        ) +
+        geom_point(
+            data = plot_data,
+            aes(x = x_num, y = AERP_resp, colour = period, shape = period)
+        ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         facet_grid(rows = vars(lead), cols = vars(subject))
 }
