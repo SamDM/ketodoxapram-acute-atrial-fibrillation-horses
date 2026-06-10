@@ -37,6 +37,8 @@ data_cleanup <- function(fpath_old, fpath_new) {
     ) %>% mutate(
         # don't treat measurement as numeric
         measurement = as.factor(measurement),
+        # don't treat stimulation time as numeric
+        AERP_s1s1 = as.factor(AERP_s1s1),
         # fix spelling errors / remove VN and NM suffixes
         lead = lead %>%
             stringr::str_remove("\\s*(VM|NM)\\s*$") %>%
@@ -97,9 +99,12 @@ data_cleanup <- function(fpath_old, fpath_new) {
 
 plot_aerp_data <- function(aerp_data) {
     ggplot(aerp_data, aes(x = measurement, y = AERP_resp, colour = period)) +
-        geom_point() +
-        geom_line() +
-        facet_grid(rows = vars(subject), cols = vars(lead))
+        geom_point(aes(size = AERP_s1s1, shape = period)) +
+        geom_line(aes(group = interaction(AERP_s1s1, period), linewidth = AERP_s1s1), alpha = 0.6) +
+        scale_size_manual(values = c("330" = 1, "500" = 2, "800" = 3)) +
+        scale_linewidth_manual(values = c("330" = 0.5, "500" = 1, "800" = 1.5)) +
+        scale_shape_manual(values = c("1" = 16, "2" = 1)) +
+        facet_grid(rows = vars(lead), cols = vars(subject))
 }
 
 ._interactive_testing <- function() {
@@ -116,7 +121,6 @@ plot_aerp_data <- function(aerp_data) {
 
     aerp_data_ %>% print()
     aerp_data_$aerp %>% plot_aerp_data() %>% print()
-    aerp_data_$aerp$lead %>% unique() %>% print()
 }
 
 ._interactive_testing()
