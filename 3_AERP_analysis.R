@@ -34,6 +34,18 @@ data_cleanup <- function(fpath_old, fpath_new) {
         AERP_s1s2 = `AERP meting S1S2 (ms).x`,
         AERP_resp = `longest interval without capture`,
         conversion = `Conversie.x`
+    ) %>% mutate(
+        # don't treat measurement as numeric
+        measurement = as.factor(measurement),
+        # fix spelling errors / remove VN and NM suffixes
+        lead = lead %>%
+            stringr::str_remove("\\s*(VM|NM)\\s*$") %>%
+            stringr::str_trim() %>%
+            dplyr::case_when(
+                stringr::str_detect(., "^[Aa]tr?i") ~ "Atriaal",
+                stringr::str_detect(., "^[Vv]entri") ~ "Ventriculair",
+                .default = .
+            )
     )
 
     # output object
@@ -74,7 +86,7 @@ data_cleanup <- function(fpath_old, fpath_new) {
         )
 
     # join cleaned conversion data with AERP measuerements
-    tbbls$cleaned <- cleaned_ %>%
+    tbbls$aerp <- cleaned_ %>%
         filter(!is.na(period)) %>%
         select(-conversion) %>%
         mutate(period = as.character(period)) %>%
@@ -83,16 +95,28 @@ data_cleanup <- function(fpath_old, fpath_new) {
     tbbls
 }
 
+plot_aerp_data <- function(aerp_data) {
+    ggplot(aerp_data, aes(x = measurement, y = AERP_resp, colour = period)) +
+        geom_point() +
+        geom_line() +
+        facet_grid(rows = vars(subject), cols = vars(lead))
+}
+
 ._interactive_testing <- function() {
     # don't run interactive testing when building the HTML report
     if (._report_mode()) {
         return
     }
+    options(dplyr.width = 10000)
 
-    data_cleanup(
+    aerp_data_ <- data_cleanup(
         here::here("input_data/timeseries_data.tsv"),
         here::here("input_data/AERP_data.tsv")
     )
+
+    aerp_data_ %>% print()
+    aerp_data_$aerp %>% plot_aerp_data() %>% print()
+    aerp_data_$aerp$lead %>% unique() %>% print()
 }
 
 ._interactive_testing()
