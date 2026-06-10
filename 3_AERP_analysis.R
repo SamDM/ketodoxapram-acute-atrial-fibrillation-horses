@@ -34,8 +34,8 @@ data_cleanup <- function(fpath_old, fpath_new) {
             date = Datum, period = Periode, measurement = meting, lead = Lead,
             AERP_s1s1 = `AERP meting S1S1 (ms)`,
             AERP_s1s2 = `AERP meting S1S2 (ms).x`,
-            AERP_resp = `longest interval without capture`,
-            conversion = `Conversie.x`
+            AERP = `longest interval without capture`,
+            converted = `Conversie.x`
         ) %>%
         mutate(
             # don't treat measurement as numeric
@@ -47,8 +47,8 @@ data_cleanup <- function(fpath_old, fpath_new) {
                 stringr::str_remove("\\s*(VM|NM)\\s*$") %>%
                 stringr::str_trim() %>%
                 dplyr::case_when(
-                    stringr::str_detect(., "^[Aa]tr?i") ~ "Atriaal",
-                    stringr::str_detect(., "^[Vv]entri") ~ "Ventriculair",
+                    stringr::str_detect(., "^[Aa]tr?i") ~ "Atrial",
+                    stringr::str_detect(., "^[Vv]entri") ~ "Ventricular",
                     .default = .
                 )
         )
@@ -57,20 +57,20 @@ data_cleanup <- function(fpath_old, fpath_new) {
     tbbls <- list()
 
     # The subject column contains period identifiers,
-    # and the `conversion` column contains wether or not a horse converted
+    # and the `converted` column contains wether or not a horse converted
     # during that period.
     # Also, the first row of each subject contains if the horse converted
     # in any of the two periods (i.e. redundant information)
     #
     # I will pull the column apart into a subject and period columns again,
-    # and check if the conversion logic holds
-    conversion_ <- cleaned_ %>%
+    # and check if the converted logic holds
+    converted_ <- cleaned_ %>%
         filter(
             stringr::str_detect(subject, "^Periode \\d") | # get rows where subject is "Period \\d"
                 lead(stringr::str_detect(subject, "^Periode \\d")) # and the row above that
         ) %>%
         filter(is.na(lead)) %>% # exclude actual measurement rows
-        select(subject, conversion) %>%
+        select(subject, converted) %>%
         mutate(period = ifelse( # pull subject column apart
             stringr::str_detect(subject, "Periode 1"),
             yes = "1", no = ifelse(
@@ -80,22 +80,22 @@ data_cleanup <- function(fpath_old, fpath_new) {
         # remove "Periode \\d" values from subject column, and fill in subject name instead
         mutate(subject = ifelse(stringr::str_detect(subject, "Periode \\d"), yes = NA, no = subject)) %>%
         tidyr::fill(subject, .direction = "down") %>%
-        select(subject, period, conversion)
-    tbbls$conversion <- conversion_ %>%
+        select(subject, period, converted)
+    tbbls$converted <- converted_ %>%
         filter(period != "either") %>%
         left_join(
-            conversion_ %>%
+            converted_ %>%
                 filter(period == "either") %>%
-                select(subject, conversion_any_period = conversion),
+                select(subject, converted_any_period = converted),
             by = "subject"
         )
 
-    # join cleaned conversion data with AERP measuerements
+    # join cleaned converted data with AERP measuerements
     tbbls$aerp <- cleaned_ %>%
         filter(!is.na(period)) %>%
-        select(-conversion) %>%
+        select(-converted) %>%
         mutate(period = as.character(period)) %>%
-        left_join(tbbls$conversion, by = c("subject", "period"))
+        left_join(tbbls$converted, by = c("subject", "period"))
 
     tbbls
 }
@@ -126,7 +126,7 @@ make_phase_dash_segs <- function(data, x_col, y_col, dash_period, on_len, phase)
 plot_aerp_data <- function(aerp_tbbl) {
     n_meas      <- nlevels(aerp_tbbl$measurement)
     dash_period <- 30  # ms — tune to taste
-    gap         <- 2   # ms — visual buffer on each side of each dash
+    gap         <- 1   # ms — visual buffer on each side of each dash
     slot        <- dash_period / n_meas
     on_len      <- slot - 2 * gap
     phases      <- setNames(
@@ -141,7 +141,7 @@ plot_aerp_data <- function(aerp_tbbl) {
     dash_segs <- plot_data %>%
         group_by(subject, period, measurement, lead) %>%
         group_modify(~make_phase_dash_segs(
-            .x, "x_num", "AERP_resp", dash_period, on_len,
+            .x, "x_num", "AERP", dash_period, on_len,
             phases[as.character(.y$measurement)]
         )) %>%
         ungroup()
@@ -151,28 +151,35 @@ plot_aerp_data <- function(aerp_tbbl) {
             xintercept = as.numeric(levels(aerp_tbbl$AERP_s1s1)),
             colour = "gray40", linetype = "dotted"
         ) +
+        geom_line(
+            data = plot_data,
+            aes(x = x_num, y = AERP, colour = period, group = interaction(measurement, period)),
+            alpha = 0.33
+        ) +
         geom_segment(
             data = dash_segs,
             aes(x = x, xend = xend, y = y, yend = yend, colour = period)
         ) +
         geom_point(
             data = plot_data,
-            aes(x = x_num, y = AERP_resp, colour = period, shape = period)
+            aes(x = x_num, y = AERP, colour = period, shape = period)
         ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
-        facet_grid(rows = vars(lead), cols = vars(subject))
+        facet_grid(rows = vars(lead), cols = vars(subject)) +
+        xlab("S1S1 cycle length (ms)") +
+        ylab("Atrial Effective Refractory Period (ms)")
 }
 
 test_differences <- function(aerp_tbbl) {
     model_main <- lme(
-        AERP_resp ~ AERP_s1s1 + period + lead,
+        AERP ~ AERP_s1s1 + period + lead,
         random = ~ 1 | subject/measurement,
         data = aerp_tbbl,
         method = "ML",
         na.action = na.omit
     )
     model_interaction <- lme(
-        AERP_resp ~ AERP_s1s1 + period * lead,
+        AERP ~ AERP_s1s1 + period * lead,
         random = ~ 1 | subject/measurement,
         data = aerp_tbbl,
         method = "ML",
