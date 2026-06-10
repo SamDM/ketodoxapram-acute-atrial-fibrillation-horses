@@ -31,6 +31,40 @@ div.row>div:not(div+div) {
   max-width: 340px !important;
   width: 340px !important;
 }
+/* Style <details> summary to look like a clickable button */
+details > summary {
+  display: inline-block;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: #333;
+  background-color: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  margin: 6px 0;
+  list-style: none;
+}
+details > summary::before {
+  content: "▼";
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(-90deg);
+  margin-right: 5px;
+}
+details[open] > summary::before {
+  content: "▼";
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(0deg);
+  margin-right: 5px;
+}
+details > summary:hover {
+  background-color: #e8e8e8;
+  border-color: #adadad;
+}
+details[open] > summary {
+  background-color: #e8e8e8;
+}
 ```
 
 
@@ -129,7 +163,7 @@ aerp_data$converted %>%
 ```
 
 <details>
-<summary>Full AERP data (click to expand)</summary>
+<summary>Full AERP data (click to expand/collapse)</summary>
 
 ```{r full_aerp_table, echo=FALSE, warning=FALSE, results='asis'}
 aerp_data$aerp %>%
