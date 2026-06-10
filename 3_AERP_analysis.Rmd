@@ -53,26 +53,46 @@ aerp_data <- data_cleanup(
 )
 ```
 
-# Overview of the data
+# Objective
 
 This report investigates the __Atrial Effective Refractory Period (AERP)__ in six horses.
-The central research question is whether the AERP differs between two observation periods:
 
+## Effect of period and lead on AERP
+
+We ask whether the AERP differs between two observation periods and between two electrode leads:
+
+- __Period__
   - __Period 1__: before the onset of atrial fibrillation (AF).
   - __Period 2__: after the horse was cured from AF.
+- __Lead__
+  - __Atrial__: electrode positioned at the level of the right atrium.
+  - __Ventricular__: electrode positioned at the level of the right ventricle.
 
-Each horse was measured under a range of controlled conditions.
-The AERP was determined at three different __S1S1 stimulation cycle lengths__ (330, 500 and 800 ms),
-in two __leads__ (Atrial and Ventricular), in each of the two __periods__.
-To account for measurement noise, this whole protocol was repeated on three separate
-__measurement days__ per horse.
-This results in a total of `r nrow(aerp_data$aerp)` AERP measurements.
+<div class="alert alert-warning">
+**Warning:** Heb ik hetgene hierboven juist?
+</div>
 
-The figure below shows all measurements at once.
+For each horse, the AERP was measured at three __S1S1 stimulation cycle lengths__ (330, 500 and
+800 ms), in both leads, and in each of the two periods.
+To obtain a reliable estimate, the entire protocol was repeated across three __measurement
+timeslots__ per horse. The three timeslots were not always on different calendar days: for some
+horses, two timeslots fell on the same day, in the morning and afternoon respectively.
+In total, this yields `r nrow(aerp_data$aerp)` AERP measurements.
+
+## Second research question
+
+<div class="alert alert-warning">
+**Warning:** Wat was dit?
+</div>
+
+# Overview of the data
+
+The figure below shows all `r nrow(aerp_data$aerp)` measurements at once.
 Each column is a horse and each row is a lead.
 Within each panel, the AERP (vertical axis) is plotted against the S1S1 cycle length (horizontal axis).
 Period 1 (filled points) and period 2 (open points) are distinguished by colour and shape,
-and the three repeated measurement days are drawn as separate (dashed) lines.
+and the three repeated measurement timeslots are drawn as separate (dashed) lines.
+The dashes are offset slightly for each repeated measurement to make overlapping lines visually distinct.
 
 ```{r overview_figure, echo=FALSE, warning=FALSE, message=FALSE, fig.width=14, fig.height=7}
 figure_overview <- plot_aerp_data(aerp_data$aerp)
@@ -80,8 +100,8 @@ ggsave(file.path(out_dpath, "plot_AERP.png"), figure_overview, width = 14, heigh
 figure_overview
 ```
 
-Not every horse converted (i.e. spontaneously returned to a normal sinus rhythm) in both periods.
-The table below summarises, for each horse and period, whether the horse converted during that
+Not every horse converted (i.e. returned to a normal sinus rhythm) in both periods.
+The table below summarises, for each horse and period, whether the horse converted **WHEN EXACTLY w.r.t. the measurement period?** that
 specific observation period, and whether it converted in either of the two periods.
 For one horse (Costa, period 2) conversion status was not measured.
 
@@ -119,7 +139,7 @@ $$
 \Large
 y_i = \beta_I + \beta_{c_{500}} \cdot c_{500} + \beta_{c_{800}} \cdot c_{800}
   + \beta_{p} \cdot p + \beta_{l} \cdot l
-  + b_{I, p_i} + b_{I, p_i, m_i} + \sigma_i
+  + b_{I, h_i} + b_{I, h_i, m_i} + \sigma_i
 $$
 
 In the equation above, there are five important components:
@@ -154,19 +174,20 @@ and the error term. Each symbol is explained below.
       - $\beta_{c_{800}}$: the expected change in AERP when the S1S1 cycle length is 800 ms instead
         of 330 ms.
       - $\beta_{p}$: the expected change in AERP in period 2 (after cure) compared to period 1.
-        This coefficient answers the central research question.
+        This coefficient answers one of the research questions.
       - $\beta_{l}$: the expected change in AERP in the Ventricular lead compared to the Atrial
         lead.
+        This coefficient answers another one of the research questions.
   - __The random effects__. These are structured errors that are assumed to be normally
     distributed. They allow the model to account for the fact that some horses simply have a higher
     or lower AERP than others, and that the overall level can drift slightly from one measurement
-    day to the next. <br>
+    timeslot to the next. <br>
     Each symbol is explained below:
-      - $b_{I, p_i}$: a random intercept for each horse $p_i$. There are 6 values, one per horse.
+      - $b_{I, h_i}$: a random intercept for each horse $h_i$. There are 6 values, one per horse.
         This captures the systematic differences in AERP between individual horses.
-      - $b_{I, p_i, m_i}$: a random intercept for each measurement day $m_i$ within each horse
-        $p_i$. There are 18 values (6 horses × 3 measurement days). This captures small shifts in
-        the overall AERP level between the repeated measurement days of a horse.
+      - $b_{I, h_i, m_i}$: a random intercept for each measurement timeslot $m_i$ within each horse
+        $h_i$. There are 18 values (6 horses × 3 measurement timeslots). This captures small shifts in
+        the overall AERP level between the repeated measurement timeslots of a horse.
   - __The error term__. This is the residual error, written as $\sigma_i$: the leftover error for
     each measurement $i$ that is not explained by any of the terms above. It is assumed to be
     normally distributed and independent between measurements.
@@ -174,8 +195,8 @@ and the error term. Each symbol is explained below.
 The following notation is used for indexing:
 
   - $i$: the index of the measurement.
-  - $p_i$: the horse (subject) of measurement $i$.
-  - $m_i$: the measurement day of measurement $i$, within its horse.
+  - $h_i$: the horse (subject) of measurement $i$.
+  - $m_i$: the measurement timeslot of measurement $i$, within its horse.
 
 The model is fitted with the [`nlme::lme`](https://rdrr.io/cran/nlme/man/lme.html) function using
 the __maximum likelihood (ML)__ criterion. ML is used here (rather than the more common REML)
@@ -223,17 +244,16 @@ The model leads to the following conclusions.
     34 ms to the AERP, but going all the way from 330 to 800 ms adds only about 49 ms: the effect
     clearly saturates. The cycle length is not of biological interest in itself here; it is included
     only so that its effect is properly accounted for when estimating the period and lead effects.
-  - __Period__ (the central research question). There is __no significant difference__ between
+  - __Period__ (research question). There is __no significant difference__ between
     period 1 and period 2 (estimate −0.3 ms, p = 0.90). In other words, the AERP does __not__ change
     after a horse is cured from atrial fibrillation.
-  - __Lead__. The Ventricular lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
-    and this difference is significant (p = 0.026).
+  - __Lead__ (research question). The Ventricular lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
+    and this difference is significant, although only barely (p = 0.026).
   - __Period × Lead interaction__. The likelihood-ratio test is not significant (p = 0.15),
     meaning there is no evidence that the (absence of a) period effect differs between the two leads.
     This interaction was therefore dropped from the final model.
   - __Variability between horses__. Most of the variability in the AERP is between individual horses:
     the between-horse standard deviation is about 21.9 ms, which is large compared to the
-    measurement-day-within-horse standard deviation of about 3.0 ms. In practice this means that
+    measurement-slot-within-horse standard deviation of about 3.0 ms. In practice this means that
     individual horses differ substantially in their baseline AERP, but that the AERP of a given
-    horse is quite stable across its repeated measurement days.
-```
+    horse is quite stable across its repeated measurement timeslots.
