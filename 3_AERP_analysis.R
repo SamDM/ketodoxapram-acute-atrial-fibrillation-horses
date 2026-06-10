@@ -101,7 +101,7 @@ data_cleanup <- function(fpath_old, fpath_new) {
 }
 
 plot_aerp_data <- function(aerp_tbbl) {
-    padding <- 7
+    padding <- 10
     offsets <- setNames(
         seq(-padding, padding, length.out = nlevels(aerp_tbbl$measurement)),
         levels(aerp_tbbl$measurement)
@@ -109,7 +109,7 @@ plot_aerp_data <- function(aerp_tbbl) {
     plot_data <- aerp_tbbl %>%
         mutate(
             x_pos = as.numeric(as.character(AERP_s1s1)) + offsets[as.character(measurement)],
-            y_pos = AERP_resp + offsets[as.character(measurement)]
+            y_pos = AERP_resp + offsets[as.character(measurement)] / 100
         )
 
     ggplot(
@@ -129,8 +129,25 @@ plot_aerp_data <- function(aerp_tbbl) {
         facet_grid(rows = vars(lead), cols = vars(subject))
 }
 
-test_differences <- function() {
-
+test_differences <- function(aerp_tbbl) {
+    model_main <- lme(
+        AERP_resp ~ AERP_s1s1 + period + lead,
+        random = ~ 1 | subject/measurement,
+        data = aerp_tbbl,
+        method = "ML",
+        na.action = na.omit
+    )
+    model_interaction <- lme(
+        AERP_resp ~ AERP_s1s1 + period * lead,
+        random = ~ 1 | subject/measurement,
+        data = aerp_tbbl,
+        method = "ML",
+        na.action = na.omit
+    )
+    list(
+        summary = summary(model_main),
+        lrt = anova(model_main, model_interaction)
+    )
 }
 
 ._interactive_testing <- function() {
@@ -148,6 +165,9 @@ test_differences <- function() {
     aerp_data_ %>% print()
     aerp_data_$aerp %>%
         plot_aerp_data() %>%
+        print()
+    aerp_data_$aerp %>%
+        test_differences() %>%
         print()
 }
 
