@@ -1,5 +1,6 @@
 here::i_am("3_AERP_analysis.R")
 library(tidyverse)
+library(nlme)
 
 source(here::here("1_sanitize_data.R"))
 
@@ -99,13 +100,13 @@ data_cleanup <- function(fpath_old, fpath_new) {
     tbbls
 }
 
-plot_aerp_data <- function(aerp_data) {
+plot_aerp_data <- function(aerp_tbbl) {
     padding <- 0.06
     offsets <- setNames(
-        seq(-padding, padding, length.out = nlevels(aerp_data$measurement)),
-        levels(aerp_data$measurement)
+        seq(-padding, padding, length.out = nlevels(aerp_tbbl$measurement)),
+        levels(aerp_tbbl$measurement)
     )
-    plot_data <- aerp_data %>%
+    plot_data <- aerp_tbbl %>%
         mutate(
             x_pos = as.numeric(AERP_s1s1) + offsets[as.character(measurement)],
             y_pos = AERP_resp + offsets[as.character(measurement)]
@@ -121,11 +122,15 @@ plot_aerp_data <- function(aerp_data) {
         geom_point(aes(shape = period)) +
         geom_line() +
         scale_x_continuous(
-            breaks = seq_along(levels(aerp_data$AERP_s1s1)),
-            labels = levels(aerp_data$AERP_s1s1)
+            breaks = seq_along(levels(aerp_tbbl$AERP_s1s1)),
+            labels = levels(aerp_tbbl$AERP_s1s1)
         ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         facet_grid(rows = vars(lead), cols = vars(subject))
+}
+
+test_differences <- function() {
+
 }
 
 ._interactive_testing <- function() {
