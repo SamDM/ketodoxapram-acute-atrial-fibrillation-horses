@@ -90,6 +90,7 @@ schedule_fpath <- here::here(
   "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"
 )
 stopifnot("Run 2_timeseries_analysis.Rmd first" = file.exists(schedule_fpath))
+schedule_tbbl <- read_data(schedule_fpath)
 ```
 
 # Objective
@@ -184,12 +185,18 @@ research question 3: the AERP reflects the horse's baseline state, not any acute
 to the drug.
 
 ```{r event_timeline, echo=FALSE, warning=FALSE, results='asis'}
-timeline <- make_event_timeline(
-    file.path(inp_dpath, "timeseries_data.tsv"),
-    file.path(inp_dpath, "AERP_data.tsv"),
-    schedule_fpath
+timeline <- make_event_timeline(aerp_data, schedule_tbbl) %>%
+    mutate(subject = as.character(subject)) %>%
+    mutate(horse_shown = if_else(subject == lag(subject, default = ""), "", subject))
+header <- c(
+    "| Horse | Date | AERP period | Timeslot | Dose given | Converted |",
+    "|-------|------|:-----------:|:--------:|------------|:---------:|"
 )
-cat(format_timeline_markdown(timeline), "\n")
+rows <- with(timeline, sprintf(
+    "| %s | %s | %s | %s | %s | %s |",
+    horse_shown, date, period, timeslot, dose, converted
+))
+cat(paste(c(header, rows), collapse = "\n"), "\n")
 ```
 
 <details>
@@ -573,7 +580,7 @@ For each horse it gives the mean AERP in its ketodoxapram and placebo periods (a
 together with how many days before the dose each period was actually measured.
 
 ```{r within_horse_evidence_table, echo=FALSE, warning=FALSE, results='asis'}
-summarise_within_horse_evidence(aerp_data$aerp, schedule_fpath) %>%
+summarise_within_horse_evidence(aerp_data$aerp, schedule_tbbl) %>%
   mutate(across(c(ketodoxapram, placebo, keto_minus_placebo), ~round(., 1))) %>%
   select(subject, converter, ketodoxapram, placebo, keto_minus_placebo,
          ketodoxapram_gap_days, placebo_gap_days) %>%

@@ -267,13 +267,8 @@ plot_aerp_data <- function(aerp_tbbl) {
 }
 
 test_differences <- function(aerp_tbbl) {
-    # Random effects: subject / period / measurement, matching test_conversion(). The
-    # subject:period level is the honest unit for the horse-period-level `period` term: it
-    # is tested against between-horse-period variation rather than the (pseudoreplicated)
-    # individual measurements. It does not conflict with `period` as a fixed effect -- the
-    # fixed effect is the average period shift, the random intercept is the variance of
-    # individual horse-periods around it (a standard split-plot structure). The period
-    # conclusion is null either way; the deeper structure just makes it correct.
+    # AERP ~ S1S1 + period + lead, with subject/period/measurement random effects.
+    # subject:period provides the between-horse-period variance that `period` is tested against.
     model_main <- lme(
         AERP ~ AERP_s1s1 + period + lead,
         random = ~ 1 | subject/period/measurement,
@@ -296,30 +291,9 @@ test_differences <- function(aerp_tbbl) {
 }
 
 test_conversion <- function(aerp_tbbl) {
-    # Does the baseline AERP differ between trials that converted and those that did not?
-    #
-    # We model AERP as the response (keeping all measurements and the random-effects
-    # structure), with `treatment` as a covariate. Treatment must be conditioned on
-    # because no horse ever converted on placebo: the three observed cells are
-    # placebo/not-converted, keto/not-converted and keto/converted (placebo/converted is
-    # empty). The additive `treatment + converted` therefore saturates those cells, and the
-    # `converted` coefficient is the AERP difference between keto-converters and
-    # keto-non-converters -- exactly the research question.
-    #
-    # Random effects: subject / period / measurement. The subject:period level is essential.
-    # Both `treatment` and `converted` take a single value per horse-period, so the ~18 AERP
-    # measurements within a horse-period are NOT independent evidence about conversion.
-    # Without a subject:period random intercept the model treats them as such
-    # (pseudoreplication): it borrows the many measurement rows as if they were independent
-    # trials and produces an implausibly small p-value. With it, the conversion effect is
-    # tested against the ~11 independent horse-periods, as it should be. (test_differences()
-    # uses the same subject/period/measurement structure for consistency; there the
-    # horse-period-level term `period` is non-significant either way, but here the term of
-    # interest sits at that level and is near significance, so the level is essential.)
-    #
-    # Restrict to complete cases so both models are fit on identical data (otherwise the
-    # likelihood-ratio test is invalid). This drops the rows where conversion was not
-    # measured (Costa, period 2) and the few rows with a missing AERP value.
+    # Exploratory within-horse model: AERP ~ S1S1 + lead + treatment + converted on all data.
+    # `treatment` is conditioned on because placebo/converted never occurs; subject:period
+    # random intercept prevents pseudoreplication (treatment and converted are horse-period-level).
     aerp_tbbl <- aerp_tbbl %>%
         filter(!is.na(converted), !is.na(treatment), !is.na(AERP)) %>%
         mutate(converted = as.factor(converted))
@@ -345,16 +319,8 @@ test_conversion <- function(aerp_tbbl) {
 }
 
 test_conversion_keto_only <- function(aerp_tbbl) {
-    # The "trait" version of the conversion question: among ketodoxapram trials ONLY, do the
-    # horses that converted have a higher baseline AERP than the horses that did not? Because
-    # every horse has exactly one ketodoxapram period, this is a purely BETWEEN-horse contrast
-    # (4 converters vs 2 non-converters) -- it asks whether convertibility is a stable horse
-    # trait. There is only one period per horse here, so the subject:period level collapses and
-    # we use subject/measurement.
-    #
-    # Contrast with test_conversion(): that model also uses the placebo periods, which lets the
-    # conversion effect be identified largely from WITHIN-horse contrasts (a converter's
-    # ketodoxapram period vs its own placebo period) -- the "state" version of the question.
+    # Primary between-horse test: ketodoxapram trials only, AERP ~ S1S1 + lead + converted.
+    # One period per horse, so random structure is subject/measurement (no subject:period level).
     keto <- aerp_tbbl %>%
         filter(treatment == "ketodoxapram", !is.na(converted), !is.na(AERP)) %>%
         mutate(converted = as.factor(converted))
@@ -380,11 +346,7 @@ test_conversion_keto_only <- function(aerp_tbbl) {
 }
 
 summarise_keto_vs_placebo <- function(aerp_tbbl) {
-    # Per horse, the mean AERP in its ketodoxapram period vs its placebo period, and the
-    # difference, split by whether the horse ever converted. This exposes the within-horse
-    # signal that drives test_conversion(): converters tend to have a higher AERP in their
-    # (converting) ketodoxapram period than in their own placebo period, while non-converters
-    # do not. Costa has no placebo period, so its difference is undefined.
+    # Per horse: mean AERP in each treatment period and their difference (keto − placebo).
     aerp_tbbl %>%
         filter(!is.na(AERP), !is.na(treatment)) %>%
         group_by(subject, converted_any_period, treatment) %>%
@@ -398,18 +360,15 @@ summarise_keto_vs_placebo <- function(aerp_tbbl) {
         select(subject, converter, ketodoxapram, placebo, keto_minus_placebo)
 }
 
-summarise_aerp_dose_gap <- function(aerp_tbbl, schedule_fpath) {
-    # Days between the last AERP measurement of a horse-period and the dose actually given in
-    # that period. Dose dates come from the part-1 schedule (A = placebo, B = ketodoxapram).
-    # This matters for the conversion question: the AERP is measured well before the dose, so
-    # it cannot reflect a momentary state at the time of conversion.
+summarise_aerp_dose_gap <- function(aerp_tbbl, schedule_tbbl) {
+    # Days between the last AERP measurement of a horse-period and the dose date.
     last_aerp <- aerp_tbbl %>%
         mutate(date = lubridate::dmy(date)) %>%
         # fix the obvious year typo (Newt period 1 entered as 2014 instead of 2024)
         mutate(date = if_else(lubridate::year(date) == 2014, date + lubridate::years(10), date)) %>%
         group_by(subject, period, treatment) %>%
         summarise(last_aerp = max(date, na.rm = TRUE), .groups = "drop")
-    doses <- read_data(schedule_fpath) %>%
+    doses <- schedule_tbbl %>%
         transmute(
             subject,
             treatment = if_else(treatment == "A", "placebo", "ketodoxapram"),
@@ -421,13 +380,9 @@ summarise_aerp_dose_gap <- function(aerp_tbbl, schedule_fpath) {
         arrange(subject, period)
 }
 
-summarise_within_horse_evidence <- function(aerp_tbbl, schedule_fpath) {
-    # The full exploratory picture for the within-horse ("state") reading: per horse, the mean
-    # AERP in each treatment period, their difference, AND the AERP-to-dose gap in each period.
-    # The gaps expose the confound -- the within-horse AERP difference is partly a matter of how
-    # long before the dose each period happened to be measured (e.g. converters whose converting
-    # period was measured much closer to its dose than their placebo period).
-    gaps <- summarise_aerp_dose_gap(aerp_tbbl, schedule_fpath) %>%
+summarise_within_horse_evidence <- function(aerp_tbbl, schedule_tbbl) {
+    # keto_vs_placebo joined with AERP-to-dose gaps; the gaps expose the timing confound.
+    gaps <- summarise_aerp_dose_gap(aerp_tbbl, schedule_tbbl) %>%
         select(subject, treatment, gap_days) %>%
         tidyr::pivot_wider(names_from = treatment, values_from = gap_days,
                            names_glue = "{treatment}_gap_days")
@@ -437,9 +392,7 @@ summarise_within_horse_evidence <- function(aerp_tbbl, schedule_fpath) {
 
 HORSE_ORDER <- c("Bagada", "Ilon", "Costa", "Lancel", "Max Frisco", "Newt")
 
-make_event_timeline <- function(timeseries_fpath, aerp_fpath, schedule_fpath) {
-    aerp_data <- data_cleanup(timeseries_fpath, aerp_fpath)
-
+make_event_timeline <- function(aerp_data, schedule_tbbl) {
     aerp_events <- aerp_data$aerp %>%
         mutate(date = lubridate::dmy(date)) %>%
         # fix an obvious year typo (Newt period 1 was entered as 2014 instead of 2024)
@@ -454,7 +407,7 @@ make_event_timeline <- function(timeseries_fpath, aerp_fpath, schedule_fpath) {
         )
 
     conversion_lookup <- aerp_data$converted %>% select(subject, period, treatment, converted)
-    dose_events <- read_data(schedule_fpath) %>%
+    dose_events <- schedule_tbbl %>%
         transmute(
             subject, date = as.Date(time),
             treatment = if_else(treatment == "A", "placebo", "ketodoxapram")
@@ -480,20 +433,6 @@ make_event_timeline <- function(timeseries_fpath, aerp_fpath, schedule_fpath) {
         mutate(date = format(date, "%Y-%m-%d"))
 }
 
-format_timeline_markdown <- function(timeline) {
-    header <- c(
-        "| Horse | Date | AERP period | Timeslot | Dose given | Converted |",
-        "|-------|------|:-----------:|:--------:|------------|:---------:|"
-    )
-    timeline <- timeline %>%
-        mutate(subject = as.character(subject)) %>%
-        mutate(horse_shown = if_else(subject == lag(subject, default = ""), "", subject))
-    rows <- with(timeline, sprintf(
-        "| %s | %s | %s | %s | %s | %s |",
-        horse_shown, date, period, timeslot, dose, converted
-    ))
-    paste(c(header, rows), collapse = "\n")
-}
 
 ._interactive_testing <- function() {
     # don't run interactive testing when building the HTML report
@@ -524,9 +463,11 @@ format_timeline_markdown <- function(timeline) {
         "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"
     )
     if (file.exists(schedule_fpath)) {
+        schedule_tbbl_ <- read_data(schedule_fpath)
         aerp_data_$aerp %>%
-            summarise_within_horse_evidence(schedule_fpath) %>%
+            summarise_within_horse_evidence(schedule_tbbl_) %>%
             print()
+        make_event_timeline(aerp_data_, schedule_tbbl_) %>% print()
     }
 }
 
