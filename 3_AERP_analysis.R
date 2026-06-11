@@ -196,7 +196,16 @@ plot_aerp_data <- function(aerp_tbbl) {
         group_by(subject) %>%
         summarise(label = paste(c(subject[1], line), collapse = "<br>"), .groups = "drop")
 
+    non_converters <- aerp_tbbl %>%
+        filter(converted_any_period == 0) %>%
+        distinct(subject)
+
     ggplot() +
+        geom_rect(
+            data = non_converters,
+            aes(xmin = -Inf, xmax = Inf, ymin = -Inf, ymax = Inf),
+            fill = "black", inherit.aes = FALSE, alpha = 0.1
+        ) +
         geom_vline(
             xintercept = as.numeric(levels(aerp_tbbl$AERP_s1s1)),
             colour = "gray40", linetype = "dotted"
