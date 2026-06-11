@@ -159,7 +159,7 @@ plot_aerp_data <- function(aerp_tbbl) {
     plot_data <- aerp_tbbl %>%
         mutate(
             x_num = as.numeric(as.character(AERP_s1s1)),
-            # Costa p2 has NA treatment; treat as placebo so linewidth scale doesn't drop those rows
+            # Costa p2 has NA treatment; treat as placebo so colour scale doesn't drop those rows
             treatment = fct_na_value_to_level(treatment, "placebo")
         ) %>%
         arrange(subject, period, measurement, lead, x_num)
@@ -176,25 +176,33 @@ plot_aerp_data <- function(aerp_tbbl) {
     facet_labels <- aerp_tbbl %>%
         distinct(subject, period, treatment, converted) %>%
         mutate(
-            treat_short = ifelse(as.character(treatment) == "ketodoxapram", "keto", as.character(treatment)),
+            treat_short = dplyr::case_when(
+                as.character(treatment) == "ketodoxapram" ~ "keto",
+                is.na(treatment)                          ~ "NA",
+                .default                                  = as.character(treatment)
+            ),
             mark = dplyr::case_when(
                 is.na(converted) ~ "",
                 converted == 1   ~ "✓",
                 TRUE             ~ "✗"
             ),
-            colour = ifelse(period == "1", "#F8766D", "#00BFC4"),
-            line = dplyr::case_when(
-                is.na(treat_short) ~
-                    paste0("<span style='color:", colour, "'>period ", period, ": NA</span>"),
-                treat_short == "keto" ~
-                    paste0("<span style='color:", colour, "'>period ", period, ": <b>", treat_short, " ", mark, "</b></span>"),
-                .default =
-                    paste0("<span style='color:", colour, "'>period ", period, ": ", treat_short, " ", mark, "</span>")
+            colour = ifelse(as.character(treatment) == "ketodoxapram", "#F8766D", "#00BFC4"),
+            line = ifelse(
+                period == "2",
+                paste0("<span style='font-family:mono'><b>period ", period, ": <span style='color:", colour, "'>", treat_short, " ", mark, "</span></b></span>"),
+                paste0("<span style='font-family:mono'>period ", period, ": <span style='color:", colour, "'>", treat_short, " ", mark, "</span></span>")
             )
         ) %>%
         arrange(subject, period) %>%
         group_by(subject) %>%
-        summarise(label = paste(c(subject[1], line), collapse = "<br>"), .groups = "drop")
+        summarise(
+            label = paste0(
+                subject[1],
+                "<br><span style='font-size:4pt'><br></span>",
+                paste(line, collapse = "<br>")
+            ),
+            .groups = "drop"
+        )
 
     non_converters <- aerp_tbbl %>%
         filter(converted_any_period == 0) %>%
@@ -212,19 +220,20 @@ plot_aerp_data <- function(aerp_tbbl) {
         ) +
         geom_line(
             data = plot_data,
-            aes(x = x_num, y = AERP, colour = period, linewidth = treatment, group = interaction(measurement, period)),
+            aes(x = x_num, y = AERP, colour = treatment, linewidth = period, group = interaction(measurement, period)),
             alpha = 0.33
         ) +
         geom_segment(
             data = dash_segs,
-            aes(x = x, xend = xend, y = y, yend = yend, colour = period, linewidth = treatment)
+            aes(x = x, xend = xend, y = y, yend = yend, colour = treatment, linewidth = period)
         ) +
         geom_point(
             data = plot_data,
-            aes(x = x_num, y = AERP, colour = period, shape = period)
+            aes(x = x_num, y = AERP, colour = treatment, shape = period)
         ) +
+        scale_colour_manual(values = c("placebo" = "#00BFC4", "ketodoxapram" = "#F8766D")) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
-        scale_linewidth_manual(values = c("placebo" = 0.5, "ketodoxapram" = 1.2)) +
+        scale_linewidth_manual(values = c("1" = 0.5, "2" = 1.2)) +
         facet_grid(
             rows = vars(lead), cols = vars(subject),
             labeller = labeller(subject = setNames(
