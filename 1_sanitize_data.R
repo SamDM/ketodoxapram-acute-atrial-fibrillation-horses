@@ -15,6 +15,12 @@ read_data <- function(fpath) {
     suppressMessages(read_tsv(fpath, show_col_types = FALSE))
 }
 
+ggsave_all <- function(path_without_ext, plot, ...) {
+    for (ext in c("png", "pdf", "svg")) {
+        ggsave(paste0(path_without_ext, ".", ext), plot, ...)
+    }
+}
+
 #' Parse raw data to add treatment (A or B) and
 #' dose application timing in a consistent format at the front of the table.
 #'

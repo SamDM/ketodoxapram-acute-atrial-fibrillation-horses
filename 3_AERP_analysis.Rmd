@@ -293,7 +293,7 @@ cat("````\n")
 ```
 
 ```{r save_results, include=FALSE}
-ggsave(file.path(out_dpath, "plot_AERP.png"), figure_overview, width = 14, height = 7, bg = "white")
+ggsave_all(file.path(out_dpath, "plot_AERP"), figure_overview, width = 14, height = 7, bg = "white")
 write_tsv(aerp_data$aerp, file.path(out_dpath, "aerp.tsv"))
 write_tsv(aerp_data$converted, file.path(out_dpath, "converted.tsv"))
 ```

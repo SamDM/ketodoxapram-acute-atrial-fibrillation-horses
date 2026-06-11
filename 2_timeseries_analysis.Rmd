@@ -84,7 +84,7 @@ figures$data_overview <- imap(variables_of_interest, function(._, variable_of_in
   figure <- plot_variable_across_subjects(
     datasets$cleaned_long %>% filter(measurement_name == variable_of_interest),
   )
-  ggsave(glue::glue("{out_dpath}/plots/overview/plot_{variable_of_interest}.png"), figure, width = 10, height = 12, bg = "white")
+  ggsave_all(glue::glue("{out_dpath}/plots/overview/plot_{variable_of_interest}"), figure, width = 10, height = 12, bg = "white")
   figure
 })
 ```
@@ -392,7 +392,7 @@ write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "data", "coef.tsv"))
 
 # model plots
 iwalk(figures$models1, function(figure, variable_of_interest) {
-  ggsave(glue::glue("{out_dpath}/plots/models/plot_{variable_of_interest}.png"), figure, width = 10, height = 8, bg = "white")
+  ggsave_all(glue::glue("{out_dpath}/plots/models/plot_{variable_of_interest}"), figure, width = 10, height = 8, bg = "white")
 })
 ```
 
