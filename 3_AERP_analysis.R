@@ -267,6 +267,96 @@ test_conversion <- function(aerp_tbbl) {
     )
 }
 
+test_conversion_keto_only <- function(aerp_tbbl) {
+    # The "trait" version of the conversion question: among ketodoxapram trials ONLY, do the
+    # horses that converted have a higher baseline AERP than the horses that did not? Because
+    # every horse has exactly one ketodoxapram period, this is a purely BETWEEN-horse contrast
+    # (4 converters vs 2 non-converters) -- it asks whether convertibility is a stable horse
+    # trait. There is only one period per horse here, so the subject:period level collapses and
+    # we use subject/measurement.
+    #
+    # Contrast with test_conversion(): that model also uses the placebo periods, which lets the
+    # conversion effect be identified largely from WITHIN-horse contrasts (a converter's
+    # ketodoxapram period vs its own placebo period) -- the "state" version of the question.
+    keto <- aerp_tbbl %>%
+        filter(treatment == "ketodoxapram", !is.na(converted), !is.na(AERP)) %>%
+        mutate(converted = as.factor(converted))
+    model_null <- lme(
+        AERP ~ AERP_s1s1 + lead,
+        random = ~ 1 | subject/measurement,
+        data = keto,
+        method = "ML",
+        na.action = na.omit
+    )
+    model_conversion <- lme(
+        AERP ~ AERP_s1s1 + lead + converted,
+        random = ~ 1 | subject/measurement,
+        data = keto,
+        method = "ML",
+        na.action = na.omit
+    )
+    list(
+        summary = summary(model_conversion),
+        lrt = anova(model_null, model_conversion)
+    )
+}
+
+summarise_keto_vs_placebo <- function(aerp_tbbl) {
+    # Per horse, the mean AERP in its ketodoxapram period vs its placebo period, and the
+    # difference, split by whether the horse ever converted. This exposes the within-horse
+    # signal that drives test_conversion(): converters tend to have a higher AERP in their
+    # (converting) ketodoxapram period than in their own placebo period, while non-converters
+    # do not. Costa has no placebo period, so its difference is undefined.
+    aerp_tbbl %>%
+        filter(!is.na(AERP), !is.na(treatment)) %>%
+        group_by(subject, converted_any_period, treatment) %>%
+        summarise(mean_AERP = mean(AERP), .groups = "drop") %>%
+        tidyr::pivot_wider(names_from = treatment, values_from = mean_AERP) %>%
+        mutate(
+            converter = ifelse(converted_any_period == 1, "converted", "did not convert"),
+            keto_minus_placebo = ketodoxapram - placebo
+        ) %>%
+        arrange(desc(converted_any_period), subject) %>%
+        select(subject, converter, ketodoxapram, placebo, keto_minus_placebo)
+}
+
+summarise_aerp_dose_gap <- function(aerp_tbbl, schedule_fpath) {
+    # Days between the last AERP measurement of a horse-period and the dose actually given in
+    # that period. Dose dates come from the part-1 schedule (A = placebo, B = ketodoxapram).
+    # This matters for the conversion question: the AERP is measured well before the dose, so
+    # it cannot reflect a momentary state at the time of conversion.
+    last_aerp <- aerp_tbbl %>%
+        mutate(date = lubridate::dmy(date)) %>%
+        # fix the obvious year typo (Newt period 1 entered as 2014 instead of 2024)
+        mutate(date = if_else(lubridate::year(date) == 2014, date + lubridate::years(10), date)) %>%
+        group_by(subject, period, treatment) %>%
+        summarise(last_aerp = max(date, na.rm = TRUE), .groups = "drop")
+    doses <- read_data(schedule_fpath) %>%
+        transmute(
+            subject,
+            treatment = if_else(treatment == "A", "placebo", "ketodoxapram"),
+            dose_date = as.Date(time)
+        )
+    last_aerp %>%
+        inner_join(doses, by = c("subject", "treatment")) %>%
+        mutate(gap_days = as.integer(dose_date - last_aerp)) %>%
+        arrange(subject, period)
+}
+
+summarise_within_horse_evidence <- function(aerp_tbbl, schedule_fpath) {
+    # The full exploratory picture for the within-horse ("state") reading: per horse, the mean
+    # AERP in each treatment period, their difference, AND the AERP-to-dose gap in each period.
+    # The gaps expose the confound -- the within-horse AERP difference is partly a matter of how
+    # long before the dose each period happened to be measured (e.g. converters whose converting
+    # period was measured much closer to its dose than their placebo period).
+    gaps <- summarise_aerp_dose_gap(aerp_tbbl, schedule_fpath) %>%
+        select(subject, treatment, gap_days) %>%
+        tidyr::pivot_wider(names_from = treatment, values_from = gap_days,
+                           names_glue = "{treatment}_gap_days")
+    summarise_keto_vs_placebo(aerp_tbbl) %>%
+        left_join(gaps, by = "subject")
+}
+
 ._interactive_testing <- function() {
     # don't run interactive testing when building the HTML report
     if (._report_mode()) {
@@ -289,6 +379,17 @@ test_conversion <- function(aerp_tbbl) {
     aerp_data_$aerp %>%
         test_conversion() %>%
         print()
+    aerp_data_$aerp %>%
+        test_conversion_keto_only() %>%
+        print()
+    schedule_fpath <- here::here(
+        "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"
+    )
+    if (file.exists(schedule_fpath)) {
+        aerp_data_$aerp %>%
+            summarise_within_horse_evidence(schedule_fpath) %>%
+            print()
+    }
 }
 
 ._interactive_testing()
