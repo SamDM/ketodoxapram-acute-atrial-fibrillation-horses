@@ -641,3 +641,15 @@ The conversion model (a separate analysis, described above) adds one further con
     period; p ≈ 0.05), with a point estimate of about __23 ms__. However, this result is
     confounded — the AERP is measured weeks before the dose so it cannot reflect a momentary
     state, and the pattern rests on two horses. It is a hypothesis worth testing in a larger, better-timed study, not a finding.
+
+# Software information
+
+The section below records the exact versions of R and all software packages used
+to produce this report. It is included for reproducibility: if someone re-runs
+the analysis at a later date, or on a different computer, this information makes
+it possible to identify whether any differences in the results are due to
+changes in the software.
+
+```{r session_info, echo=FALSE}
+sessioninfo::session_info()
+```

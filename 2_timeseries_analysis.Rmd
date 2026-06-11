@@ -473,3 +473,15 @@ threshold (α = 0.05 / 35 ≈ 0.0014), the analysis leads to the following concl
 
 - Save figures with/without model a SVG, PDF and PNG
 - Order horses by date? -->
+
+# Software information
+
+The section below records the exact versions of R and all software packages used
+to produce this report. It is included for reproducibility: if someone re-runs
+the analysis at a later date, or on a different computer, this information makes
+it possible to identify whether any differences in the results are due to
+changes in the software.
+
+```{r session_info, echo=FALSE}
+sessioninfo::session_info()
+```
