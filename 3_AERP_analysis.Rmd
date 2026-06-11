@@ -130,7 +130,6 @@ The dashes are offset slightly for each repeated measurement to make overlapping
 
 ```{r overview_figure, echo=FALSE, warning=FALSE, message=FALSE, fig.width=14, fig.height=7}
 figure_overview <- plot_aerp_data(aerp_data$aerp)
-ggsave(file.path(out_dpath, "plot_AERP.png"), figure_overview, width = 14, height = 7, bg = "white")
 figure_overview
 ```
 
@@ -291,6 +290,12 @@ cat("```\n")
 print(aerp_results$lrt)
 cat("```\n")
 cat("````\n")
+```
+
+```{r save_results, include=FALSE}
+ggsave(file.path(out_dpath, "plot_AERP.png"), figure_overview, width = 14, height = 7, bg = "white")
+write_tsv(aerp_data$aerp, file.path(out_dpath, "aerp.tsv"))
+write_tsv(aerp_data$converted, file.path(out_dpath, "converted.tsv"))
 ```
 
 # Conclusions

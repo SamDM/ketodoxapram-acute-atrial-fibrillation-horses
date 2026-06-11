@@ -43,7 +43,9 @@ source(here::here("2_timeseries_analysis.R"))
 
 inp_dpath <- here::here("input_data")
 out_dpath <- here::here("output_data", "timeseries_analysis")
-dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
+dir.create(file.path(out_dpath, "data"), showWarnings = FALSE, recursive = TRUE)
+dir.create(file.path(out_dpath, "plots", "overview"), showWarnings = FALSE, recursive = TRUE)
+dir.create(file.path(out_dpath, "plots", "models"), showWarnings = FALSE, recursive = TRUE)
 ```
 
 ```{r prep data, include=FALSE}
@@ -82,7 +84,7 @@ figures$data_overview <- imap(variables_of_interest, function(._, variable_of_in
   figure <- plot_variable_across_subjects(
     datasets$cleaned_long %>% filter(measurement_name == variable_of_interest),
   )
-  ggsave(glue::glue("{out_dpath}/plot_{variable_of_interest}.png"), figure, width = 10, height = 12, bg = "white")
+  ggsave(glue::glue("{out_dpath}/plots/overview/plot_{variable_of_interest}.png"), figure, width = 10, height = 12, bg = "white")
   figure
 })
 ```
@@ -381,8 +383,17 @@ for (variable_of_interest in variables_of_interest) {
 ```
 
 ```{r save_results, include=FALSE}
-write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "coef.tsv"))
-# write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
+# data
+write_tsv(datasets$cleaned_long, file.path(out_dpath, "data", "modelling_data.tsv"))
+write_tsv(summaries$by_variable, file.path(out_dpath, "data", "summary_by_variable.tsv"))
+write_tsv(summaries$by_treatment_before_after, file.path(out_dpath, "data", "summary_by_treatment_before_after.tsv"))
+write_tsv(summaries$by_subject_and_treatment, file.path(out_dpath, "data", "summary_by_subject_and_treatment.tsv"))
+write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "data", "coef.tsv"))
+
+# model plots
+iwalk(figures$models1, function(figure, variable_of_interest) {
+  ggsave(glue::glue("{out_dpath}/plots/models/plot_{variable_of_interest}.png"), figure, width = 10, height = 8, bg = "white")
+})
 ```
 
 <!-- # TODO
