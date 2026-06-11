@@ -91,7 +91,9 @@ aerp_data <- data_cleanup(
 
 This report investigates the __Atrial Effective Refractory Period (AERP)__ in six horses.
 
-## Effect of period and lead on AERP (research questions 1 and 2)
+## Effect of period and lead on AERP
+
+__(research question 1 and 2)__
 
 We ask whether the AERP differs between two observation periods (__research question 1__) and
 between two electrode leads (__research question 2__):
@@ -110,7 +112,9 @@ timeslots__ per horse. The three timeslots were not always on different calendar
 horses, two timeslots fell on the same day, in the morning and afternoon respectively.
 In total, this yields `r nrow(aerp_data$aerp)` AERP measurements.
 
-## Is the AERP indicative of conversion? (research question 3)
+## Is the AERP indicative of conversion?
+
+__(research question 3)__
 
 __Research question 3__, and the most important one, is whether the __baseline AERP is
 associated with conversion__: do horses that converted (returned to a normal sinus rhythm)
@@ -212,7 +216,9 @@ Both models share the same response (the AERP) and the same random-effects struc
 once, below — which is why they look similar. But their fixed effects, and the measurements they
 use, differ because the questions differ.
 
-## Period and lead model (research questions 1 and 2)
+## Period and lead model
+
+__(research question 1 and 2)__
 
 This model relates each AERP measurement to the experimental conditions under which it was taken
 (the S1S1 cycle length, the period and the lead), while accounting for the fact that repeated
@@ -299,7 +305,9 @@ an interaction term (`AERP ~ AERP_s1s1 + period * lead`) and compare it to the m
 likelihood-ratio test. As shown in the results, this interaction is not significant, so it is not
 part of the final model presented above.
 
-## Conversion model (research question 3)
+## Conversion models
+
+__(research question 3)__
 
 Research question 3 maps onto two hypotheses that the data treat very differently: the __trait
 hypothesis__ (*some horses simply have a higher AERP, and those horses convert* — a between-horse
@@ -308,7 +316,9 @@ a within-horse claim). We test the first with a primary model, and examine the s
 exploratory observation, for the reasons below. As the results show, the trait hypothesis is not
 supported (but not excluded), and the state hypothesis has only weak, confounded support.
 
-### Primary test: between-horse, ketodoxapram trials only
+### Primary test
+
+__(between-horse, ketodoxapram trials only)__
 
 Research question 3 is, at heart, a __between-horse__ question: *do horses that convert have a
 higher baseline AERP than horses that do not?* Conversion is only ever achieved with ketodoxapram,
@@ -344,7 +354,9 @@ using the same symbols as the period-and-lead model, with three changes:
     level of the intercept $\beta_I$ is a 330 ms cycle length, the Atrial lead, in a non-converting
     horse.
 
-### Exploratory: a within-horse pattern (confounded)
+### Exploratory
+
+__(a within-horse pattern - confounded)__
 
 A fuller model uses __all__ the data (both treatments) with `treatment` and `converted` as fixed
 effects, on the horse / horse-period / timeslot nesting:
@@ -358,7 +370,8 @@ $$
 
 with two new explanatory variables and the full three-level nesting:
 
-  - $t$ is the treatment: 1 for the placebo trial and 0 for the ketodoxapram trial.
+  - $t$ is the treatment: 1 for the ketodoxapram trial and 0 for the placebo trial (placebo is the
+    reference).
   - $v$ is conversion: 1 if the horse converted in that period and 0 otherwise.
   - Because the placebo-and-converted combination never occurs, $\beta_{t}$ and $\beta_{v}$ together
     describe exactly the three observed situations, and $\beta_{v}$ is the AERP difference between
@@ -366,7 +379,7 @@ with two new explanatory variables and the full three-level nesting:
   - The random effects use the full horse / horse-period / timeslot nesting
     ($b_{I, h_i} + b_{I, h_i, p_i} + b_{I, h_i, p_i, m_i}$), as in the period-and-lead model. The
     reference level of the intercept $\beta_I$ is a 330 ms cycle length, the Atrial lead, in a
-    ketodoxapram trial that did not convert.
+    placebo trial that did not convert.
 
 It looks more powerful — but that power is borrowed from __within-horse__ contrasts (a horse's
 converting ketodoxapram period against its own non-converting placebo period), and those contrasts
@@ -389,6 +402,8 @@ of the research question. Three things make it untrustworthy:
 # Model results
 
 ## Period and lead model
+
+__(research question 1 and 2)__
 
 Below are the full results of the period-and-lead model. The first block is the summary of the
 fitted model (without the interaction). The second block is the likelihood-ratio test that
@@ -423,7 +438,11 @@ write_tsv(aerp_data$converted, file.path(out_dpath, "converted.tsv"))
 
 ## Conversion model
 
-### Primary test: between-horse, ketodoxapram trials only
+__(research question 3)__
+
+### Primary test
+
+__(between-horse, ketodoxapram trials only)__
 
 This is the primary conversion analysis: converters vs non-converters __among the ketodoxapram
 trials only__. The block below is the likelihood-ratio test for the `converted` term.
@@ -446,7 +465,9 @@ an __underpowered, inconclusive__ result: it gives __no support__ to the trait h
 does __not exclude__ it either — the study is far too small to settle the question in either
 direction.
 
-### Exploratory: a within-horse pattern (confounded)
+### Exploratory
+
+__(a within-horse pattern - confounded)__
 
 The fuller model below uses __all__ the data, with `treatment` and `converted` as fixed effects.
 Its conversion term is borderline significant (likelihood-ratio test p ≈ 0.05) — but, as explained

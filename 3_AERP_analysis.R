@@ -106,7 +106,9 @@ data_cleanup <- function(fpath_old, fpath_new) {
         # dose events with no contradictions, and confirms both imputed placebo periods.
         mutate(treatment = ifelse(
             is.na(treatment) & !is.na(converted), "placebo", treatment
-        ))
+        )) %>%
+        # placebo is the reference level throughout (so model coefficients are relative to it)
+        mutate(treatment = factor(treatment, levels = c("placebo", "ketodoxapram")))
 
     # join cleaned converted data with AERP measuerements
     tbbls$aerp <- cleaned_ %>%
