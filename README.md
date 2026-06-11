@@ -1,14 +1,17 @@
 # Acute atrial fibrillation in horses — statistical analysis
 
-This repository contains the statistical analysis supporting a study on **acute
-atrial fibrillation (AF) in horses** and its treatment with **ketodoxapram**, the
-investigational drug under evaluation.
+This repository supports a study on **acute atrial fibrillation (AF) in horses** and
+its treatment with **ketodoxapram**, the investigational drug under evaluation.
 
-The work is a collaboration: 
-- the veterinary experiment and clinical interpretation are led by Lize-Maria
-  Verhaeghe (DVM, Faculty of Veterinary Medicine, Ghent University); this
-  repository holds the data processing and statistical modelling.
-- TODO: me
+The study itself is led by Lize-Maria Verhaeghe, and is by far the larger part
+of the work; this repository covers only the supporting statistical analysis.
+
+- __Lize-Maria Verhaeghe__ ([0009-0008-3462-0749](https://orcid.org/0009-0008-3462-0749)) \
+  DVM, Faculty of Veterinary Medicine, Ghent University. \
+  Contribution: design, execution, and clinical interpretation.
+- __Sam De Meyer__ ([0000-0003-0152-4829](https://orcid.org/0000-0003-0152-4829)) \
+  postdoctoral researcher, VIB–UGent Center for Plant Systems Biology. \
+  Contribution: the data processing and statistical modelling (this repository).
 
 The analysis is split into two largely independent parts, each with its own report:
 
