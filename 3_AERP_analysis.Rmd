@@ -76,7 +76,7 @@ here::i_am("3_AERP_analysis.Rmd")
 source(here::here("3_AERP_analysis.R"))
 
 inp_dpath <- here::here("input_data")
-out_dpath <- here::here("output_data")
+out_dpath <- here::here("output_data", "AERP_analysis")
 dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
 ```
 
