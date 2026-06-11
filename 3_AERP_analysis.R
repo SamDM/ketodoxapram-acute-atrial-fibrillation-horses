@@ -167,6 +167,21 @@ plot_aerp_data <- function(aerp_tbbl) {
         )) %>%
         ungroup()
 
+    facet_labels <- aerp_tbbl %>%
+        distinct(subject, period, treatment, converted) %>%
+        mutate(
+            treat_short = ifelse(as.character(treatment) == "ketodoxapram", "keto", as.character(treatment)),
+            mark = dplyr::case_when(
+                is.na(converted) ~ "",
+                converted == 1   ~ "✓",
+                TRUE             ~ "✗"
+            ),
+            line = paste0("period ", period, ": ", treat_short, " ", mark)
+        ) %>%
+        arrange(subject, period) %>%
+        group_by(subject) %>%
+        summarise(label = paste(line, collapse = "\n"), .groups = "drop")
+
     ggplot() +
         geom_vline(
             xintercept = as.numeric(levels(aerp_tbbl$AERP_s1s1)),
@@ -184,6 +199,17 @@ plot_aerp_data <- function(aerp_tbbl) {
         geom_point(
             data = plot_data,
             aes(x = x_num, y = AERP, colour = period, shape = period)
+        ) +
+        geom_label(
+            data = facet_labels,
+            aes(x = -Inf, y = Inf, label = label),
+            hjust = 0, vjust = 1,
+            size = 2.8,
+            lineheight = 1.3,
+            label.size = 0,
+            fill = NA,
+            label.padding = unit(0.4, "lines"),
+            inherit.aes = FALSE
         ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         facet_grid(rows = vars(lead), cols = vars(subject)) +
