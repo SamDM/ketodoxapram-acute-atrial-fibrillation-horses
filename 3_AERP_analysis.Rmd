@@ -85,6 +85,11 @@ aerp_data <- data_cleanup(
   file.path(inp_dpath, "timeseries_data.tsv"),
   file.path(inp_dpath, "AERP_data.tsv")
 )
+
+schedule_fpath <- here::here(
+  "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"
+)
+stopifnot("Run 2_timeseries_analysis.Rmd first" = file.exists(schedule_fpath))
 ```
 
 # Objective
@@ -168,20 +173,20 @@ aerp_data$converted %>%
   knitr::kable(., n = nrow(.))
 ```
 
+The timeline below shows the full experimental sequence for each horse: the three AERP
+measurement timeslots (recorded in sinus rhythm, before any drug was given) followed by the
+dose event (placebo or ketodoxapram) and the conversion outcome for that period.
+The AERP measurements always precede the dose by several days, which is relevant for
+research question 3: the AERP reflects the horse's baseline state, not any acute response
+to the drug.
+
 ```{r event_timeline, echo=FALSE, warning=FALSE, results='asis'}
-schedule_fpath <- here::here(
-    "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"
+timeline <- make_event_timeline(
+    file.path(inp_dpath, "timeseries_data.tsv"),
+    file.path(inp_dpath, "AERP_data.tsv"),
+    schedule_fpath
 )
-if (file.exists(schedule_fpath)) {
-    timeline <- make_event_timeline(
-        file.path(inp_dpath, "timeseries_data.tsv"),
-        file.path(inp_dpath, "AERP_data.tsv"),
-        schedule_fpath
-    )
-    cat(format_timeline_markdown(timeline), "\n")
-} else {
-    cat("*Timeline not available: run the timeseries analysis first to generate the schedule file.*\n")
-}
+cat(format_timeline_markdown(timeline), "\n")
 ```
 
 <details>
@@ -569,27 +574,20 @@ For each horse it gives the mean AERP in its ketodoxapram and placebo periods (a
 together with how many days before the dose each period was actually measured.
 
 ```{r within_horse_evidence_table, echo=FALSE, warning=FALSE, results='asis'}
-sched_fpath <- here::here(
-  "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"
-)
-if (file.exists(sched_fpath)) {
-  summarise_within_horse_evidence(aerp_data$aerp, sched_fpath) %>%
-    mutate(across(c(ketodoxapram, placebo, keto_minus_placebo), ~round(., 1))) %>%
-    select(subject, converter, ketodoxapram, placebo, keto_minus_placebo,
-           ketodoxapram_gap_days, placebo_gap_days) %>%
-    rename(
-      Horse = subject,
-      `Ever converted?` = converter,
-      `Keto AERP` = ketodoxapram,
-      `Placebo AERP` = placebo,
-      `Diff (keto − placebo)` = keto_minus_placebo,
-      `Keto gap (days)` = ketodoxapram_gap_days,
-      `Placebo gap (days)` = placebo_gap_days
-    ) %>%
-    knitr::kable(., n = nrow(.))
-} else {
-  cat("*(AERP-to-dose gaps are taken from the part-1 schedule; render `2_timeseries_analysis.Rmd` first.)*")
-}
+summarise_within_horse_evidence(aerp_data$aerp, schedule_fpath) %>%
+  mutate(across(c(ketodoxapram, placebo, keto_minus_placebo), ~round(., 1))) %>%
+  select(subject, converter, ketodoxapram, placebo, keto_minus_placebo,
+         ketodoxapram_gap_days, placebo_gap_days) %>%
+  rename(
+    Horse = subject,
+    `Ever converted?` = converter,
+    `Keto AERP` = ketodoxapram,
+    `Placebo AERP` = placebo,
+    `Diff (keto − placebo)` = keto_minus_placebo,
+    `Keto gap (days)` = ketodoxapram_gap_days,
+    `Placebo gap (days)` = placebo_gap_days
+  ) %>%
+  knitr::kable(., n = nrow(.))
 ```
 
 Two things are visible at once. Every converter had a higher AERP in its (converting) ketodoxapram
@@ -616,10 +614,10 @@ The model leads to the following conclusions.
     34 ms to the AERP, but going all the way from 330 to 800 ms adds only about 49 ms: the effect
     clearly saturates. The cycle length is not of biological interest in itself here; it is included
     only so that its effect is properly accounted for when estimating the period and lead effects.
-  - __Period__ (research question). There is __no significant difference__ between
+  - __Period__ (research question 1). There is __no significant difference__ between
     period 1 and period 2 (estimate +0.3 ms, p = 0.96). In other words, the AERP does __not__ change
     after a horse is cured from atrial fibrillation.
-  - __Lead__ (research question). The Ventricular lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
+  - __Lead__ (research question 2). The Ventricular lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
     and this difference is significant, although only barely (p = 0.015).
   - __Period × Lead interaction__. The likelihood-ratio test is not significant (p = 0.12),
     meaning there is no evidence that the (absence of a) period effect differs between the two leads.
