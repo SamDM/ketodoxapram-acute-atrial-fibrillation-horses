@@ -88,7 +88,7 @@ Each horse is studied in a randomized cross-over design and receives two treatme
 Within a treatment session a horse may receive several doses, with physiological
 measurements recorded around each dose. Seven variables are analysed, each of which has a
 time series available around every treatment (a baseline phase before the first dose and
-repeated measurements out to roughly 20 minutes afterwards):
+repeated measurements out to roughly 1 hour afterwards):
 
 | Variable      | Meaning                                            |
 |---------------|----------------------------------------------------|
@@ -112,7 +112,7 @@ For each variable, we ask three questions:
 
 Each of the questions above is asked at __two time scales__:
 
-- a __sustained__ effect over the full post-treatment window (up to ~20 minutes), and
+- a __sustained__ effect over the full post-treatment window (up to ~1 hour), and
 - a __short-term, transient effect__ in the first few minutes immediately after a dose.
   This transient is referred to throughout as the __"shock"__ effect: a brief spike that
   quickly subsides, plausibly a stress/handling reaction to the injection rather than a

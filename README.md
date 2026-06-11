@@ -80,7 +80,7 @@ around each dose.
 > **Note on dosing:** by agreement with the study team, the 3rd and 4th
 > ketodoxapram doses of **Max Frisco** and **Newt** are dropped from the analysis so
 > that every horse contributes exactly two administrations, and the time-series
-> figures are truncated at 20 minutes post-dose.
+> figures are truncated at 1 hour post-dose.
 
 ---
 
@@ -96,7 +96,7 @@ For each measured physiological variable, the analysis asks three questions:
 
 In addition, each question is asked at **two time scales**:
 
-- a **sustained** effect over the post-treatment window (up to ~20 minutes), and
+- a **sustained** effect over the post-treatment window (up to ~1 hour), and
 - a **short-term, transient effect** in the first few minutes immediately after a
   dose. This transient is referred to throughout as the **"shock"** effect — a brief
   spike that quickly subsides, plausibly a stress/handling reaction to the injection
@@ -123,16 +123,16 @@ labels used in the data:
 ### 3.3 How the data were collected
 
 - For each horse and each treatment period, a series of measurements is recorded
-  with **exact timestamps**, spanning a baseline phase (approximately ten
+  with **exact timestamps**, spanning a baseline phase (approximately six
   measurements before the first dose) and a post-treatment phase out to roughly
-  20 minutes after each dose.
+  1 hour after each dose.
 - Each row of the raw table records the time, which product (A or B) was given, the
   timing of each dose, and the values of the physiological variables at that moment.
 - Blood pressure, respiratory rate and heart rate are obtained non-invasively; AFCL
   is read from the atrial electrogram during AF.
 - Because measurements are taken close together in time, consecutive measurements
   within a horse are strongly correlated; this temporal structure is an explicit
-  feature of the modelling rather than an afterthought.
+  feature of the modelling.
 
 A few **data-quality corrections** were agreed with the study team during the
 collaboration (e.g. transcription typos in individual measurements were corrected
