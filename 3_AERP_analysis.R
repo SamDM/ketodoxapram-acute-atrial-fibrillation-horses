@@ -167,7 +167,9 @@ plot_aerp_data <- function(aerp_tbbl) {
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         facet_grid(rows = vars(lead), cols = vars(subject)) +
         xlab("S1S1 cycle length (ms)") +
-        ylab("Atrial Effective Refractory Period (ms)")
+        ylab("Atrial Effective Refractory Period (ms)") +
+        guides(colour = guide_legend(direction = "horizontal"), shape = guide_legend(direction = "horizontal")) +
+        theme(legend.position = "bottom")
 }
 
 test_differences <- function(aerp_tbbl) {

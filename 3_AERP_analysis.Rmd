@@ -128,7 +128,7 @@ Period 1 (filled points) and period 2 (open points) are distinguished by colour 
 and the three repeated measurement timeslots are drawn as separate (dashed) lines.
 The dashes are offset slightly for each repeated measurement to make overlapping lines visually distinct.
 
-```{r overview_figure, echo=FALSE, warning=FALSE, message=FALSE, fig.width=14, fig.height=7}
+```{r overview_figure, echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=8}
 figure_overview <- plot_aerp_data(aerp_data$aerp)
 figure_overview
 ```
@@ -293,7 +293,7 @@ cat("````\n")
 ```
 
 ```{r save_results, include=FALSE}
-ggsave_all(file.path(out_dpath, "plot_AERP"), figure_overview, width = 14, height = 7, bg = "white")
+ggsave_all(file.path(out_dpath, "plot_AERP"), figure_overview, width = 12, height = 8, bg = "white")
 write_tsv(aerp_data$aerp, file.path(out_dpath, "aerp.tsv"))
 write_tsv(aerp_data$converted, file.path(out_dpath, "converted.tsv"))
 ```
