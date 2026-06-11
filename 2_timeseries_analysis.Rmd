@@ -75,6 +75,49 @@ models <- list()
 coef_tbbls <- list()
 ```
 
+# Objective
+
+This report investigates how a set of __physiological variables__ respond to treatment
+in six horses with induced acute atrial fibrillation (AF).
+Each horse is studied in a randomized cross-over design and receives two treatments
+(in separate periods, at least 14 days apart):
+
+- __Treatment A__: placebo (the drug vehicle only).
+- __Treatment B__: ketodoxapram, the active drug under investigation.
+
+Within a treatment session a horse may receive several doses, with physiological
+measurements recorded around each dose. Seven variables are analysed, each of which has a
+time series available around every treatment (a baseline phase before the first dose and
+repeated measurements out to roughly 20 minutes afterwards):
+
+| Variable      | Meaning                                            |
+|---------------|----------------------------------------------------|
+| `AFCL  (ms)`  | Atrial fibrillation cycle length                   |
+| `Syst BP`     | Systolic (non-invasive) blood pressure             |
+| `Dias BP`     | Diastolic (non-invasive) blood pressure            |
+| `MAP`         | Mean arterial pressure                             |
+| `PP`          | Pulse pressure (systolic minus diastolic)          |
+| `Adem freq`   | Respiratory rate (breaths/min)                     |
+| `Hart freq`   | Heart rate (beats/min)                             |
+
+## Effect of treatment on the physiological variables
+
+For each variable, we ask three questions:
+
+1. What is the effect of __treatment A (placebo)__ compared to baseline?
+2. What is the effect of __treatment B (ketodoxapram)__ compared to baseline?
+3. What is the effect of __treatment B compared to treatment A__?
+
+## Sustained versus short-term ("shock") effects
+
+Each of the questions above is asked at __two time scales__:
+
+- a __sustained__ effect over the full post-treatment window (up to ~20 minutes), and
+- a __short-term, transient effect__ in the first few minutes immediately after a dose.
+  This transient is referred to throughout as the __"shock"__ effect: a brief spike that
+  quickly subsides, plausibly a stress/handling reaction to the injection rather than a
+  pharmacological effect. It is defined as roughly the first three minutes after a dose.
+
 # Overview of the data
 
 #### {.tabset}
@@ -287,7 +330,9 @@ models$models2 <- map(results, "model2")
 coef_tbbls$base <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
 ```
 
-# Significance of treatment effects {.tabset}
+# Model results
+
+## Significance of treatment effects {.tabset}
 
 Below are tables of the estimated coefficients for each model and each measured variable.
 Because multiple (2) models were fitted, on mutiple (7) variables, we have to do multiple testing correction.
@@ -322,17 +367,17 @@ coef_tbbls$mtc_pretty <- coef_tbbls$mtc %>%
   rename(measurement = measurement_name)
 ```
 
-## Tested coefficients
+### Tested coefficients
 ```{r show_coefficients_tested, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbls$mtc_pretty %>% filter(!is.na(significant)), n = nrow(coef_tbbls$mtc_pretty))
 ```
 
-## All coefficients
+### All coefficients
 ```{r show_coefficients_all, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbls$mtc_pretty, n = nrow(coef_tbbls$mtc_pretty))
 ```
 
-# Model plots {.tabset}
+## Model plots {.tabset}
 
 Each model for each measured variable is shown below.
 For each model, the model "summary" is shown first,
@@ -352,9 +397,9 @@ i <- 0
 for (variable_of_interest in variables_of_interest) {
     i <- i + 1
     cat("\n")
-    cat("## ", variable_of_interest, " {.tabset} \n\n")
+    cat("### ", variable_of_interest, " {.tabset} \n\n")
 
-    cat("### Model 1\n\n")
+    cat("#### Model 1\n\n")
     # show model summary
     cat("````verbatim\n")
     cat("```\n")
@@ -366,7 +411,7 @@ for (variable_of_interest in variables_of_interest) {
     cat("\n")
     cat("\n")
 
-    cat("### Model 2\n\n")
+    cat("#### Model 2\n\n")
     # show model summary
     cat("````verbatim\n")
     cat("```\n")
@@ -395,6 +440,36 @@ iwalk(figures$models1, function(figure, variable_of_interest) {
   ggsave_all(glue::glue("{out_dpath}/plots/models/plot_{variable_of_interest}"), figure, width = 10, height = 8, bg = "white")
 })
 ```
+
+# Conclusions
+
+Across the seven variables, the two models and the Bonferroni-corrected significance
+threshold (α = 0.05 / 35 ≈ 0.0014), the analysis leads to the following conclusions.
+
+  - __Treatment A (placebo) has no detectable effect.__ None of the placebo coefficients is
+    significant for any of the seven variables, neither the sustained effect
+    (`treatment_a_applied`) nor the short-term "shock" (`shock_a`). This is reassuring: the
+    drug vehicle on its own does not measurably change any physiological variable.
+  - __Treatment B (ketodoxapram) raises AFCL and blood pressure (sustained effect).__ The
+    sustained effect of ketodoxapram is significant for AFCL (about +34 ms), systolic BP
+    (about +18), diastolic BP (about +13) and mean arterial pressure (about +16). It is
+    __not__ significant for pulse pressure, respiratory rate or heart rate after correction.
+  - __Ketodoxapram also produces a short-term "shock" spike.__ The transient effect in the
+    first few minutes after a dose (`shock_b`) is significant for systolic BP (about +11),
+    diastolic BP (about +7), mean arterial pressure (about +8) and heart rate (about +12).
+    This is consistent with a brief stress/handling response to the injection rather than a
+    pharmacological effect.
+  - __These effects largely persist when ketodoxapram is compared directly to placebo
+    (B versus A).__ The B-versus-A contrast is significant for AFCL (about +34 ms), diastolic
+    BP (about +14) and mean arterial pressure (about +16). For systolic BP the contrast is of
+    a similar size (about +18) but lands just above the corrected threshold (p ≈ 0.0014), so
+    it is reported as non-significant under the strict Bonferroni rule.
+  - __No effect on pulse pressure or respiratory rate.__ Neither variable shows a significant
+    treatment effect at either time scale. Heart rate shows only a transient "shock" effect,
+    not a sustained one.
+  - __Temporal correlation is accounted for.__ Consecutive measurements within a horse are
+    strongly correlated; the CAR(1) error structure absorbs this dependency, so the effects
+    above are not artefacts of treating closely-spaced measurements as independent.
 
 <!-- # TODO
 
