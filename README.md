@@ -140,28 +140,7 @@ code.
 
 ## 4. Part 2 — AERP (atrial effective refractory period) analysis
 
-### 4.1 What AERP is and how it is measured
-
-The **atrial effective refractory period** is the time a heart-muscle cell needs
-before it can be re-activated — effectively, the shortest interval at which the
-tissue will still respond to a stimulus. It is measured by **electrical pacing**:
-
-- The heart is paced at a fixed base rate, the **S1S1 cycle length**. A shorter
-  S1S1 means faster pacing (e.g. an S1S1 of 800 ms corresponds to ~75 bpm).
-- A premature stimulus (**S1S2**) is then introduced at progressively shorter
-  coupling intervals until the tissue no longer responds. The **AERP** is recorded
-  as the **longest interval without capture** — the longest S1S2 coupling at which
-  the stimulus fails to trigger activation.
-- As a general rule, **the faster the pacing (shorter S1S1), the shorter the AERP**.
-
-Crucially, AERP is **always measured in sinus rhythm**, *before* the pacemaker is
-activated to induce AF and *before* any drug is administered.
-
-The protocol measures AERP at **three S1S1 cycle lengths — 330, 500 and 800 ms** —
-in two lead positions, across two periods, and repeated over three measurement
-timeslots per horse (see below).
-
-### 4.2 Research questions
+### 4.1 Research questions
 
 The AERP analysis addresses three questions:
 
@@ -196,6 +175,27 @@ The AERP analysis addresses three questions:
      (relative to its own typical AERP), not the specific period or lead at which a
      given AERP value was recorded. Note that no horse converted on placebo, so
      conversion is effectively conversion on ketodoxapram.
+
+### 4.2 What AERP is and how it is measured
+
+The **atrial effective refractory period** is the time a heart-muscle cell needs
+before it can be re-activated — effectively, the shortest interval at which the
+tissue will still respond to a stimulus. It is measured by **electrical pacing**:
+
+- The heart is paced at a fixed base rate, the **S1S1 cycle length**. A shorter
+  S1S1 means faster pacing (e.g. an S1S1 of 800 ms corresponds to ~75 bpm).
+- A premature stimulus (**S1S2**) is then introduced at progressively shorter
+  coupling intervals until the tissue no longer responds. The **AERP** is recorded
+  as the **longest interval without capture** — the longest S1S2 coupling at which
+  the stimulus fails to trigger activation.
+- As a general rule, **the faster the pacing (shorter S1S1), the shorter the AERP**.
+
+Crucially, AERP is **always measured in sinus rhythm**, *before* the pacemaker is
+activated to induce AF and *before* any drug is administered.
+
+The protocol measures AERP at **three S1S1 cycle lengths — 330, 500 and 800 ms** —
+in two lead positions, across two periods, and repeated over three measurement
+timeslots per horse (see below).
 
 ### 4.3 How the data were collected
 
