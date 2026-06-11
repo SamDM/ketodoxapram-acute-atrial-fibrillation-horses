@@ -35,7 +35,8 @@ data_cleanup <- function(fpath_old, fpath_new) {
             AERP_s1s1 = `AERP meting S1S1 (ms)`,
             AERP_s1s2 = `AERP meting S1S2 (ms).x`,
             AERP = `longest interval without capture`,
-            converted = `Conversie.x`
+            converted = `Conversie.x`,
+            ketodoxapram, Placebo
         ) %>%
         mutate(
             # don't treat measurement as numeric
@@ -70,17 +71,22 @@ data_cleanup <- function(fpath_old, fpath_new) {
                 lead(stringr::str_detect(subject, "^Periode \\d")) # and the row above that
         ) %>%
         filter(is.na(lead)) %>% # exclude actual measurement rows
-        select(subject, converted) %>%
+        select(subject, converted, ketodoxapram, Placebo) %>%
         mutate(period = ifelse( # pull subject column apart
             stringr::str_detect(subject, "Periode 1"),
             yes = "1", no = ifelse(
                 stringr::str_detect(subject, "Periode 2"), yes = "2", no = "either"
             )
         )) %>%
+        # which treatment was given in this period (encoded on the "Periode \\d" rows)
+        mutate(treatment = dplyr::case_when(
+            Placebo == 1 ~ "placebo",
+            ketodoxapram == 1 ~ "ketodoxapram"
+        )) %>%
         # remove "Periode \\d" values from subject column, and fill in subject name instead
         mutate(subject = ifelse(stringr::str_detect(subject, "Periode \\d"), yes = NA, no = subject)) %>%
         tidyr::fill(subject, .direction = "down") %>%
-        select(subject, period, converted)
+        select(subject, period, treatment, converted)
     tbbls$converted <- converted_ %>%
         filter(period != "either") %>%
         left_join(
@@ -88,14 +94,27 @@ data_cleanup <- function(fpath_old, fpath_new) {
                 filter(period == "either") %>%
                 select(subject, converted_any_period = converted),
             by = "subject"
-        )
+        ) %>%
+        # The study is a crossover: every horse gets ketodoxapram in one period and placebo
+        # in the other. Two periods (Ilon p2, Max Frisco p1) are encoded as Placebo = 0 with
+        # a blank ketodoxapram column, leaving treatment missing. Both are the placebo
+        # complement of that horse's keto period, so we impute them as placebo. Periods
+        # where conversion itself was not measured (Costa p2) are left untouched.
+        # This whole treatment assignment was cross-checked against the A/B dosing schedule
+        # of report 2 (output_data/timeseries_analysis/data/summary_by_subject_and_treatment.tsv):
+        # ordering the doses within each horse gives A = placebo, B = ketodoxapram for all 11
+        # dose events with no contradictions, and confirms both imputed placebo periods.
+        mutate(treatment = ifelse(
+            is.na(treatment) & !is.na(converted), "placebo", treatment
+        ))
 
     # join cleaned converted data with AERP measuerements
     tbbls$aerp <- cleaned_ %>%
         filter(!is.na(period)) %>%
-        select(-converted) %>%
+        select(-converted, -ketodoxapram, -Placebo) %>%
         mutate(period = as.character(period)) %>%
-        left_join(tbbls$converted, by = c("subject", "period"))
+        left_join(tbbls$converted, by = c("subject", "period")) %>%
+        relocate(treatment, .after = period)
 
     tbbls
 }
@@ -193,9 +212,40 @@ test_differences <- function(aerp_tbbl) {
     )
 }
 
-test_conversion <- function(aerp_data) {
-    aerp_data$aerp
-    aerp_data$conversion
+test_conversion <- function(aerp_tbbl) {
+    # Does the baseline AERP differ between trials that converted and those that did not?
+    #
+    # We model AERP as the response (keeping all measurements and the random-effects
+    # structure), with `treatment` as a covariate. Treatment must be conditioned on
+    # because no horse ever converted on placebo: the three observed cells are
+    # placebo/not-converted, keto/not-converted and keto/converted (placebo/converted is
+    # empty). The additive `treatment + converted` therefore saturates those cells, and the
+    # `converted` coefficient is the AERP difference between keto-converters and
+    # keto-non-converters -- exactly the research question.
+    # Restrict to complete cases so both models are fit on identical data (otherwise the
+    # likelihood-ratio test is invalid). This drops the rows where conversion was not
+    # measured (Costa, period 2) and the few rows with a missing AERP value.
+    aerp_tbbl <- aerp_tbbl %>%
+        filter(!is.na(converted), !is.na(treatment), !is.na(AERP)) %>%
+        mutate(converted = as.factor(converted))
+    model_null <- lme(
+        AERP ~ AERP_s1s1 + lead + treatment,
+        random = ~ 1 | subject/measurement,
+        data = aerp_tbbl,
+        method = "ML",
+        na.action = na.omit
+    )
+    model_conversion <- lme(
+        AERP ~ AERP_s1s1 + lead + treatment + converted,
+        random = ~ 1 | subject/measurement,
+        data = aerp_tbbl,
+        method = "ML",
+        na.action = na.omit
+    )
+    list(
+        summary = summary(model_conversion),
+        lrt = anova(model_null, model_conversion)
+    )
 }
 
 ._interactive_testing <- function() {
@@ -216,6 +266,9 @@ test_conversion <- function(aerp_data) {
         print()
     aerp_data_$aerp %>%
         test_differences() %>%
+        print()
+    aerp_data_$aerp %>%
+        test_conversion() %>%
         print()
 }
 

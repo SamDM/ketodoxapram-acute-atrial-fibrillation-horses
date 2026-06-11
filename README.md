@@ -82,6 +82,77 @@ around each dose.
 > that every horse contributes exactly two administrations, and the time-series
 > figures are truncated at 20 minutes post-dose.
 
+### 2.1 Timeline of events per horse
+
+The table below lays out, for each horse, the chronological sequence of events across
+both periods. Two kinds of event are interleaved by date:
+
+- **AERP measurement timeslots** — recorded in sinus rhythm, *before* any drug is given
+  (the three timeslots per period; part 2).
+- **Dose events** — when the assigned treatment was administered (the schedule of part 1).
+
+The treatment of each period was reconciled between the two datasets: ordering the doses
+within each horse gives a consistent mapping (**treatment A = placebo, treatment B =
+ketodoxapram**) with no contradictions. **Conversion** is shown on the dose row, since it is
+the outcome of administering the drug.
+
+| Horse | Date | AERP period | Timeslot | Dose given | Converted |
+|-------|------|:-----------:|:--------:|------------|:---------:|
+| Bagada | 2023-04-04 | 1 | 1 |  |  |
+|  | 2023-04-05 | 1 | 2 |  |  |
+|  | 2023-04-06 | 1 | 3 |  |  |
+|  | 2023-06-21 | 1 |  | placebo | No |
+|  | 2023-07-12 | 2 | 1 |  |  |
+|  | 2023-07-13 | 2 | 2 |  |  |
+|  | 2023-07-14 | 2 | 3 |  |  |
+|  | 2023-07-31 | 2 |  | ketodoxapram | Yes |
+| Ilon | 2023-04-04 | 1 | 1 |  |  |
+|  | 2023-04-05 | 1 | 2 |  |  |
+|  | 2023-04-06 | 1 | 3 |  |  |
+|  | 2023-06-14 | 1 |  | ketodoxapram | Yes |
+|  | 2023-07-10 | 2 | 1 |  |  |
+|  | 2023-07-12 | 2 | 2 |  |  |
+|  | 2023-07-13 | 2 | 3 |  |  |
+|  | 2023-08-05 | 2 |  | placebo | No |
+| Costa | 2023-04-04 | 1 | 1 |  |  |
+|  | 2023-04-05 | 1 | 2 |  |  |
+|  | 2023-04-06 | 1 | 3 |  |  |
+|  | 2023-04-24 | 1 |  | ketodoxapram | Yes |
+|  | 2023-06-23 | 2 | 1 |  |  |
+|  | 2023-06-23 | 2 | 2 |  |  |
+|  | 2023-06-24 | 2 | 3 |  |  |
+| Lancel | 2024-01-17 | 1 | 1 |  |  |
+|  | 2024-01-18 | 1 | 2 |  |  |
+|  | 2024-01-19 | 1 | 3 |  |  |
+|  | 2024-02-08 | 1 |  | ketodoxapram | Yes |
+|  | 2024-03-14 | 2 | 1 |  |  |
+|  | 2024-03-15 | 2 | 2 |  |  |
+|  | 2024-03-18 | 2 | 3 |  |  |
+|  | 2024-04-08 | 2 |  | placebo | No |
+| Max Frisco | 2024-01-04 | 1 | 1 |  |  |
+|  | 2024-01-05 | 1 | 2 |  |  |
+|  | 2024-01-08 | 1 | 3 |  |  |
+|  | 2024-01-18 | 1 |  | placebo | No |
+|  | 2024-02-09 | 2 | 1 |  |  |
+|  | 2024-02-09 | 2 | 2 |  |  |
+|  | 2024-02-10 | 2 | 3 |  |  |
+|  | 2024-02-22 | 2 |  | ketodoxapram | No |
+| Newt | 2024-01-04 | 1 | 1 |  |  |
+|  | 2024-01-05 | 1 | 2 |  |  |
+|  | 2024-01-08 | 1 | 3 |  |  |
+|  | 2024-02-15 | 1 |  | ketodoxapram | No |
+|  | 2024-03-14 | 2 | 1 |  |  |
+|  | 2024-03-15 | 2 | 2 |  |  |
+|  | 2024-03-18 | 2 | 3 |  |  |
+|  | 2024-03-29 | 2 |  | placebo | No |
+
+Two points to note from the timeline:
+
+- **Costa** has no dose event in period 2: his conversion status there was not measured, so
+  that period contributes AERP measurements only.
+- Newt's period-1 AERP dates were entered as **2014** in the raw spreadsheet (an obvious
+  typo for 2024) and are shown here corrected; the year is not used in any analysis.
+
 ---
 
 ## 3. Part 1 — Time-series analysis of physiological variables
@@ -230,6 +301,7 @@ timeslots per horse (see below).
 | [`1_sanitize_data.R`](1_sanitize_data.R) | Shared data-cleaning helpers: parses timestamps, assigns treatment (A/B) and dose timing in a consistent format. |
 | [`2_timeseries_analysis.R`](2_timeseries_analysis.R) / [`.Rmd`](2_timeseries_analysis.Rmd) | Time-series modelling functions and the rendered report (part 1). |
 | [`3_AERP_analysis.R`](3_AERP_analysis.R) / [`.Rmd`](3_AERP_analysis.Rmd) | AERP modelling functions and the rendered report (part 2). |
+| [`4_event_timeline.R`](4_event_timeline.R) | Builds the per-horse event timeline (section 2.1) by interleaving AERP timeslots with the part-1 dose schedule; prints it as a markdown table. |
 | [`output_data/`](output_data/) | Cleaned data tables and figures produced by the reports. |
 
 The two `.Rmd` files render to standalone HTML reports

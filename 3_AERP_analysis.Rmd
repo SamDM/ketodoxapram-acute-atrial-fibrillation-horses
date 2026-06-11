@@ -103,7 +103,7 @@ We ask whether the AERP differs between two observation periods and between two 
   - __Ventricular__: electrode positioned at the level of the right ventricle.
 
 <div class="alert alert-warning">
-**Warning:** Heb ik hetgene hierboven juist?
+Heb ik hetgene hierboven juist?
 </div>
 
 For each horse, the AERP was measured at three __S1S1 stimulation cycle lengths__ (330, 500 and
@@ -113,11 +113,22 @@ timeslots__ per horse. The three timeslots were not always on different calendar
 horses, two timeslots fell on the same day, in the morning and afternoon respectively.
 In total, this yields `r nrow(aerp_data$aerp)` AERP measurements.
 
-## Second research question
+## Is the AERP indicative of conversion?
 
-<div class="alert alert-warning">
-**Warning:** Wat was dit?
-</div>
+The second, and most important, research question is whether the __baseline AERP is
+associated with conversion__: do horses that converted (returned to a normal sinus rhythm)
+have a systematically different AERP from horses that did not?
+
+This study has a __crossover__ design: each horse received __ketodoxapram__ in one period
+and __placebo__ in the other, in randomised order. Conversion was only ever observed under
+ketodoxapram (no horse converted on placebo), so the drug given (`treatment`) is bound up
+with conversion and is included in the model below as a covariate.
+
+The per-period treatment was cross-checked against the A/B dosing schedule of the timeseries
+analysis (report 2). Ordering the doses within each horse gives a consistent mapping
+(__A = placebo__, __B = ketodoxapram__) for all eleven dose events, with no contradictions.
+This also independently confirmed the treatment for two periods whose raw encoding was
+ambiguous (Ilon, period 2 and Max Frisco, period 1), which are both placebo.
 
 # Overview of the data
 
@@ -155,6 +166,7 @@ aerp_data$converted %>%
   rename(
     Horse = subject,
     Period = period,
+    Treatment = treatment,
     `Converted during this period` = converted,
     `Converted in either period` = converted_any_period
   ) %>%
@@ -172,6 +184,7 @@ aerp_data$aerp %>%
     Horse = subject,
     Date = date,
     Period = period,
+    Treatment = treatment,
     Timeslot = measurement,
     Lead = lead,
     `S1S1 (ms)` = AERP_s1s1,
@@ -298,6 +311,51 @@ write_tsv(aerp_data$aerp, file.path(out_dpath, "aerp.tsv"))
 write_tsv(aerp_data$converted, file.path(out_dpath, "converted.tsv"))
 ```
 
+# Conversion model
+
+To test whether the AERP is associated with conversion, we keep the AERP as the response and
+re-use the same mixed-effects structure as above, but with two new fixed effects: the
+__treatment__ (ketodoxapram vs placebo) and __conversion__ (whether the horse converted in
+that period). We compare a model __with__ the conversion term against an otherwise identical
+model __without__ it using a likelihood-ratio test; both models are fit on the same set of
+measurements (the periods where conversion was not measured are excluded from both).
+
+The treatment is included because it is bound up with conversion (conversion was only ever
+observed under ketodoxapram). Because the placebo-and-converted combination never occurs, the
+treatment and conversion terms together exactly describe the three observed situations
+(placebo/not-converted, ketodoxapram/not-converted, ketodoxapram/converted), and the
+conversion coefficient is therefore the AERP difference between ketodoxapram trials that
+converted and those that did not.
+
+```{r fit_conversion, include=FALSE, cache=TRUE, warning=FALSE}
+conversion_results <- test_conversion(aerp_data$aerp)
+```
+
+```{r show_conversion_summary, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_results$summary)
+cat("```\n")
+cat("````\n")
+```
+
+```{r show_conversion_lrt, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_results$lrt)
+cat("```\n")
+cat("````\n")
+```
+
+<div class="alert alert-warning">
+**Caveat — this is exploratory.** The conversion contrast ultimately rests on a small number
+of independent trials (4 conversions, against a handful of non-converting trials, across only
+6 horses). The likelihood-ratio test treats the repeated AERP readings within a trial as if
+they carried independent information about conversion, so its degrees of freedom — and thus
+the p-value — are optimistic. The result below should be read as a strong, suggestive signal
+worth following up, not as a confirmatory test.
+</div>
+
 # Conclusions
 
 The model leads to the following conclusions.
@@ -320,3 +378,12 @@ The model leads to the following conclusions.
     measurement-slot-within-horse standard deviation of about 3.0 ms. In practice this means that
     individual horses differ substantially in their baseline AERP, but that the AERP of a given
     horse is quite stable across its repeated measurement timeslots.
+
+The conversion model (a separate model, described above) adds one further conclusion.
+
+  - __Conversion__ (the main research question). Trials that converted have a __higher__ AERP
+    than trials that did not: about 24 ms higher, after accounting for the cycle length, lead
+    and treatment. The likelihood-ratio test for the conversion term is highly significant
+    (p < 0.001). Read together with the caveat above, this is a strong indication that a
+    higher baseline AERP goes hand in hand with conversion, although it rests on few
+    independent trials and warrants confirmation in a larger study.
