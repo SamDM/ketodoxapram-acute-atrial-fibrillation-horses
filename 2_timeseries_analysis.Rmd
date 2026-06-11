@@ -457,8 +457,6 @@ threshold (α = 0.05 / 35 ≈ 0.0014), the analysis leads to the following concl
   - __Ketodoxapram also produces a short-term "shock" spike.__ The transient effect in the
     first few minutes after a dose (`shock_b`) is significant for systolic BP (about +11),
     diastolic BP (about +7), mean arterial pressure (about +8) and heart rate (about +12).
-    This is consistent with a brief stress/handling response to the injection rather than a
-    pharmacological effect.
   - __These effects largely persist when ketodoxapram is compared directly to placebo
     (B versus A).__ The B-versus-A contrast is significant for AFCL (about +34 ms), diastolic
     BP (about +14) and mean arterial pressure (about +16). For systolic BP the contrast is of
