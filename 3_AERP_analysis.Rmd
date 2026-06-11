@@ -314,11 +314,11 @@ write_tsv(aerp_data$converted, file.path(out_dpath, "converted.tsv"))
 # Conversion model
 
 To test whether the AERP is associated with conversion, we keep the AERP as the response and
-re-use the same mixed-effects structure as above, but with two new fixed effects: the
-__treatment__ (ketodoxapram vs placebo) and __conversion__ (whether the horse converted in
-that period). We compare a model __with__ the conversion term against an otherwise identical
-model __without__ it using a likelihood-ratio test; both models are fit on the same set of
-measurements (the periods where conversion was not measured are excluded from both).
+add two new fixed effects: the __treatment__ (ketodoxapram vs placebo) and __conversion__
+(whether the horse converted in that period). We compare a model __with__ the conversion term
+against an otherwise identical model __without__ it using a likelihood-ratio test; both models
+are fit on the same set of measurements (the periods where conversion was not measured are
+excluded from both).
 
 The treatment is included because it is bound up with conversion (conversion was only ever
 observed under ketodoxapram). Because the placebo-and-converted combination never occurs, the
@@ -326,6 +326,19 @@ treatment and conversion terms together exactly describe the three observed situ
 (placebo/not-converted, ketodoxapram/not-converted, ketodoxapram/converted), and the
 conversion coefficient is therefore the AERP difference between ketodoxapram trials that
 converted and those that did not.
+
+There is one important difference from the model in the previous section. __Conversion is a
+single fact about a whole horse-period__ — a horse either converted in that period or it did
+not — yet that period contains roughly eighteen individual AERP measurements (three timeslots
+× two leads × three cycle lengths). Those eighteen measurements are __not__ eighteen
+independent pieces of evidence about conversion; they all share the same conversion outcome.
+To stop the model from mistaking them for independent trials (which would make the result look
+far more certain than it is), we add a __random intercept at the horse-period level__: the
+measurements are grouped by horse, then by period within horse, then by timeslot. With this
+grouping the conversion effect is judged against the number of independent horse-periods
+(about eleven), not the number of individual measurements (about two hundred). This is the
+right yard-stick, and it is why the p-value below is much more modest than a naïve model would
+report.
 
 ```{r fit_conversion, include=FALSE, cache=TRUE, warning=FALSE}
 conversion_results <- test_conversion(aerp_data$aerp)
@@ -348,12 +361,11 @@ cat("````\n")
 ```
 
 <div class="alert alert-warning">
-**Caveat — this is exploratory.** The conversion contrast ultimately rests on a small number
-of independent trials (4 conversions, against a handful of non-converting trials, across only
-6 horses). The likelihood-ratio test treats the repeated AERP readings within a trial as if
-they carried independent information about conversion, so its degrees of freedom — and thus
-the p-value — are optimistic. The result below should be read as a strong, suggestive signal
-worth following up, not as a confirmatory test.
+**Caveat — this is exploratory.** Even with the correct grouping, the conversion contrast
+rests on a small number of independent trials: 4 conversions, against a handful of
+non-converting trials, across only 6 horses. The effect is therefore borderline
+(likelihood-ratio test p ≈ 0.05), and should be read as a suggestive signal worth following up
+in a larger study, not as a confirmatory result.
 </div>
 
 # Conclusions
@@ -381,9 +393,11 @@ The model leads to the following conclusions.
 
 The conversion model (a separate model, described above) adds one further conclusion.
 
-  - __Conversion__ (the main research question). Trials that converted have a __higher__ AERP
-    than trials that did not: about 24 ms higher, after accounting for the cycle length, lead
-    and treatment. The likelihood-ratio test for the conversion term is highly significant
-    (p < 0.001). Read together with the caveat above, this is a strong indication that a
-    higher baseline AERP goes hand in hand with conversion, although it rests on few
-    independent trials and warrants confirmation in a larger study.
+  - __Conversion__ (the main research question). Trials that converted tend to have a
+    __higher__ AERP than trials that did not: about 23 ms higher, after accounting for the
+    cycle length, lead and treatment. Once the test is judged against the number of
+    independent horse-periods (rather than individual measurements), this difference is
+    __borderline significant__ (likelihood-ratio test p ≈ 0.05). It is consistent with the
+    clinical hypothesis that horses with a longer AERP are easier to convert, but — resting on
+    only four conversions across six horses — it is suggestive rather than conclusive and
+    warrants confirmation in a larger study.

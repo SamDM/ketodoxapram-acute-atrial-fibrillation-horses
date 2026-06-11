@@ -222,6 +222,18 @@ test_conversion <- function(aerp_tbbl) {
     # empty). The additive `treatment + converted` therefore saturates those cells, and the
     # `converted` coefficient is the AERP difference between keto-converters and
     # keto-non-converters -- exactly the research question.
+    #
+    # Random effects: subject / period / measurement. The subject:period level is essential.
+    # Both `treatment` and `converted` take a single value per horse-period, so the ~18 AERP
+    # measurements within a horse-period are NOT independent evidence about conversion.
+    # Without a subject:period random intercept the model treats them as such
+    # (pseudoreplication): it borrows the many measurement rows as if they were independent
+    # trials and produces an implausibly small p-value. With it, the conversion effect is
+    # tested against the ~11 independent horse-periods, as it should be. (The earlier
+    # `test_differences()` model omits this level because its only horse-period-level term,
+    # `period`, is non-significant anyway -- pseudoreplication only inflates significance, so
+    # a null stays safe. Here the term of interest sits at that level, so the level matters.)
+    #
     # Restrict to complete cases so both models are fit on identical data (otherwise the
     # likelihood-ratio test is invalid). This drops the rows where conversion was not
     # measured (Costa, period 2) and the few rows with a missing AERP value.
@@ -230,14 +242,14 @@ test_conversion <- function(aerp_tbbl) {
         mutate(converted = as.factor(converted))
     model_null <- lme(
         AERP ~ AERP_s1s1 + lead + treatment,
-        random = ~ 1 | subject/measurement,
+        random = ~ 1 | subject/period/measurement,
         data = aerp_tbbl,
         method = "ML",
         na.action = na.omit
     )
     model_conversion <- lme(
         AERP ~ AERP_s1s1 + lead + treatment + converted,
-        random = ~ 1 | subject/measurement,
+        random = ~ 1 | subject/period/measurement,
         data = aerp_tbbl,
         method = "ML",
         na.action = na.omit
