@@ -1,5 +1,5 @@
 ---
-title: "Timeseries analysis of physiological variables"
+title: "Effect of treatment on physiological variables over time"
 output:
   html_document:
     toc: true

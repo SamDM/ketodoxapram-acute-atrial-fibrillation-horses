@@ -193,6 +193,11 @@ test_differences <- function(aerp_tbbl) {
     )
 }
 
+test_conversion <- function(aerp_data) {
+    aerp_data$aerp
+    aerp_data$conversion
+}
+
 ._interactive_testing <- function() {
     # don't run interactive testing when building the HTML report
     if (._report_mode()) {
