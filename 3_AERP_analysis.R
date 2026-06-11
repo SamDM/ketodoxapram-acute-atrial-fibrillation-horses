@@ -1,6 +1,7 @@
 here::i_am("3_AERP_analysis.R")
 library(tidyverse)
 library(nlme)
+library(ggtext)
 
 source(here::here("1_sanitize_data.R"))
 
@@ -156,7 +157,11 @@ plot_aerp_data <- function(aerp_tbbl) {
     )
 
     plot_data <- aerp_tbbl %>%
-        mutate(x_num = as.numeric(as.character(AERP_s1s1))) %>%
+        mutate(
+            x_num = as.numeric(as.character(AERP_s1s1)),
+            # Costa p2 has NA treatment; treat as placebo so linewidth scale doesn't drop those rows
+            treatment = fct_na_value_to_level(treatment, "placebo")
+        ) %>%
         arrange(subject, period, measurement, lead, x_num)
 
     dash_segs <- plot_data %>%
@@ -165,7 +170,8 @@ plot_aerp_data <- function(aerp_tbbl) {
             .x, "x_num", "AERP", dash_period, on_len,
             phases[as.character(.y$measurement)]
         )) %>%
-        ungroup()
+        ungroup() %>%
+        left_join(distinct(plot_data, subject, period, treatment), by = c("subject", "period"))
 
     facet_labels <- aerp_tbbl %>%
         distinct(subject, period, treatment, converted) %>%
@@ -176,11 +182,19 @@ plot_aerp_data <- function(aerp_tbbl) {
                 converted == 1   ~ "✓",
                 TRUE             ~ "✗"
             ),
-            line = paste0("period ", period, ": ", treat_short, " ", mark)
+            colour = ifelse(period == "1", "#F8766D", "#00BFC4"),
+            line = dplyr::case_when(
+                is.na(treat_short) ~
+                    paste0("<span style='color:", colour, "'>period ", period, ": NA</span>"),
+                treat_short == "keto" ~
+                    paste0("<span style='color:", colour, "'>period ", period, ": <b>", treat_short, " ", mark, "</b></span>"),
+                .default =
+                    paste0("<span style='color:", colour, "'>period ", period, ": ", treat_short, " ", mark, "</span>")
+            )
         ) %>%
         arrange(subject, period) %>%
         group_by(subject) %>%
-        summarise(label = paste(line, collapse = "\n"), .groups = "drop")
+        summarise(label = paste(c(subject[1], line), collapse = "<br>"), .groups = "drop")
 
     ggplot() +
         geom_vline(
@@ -189,22 +203,23 @@ plot_aerp_data <- function(aerp_tbbl) {
         ) +
         geom_line(
             data = plot_data,
-            aes(x = x_num, y = AERP, colour = period, group = interaction(measurement, period)),
+            aes(x = x_num, y = AERP, colour = period, linewidth = treatment, group = interaction(measurement, period)),
             alpha = 0.33
         ) +
         geom_segment(
             data = dash_segs,
-            aes(x = x, xend = xend, y = y, yend = yend, colour = period)
+            aes(x = x, xend = xend, y = y, yend = yend, colour = period, linewidth = treatment)
         ) +
         geom_point(
             data = plot_data,
             aes(x = x_num, y = AERP, colour = period, shape = period)
         ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
+        scale_linewidth_manual(values = c("placebo" = 0.5, "ketodoxapram" = 1.2)) +
         facet_grid(
             rows = vars(lead), cols = vars(subject),
             labeller = labeller(subject = setNames(
-                paste0(facet_labels$subject, "\n", facet_labels$label),
+                facet_labels$label,
                 facet_labels$subject
             ))
         ) +
@@ -213,7 +228,7 @@ plot_aerp_data <- function(aerp_tbbl) {
         guides(colour = guide_legend(direction = "horizontal"), shape = guide_legend(direction = "horizontal")) +
         theme(
             legend.position = "bottom",
-            strip.text.x = element_text(hjust = 0)
+            strip.text.x = element_markdown(hjust = 0)
         )
 }
 

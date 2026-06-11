@@ -164,7 +164,7 @@ EOF
 # R packages: project dependencies
 RUN --mount=type=cache,target=/root/.cache/R \
     R -e "install.packages(c( \
-        'tidyverse', 'hexbin', 'svglite', 'ggrepel', 'cowplot', \
+        'tidyverse', 'hexbin', 'svglite', 'ggrepel', 'ggtext', 'cowplot', \
         'DT', 'here', 'openxlsx2', 'xfun', \
         'usethis', 'nlraa' \
     ), Ncpus=parallel::detectCores())" \

@@ -138,6 +138,8 @@ Within each panel, the AERP (vertical axis) is plotted against the S1S1 cycle le
 Period 1 (filled points) and period 2 (open points) are distinguished by colour and shape,
 and the three repeated measurement timeslots are drawn as separate (dashed) lines.
 The dashes are offset slightly for each repeated measurement to make overlapping lines visually distinct.
+Line thickness indicates treatment: thick lines are the ketodoxapram period, thin lines are the placebo period
+(except for Costa, where placebo was planned but the treatment never happened 🪦).
 
 ```{r overview_figure, echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=8}
 figure_overview <- plot_aerp_data(aerp_data$aerp)
