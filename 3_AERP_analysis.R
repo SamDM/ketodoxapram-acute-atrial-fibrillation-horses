@@ -126,18 +126,31 @@ make_phase_dash_segs <- function(data, x_col, y_col, dash_period, on_len, phase)
     data <- data[!is.na(data[[y_col]]), ]
     n <- nrow(data)
     if (n < 2L) return(data.frame())
+
+    xs <- data[[x_col]]; ys <- data[[y_col]]
+    dxs <- diff(xs); dys <- diff(ys)
+    # parameterise by data-coordinate arc length so dash length and gap are
+    # constant along the line regardless of slope
+    seg_arcs <- sqrt(dxs^2 + dys^2)
+    cum_arc  <- c(0, cumsum(seg_arcs))
+
     segs <- list()
     for (i in seq_len(n - 1L)) {
-        x1 <- data[[x_col]][i];  x2 <- data[[x_col]][i + 1L]
-        y1 <- data[[y_col]][i];  y2 <- data[[y_col]][i + 1L]
-        dx <- x2 - x1;  dy <- y2 - y1
-        for (k in seq.int(floor((x1 - phase) / dash_period), ceiling((x2 - phase) / dash_period))) {
-            sx1 <- max(phase + k * dash_period,           x1)
-            sx2 <- min(phase + k * dash_period + on_len,  x2)
-            if (sx1 >= sx2) next
-            t1 <- (sx1 - x1) / dx;  t2 <- (sx2 - x1) / dx
+        arc_s1 <- cum_arc[i]; arc_s2 <- cum_arc[i + 1L]
+        arc_seg <- seg_arcs[i]
+        dx <- dxs[i]; dy <- dys[i]
+        x1 <- xs[i];  y1 <- ys[i]
+
+        for (k in seq.int(floor((arc_s1 - phase) / dash_period),
+                          ceiling((arc_s2 - phase) / dash_period))) {
+            a1 <- max(phase + k * dash_period,           arc_s1)
+            a2 <- min(phase + k * dash_period + on_len,  arc_s2)
+            if (a1 >= a2) next
+            t1 <- (a1 - arc_s1) / arc_seg
+            t2 <- (a2 - arc_s1) / arc_seg
             segs[[length(segs) + 1L]] <- data.frame(
-                x = sx1, xend = sx2, y = y1 + t1 * dy, yend = y1 + t2 * dy
+                x = x1 + t1 * dx, xend = x1 + t2 * dx,
+                y = y1 + t1 * dy, yend = y1 + t2 * dy
             )
         }
     }
@@ -186,7 +199,10 @@ plot_aerp_data <- function(aerp_tbbl) {
                 converted == 1   ~ "✓",
                 TRUE             ~ "✗"
             ),
-            colour = ifelse(as.character(treatment) == "ketodoxapram", "#F8766D", "#00BFC4"),
+            colour = dplyr::case_when(
+                as.character(treatment) == "ketodoxapram" ~ "#F8766D",
+                .default = "#00BFC4"
+            ),
             line = ifelse(
                 period == "2",
                 paste0("<span style='font-family:mono'><b>period ", period, ": <span style='color:", colour, "'>", treat_short, " ", mark, "</span></b></span>"),

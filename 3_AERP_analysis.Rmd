@@ -135,11 +135,11 @@ with conversion and is included in the model below as a covariate.
 The figure below shows all `r nrow(aerp_data$aerp)` measurements at once.
 Each column is a horse and each row is a lead.
 Within each panel, the AERP (vertical axis) is plotted against the S1S1 cycle length (horizontal axis).
-Period 1 (filled points) and period 2 (open points) are distinguished by colour and shape,
-and the three repeated measurement timeslots are drawn as separate (dashed) lines.
-The dashes are offset slightly for each repeated measurement to make overlapping lines visually distinct.
-Line thickness indicates treatment: thick lines are the ketodoxapram period, thin lines are the placebo period
+Colour indicates treatment: red for ketodoxapram, blue for placebo
 (except for Costa, where placebo was planned but the treatment never happened 🪦).
+Period 1 (filled points, thin lines) and period 2 (open points, thick lines) are further distinguished by shape and line thickness.
+The three repeated measurement timeslots are drawn as separate dashed lines, offset slightly from each other to keep overlapping lines visually distinct.
+Each column header lists both periods with their treatment and whether the horse converted (✓/✗) after that period.
 Panels with a slightly darker background are horses that did not convert in either period.
 
 ```{r overview_figure, echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=8}
