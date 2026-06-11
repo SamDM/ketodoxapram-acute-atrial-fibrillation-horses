@@ -216,7 +216,8 @@ test_differences <- function(aerp_tbbl) {
         na.action = na.omit
     )
     list(
-        summary = summary(model_main),
+        summary_main = summary(model_main),
+        summary_interaction = summary(model_interaction),
         lrt = anova(model_main, model_interaction)
     )
 }
@@ -264,7 +265,8 @@ test_conversion <- function(aerp_tbbl) {
         na.action = na.omit
     )
     list(
-        summary = summary(model_conversion),
+        summary_null = summary(model_null),
+        summary_conversion = summary(model_conversion),
         lrt = anova(model_null, model_conversion)
     )
 }
@@ -298,7 +300,8 @@ test_conversion_keto_only <- function(aerp_tbbl) {
         na.action = na.omit
     )
     list(
-        summary = summary(model_conversion),
+        summary_null = summary(model_null),
+        summary_conversion = summary(model_conversion),
         lrt = anova(model_null, model_conversion)
     )
 }
@@ -357,6 +360,66 @@ summarise_within_horse_evidence <- function(aerp_tbbl, schedule_fpath) {
                            names_glue = "{treatment}_gap_days")
     summarise_keto_vs_placebo(aerp_tbbl) %>%
         left_join(gaps, by = "subject")
+}
+
+HORSE_ORDER <- c("Bagada", "Ilon", "Costa", "Lancel", "Max Frisco", "Newt")
+
+make_event_timeline <- function(timeseries_fpath, aerp_fpath, schedule_fpath) {
+    aerp_data <- data_cleanup(timeseries_fpath, aerp_fpath)
+
+    aerp_events <- aerp_data$aerp %>%
+        mutate(date = lubridate::dmy(date)) %>%
+        # fix an obvious year typo (Newt period 1 was entered as 2014 instead of 2024)
+        mutate(date = if_else(lubridate::year(date) == 2014, date + lubridate::years(10), date)) %>%
+        distinct(subject, period, measurement, date) %>%
+        transmute(
+            subject, date,
+            period = as.character(period),
+            timeslot = as.character(measurement),
+            dose = NA_character_, converted = NA_character_,
+            kind = 0L
+        )
+
+    conversion_lookup <- aerp_data$converted %>% select(subject, period, treatment, converted)
+    dose_events <- read_data(schedule_fpath) %>%
+        transmute(
+            subject, date = as.Date(time),
+            treatment = if_else(treatment == "A", "placebo", "ketodoxapram")
+        ) %>%
+        left_join(conversion_lookup, by = c("subject", "treatment")) %>%
+        transmute(
+            subject, date, period,
+            timeslot = NA_character_,
+            dose = treatment,
+            converted = dplyr::case_when(
+                converted == 1 ~ "Yes",
+                converted == 0 ~ "No",
+                .default = NA_character_
+            ),
+            kind = 1L
+        )
+
+    bind_rows(aerp_events, dose_events) %>%
+        mutate(subject = factor(subject, levels = HORSE_ORDER)) %>%
+        arrange(subject, date, kind) %>%
+        select(-kind) %>%
+        mutate(across(c(period, timeslot, dose, converted), ~replace_na(., ""))) %>%
+        mutate(date = format(date, "%Y-%m-%d"))
+}
+
+format_timeline_markdown <- function(timeline) {
+    header <- c(
+        "| Horse | Date | AERP period | Timeslot | Dose given | Converted |",
+        "|-------|------|:-----------:|:--------:|------------|:---------:|"
+    )
+    timeline <- timeline %>%
+        mutate(subject = as.character(subject)) %>%
+        mutate(horse_shown = if_else(subject == lag(subject, default = ""), "", subject))
+    rows <- with(timeline, sprintf(
+        "| %s | %s | %s | %s | %s | %s |",
+        horse_shown, date, period, timeslot, dose, converted
+    ))
+    paste(c(header, rows), collapse = "\n")
 }
 
 ._interactive_testing <- function() {

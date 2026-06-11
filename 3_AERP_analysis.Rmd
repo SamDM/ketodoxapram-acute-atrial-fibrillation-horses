@@ -162,10 +162,26 @@ aerp_data$converted %>%
     Horse = subject,
     Period = period,
     Treatment = treatment,
-    `Converted during this period` = converted,
-    `Converted in either period` = converted_any_period
+    `Converted after this period` = converted,
+    `Converted after either period` = converted_any_period
   ) %>%
   knitr::kable(., n = nrow(.))
+```
+
+```{r event_timeline, echo=FALSE, warning=FALSE, results='asis'}
+schedule_fpath <- here::here(
+    "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"
+)
+if (file.exists(schedule_fpath)) {
+    timeline <- make_event_timeline(
+        file.path(inp_dpath, "timeseries_data.tsv"),
+        file.path(inp_dpath, "AERP_data.tsv"),
+        schedule_fpath
+    )
+    cat(format_timeline_markdown(timeline), "\n")
+} else {
+    cat("*Timeline not available: run the timeseries analysis first to generate the schedule file.*\n")
+}
 ```
 
 <details>
@@ -405,22 +421,37 @@ of the research question. Three things make it untrustworthy:
 
 __(research question 1 and 2)__
 
-Below are the full results of the period-and-lead model. The first block is the summary of the
-fitted model (without the interaction). The second block is the likelihood-ratio test that
-compares the model without the interaction (`model_main`) against the model with the period × lead
-interaction (`model_interaction`).
+Below are the full results of the period-and-lead model. The base model includes main effects for
+`AERP_s1s1`, `period`, and `lead`; the extended model adds the `period × lead` interaction.
+The likelihood-ratio test compares them.
 
 ```{r fit_model, include=FALSE, cache=TRUE, warning=FALSE}
 aerp_results <- test_differences(aerp_data$aerp)
 ```
 
-```{r show_summary, echo=FALSE, results='asis'}
+#### {.tabset}
+
+##### Base model (`model_main`)
+
+```{r show_summary_main, echo=FALSE, results='asis'}
 cat("````verbatim\n")
 cat("```\n")
-print(aerp_results$summary)
+print(aerp_results$summary_main)
 cat("```\n")
 cat("````\n")
 ```
+
+##### Extended model (`model_interaction`)
+
+```{r show_summary_interaction, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(aerp_results$summary_interaction)
+cat("```\n")
+cat("````\n")
+```
+
+####
 
 ```{r show_lrt, echo=FALSE, results='asis'}
 cat("````verbatim\n")
@@ -451,6 +482,30 @@ trials only__. The block below is the likelihood-ratio test for the `converted` 
 conversion_keto_results <- test_conversion_keto_only(aerp_data$aerp)
 ```
 
+#### {.tabset}
+
+##### Base model (`model_null`)
+
+```{r show_conversion_keto_null, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_keto_results$summary_null)
+cat("```\n")
+cat("````\n")
+```
+
+##### Extended model (`model_conversion`)
+
+```{r show_conversion_keto_summary, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_keto_results$summary_conversion)
+cat("```\n")
+cat("````\n")
+```
+
+####
+
 ```{r show_conversion_keto_lrt, echo=FALSE, results='asis'}
 cat("````verbatim\n")
 cat("```\n")
@@ -477,13 +532,29 @@ in the formulation, this is an __exploratory observation__, not a test of the re
 conversion_results <- test_conversion(aerp_data$aerp)
 ```
 
-```{r show_conversion_summary, echo=FALSE, results='asis'}
+#### {.tabset}
+
+##### Base model (`model_null`)
+
+```{r show_conversion_null, echo=FALSE, results='asis'}
 cat("````verbatim\n")
 cat("```\n")
-print(conversion_results$summary)
+print(conversion_results$summary_null)
 cat("```\n")
 cat("````\n")
 ```
+
+##### Extended model (`model_conversion`)
+
+```{r show_conversion_summary, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_results$summary_conversion)
+cat("```\n")
+cat("````\n")
+```
+
+####
 
 ```{r show_conversion_lrt, echo=FALSE, results='asis'}
 cat("````verbatim\n")
