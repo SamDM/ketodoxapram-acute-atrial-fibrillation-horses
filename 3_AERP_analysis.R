@@ -192,16 +192,23 @@ plot_aerp_data <- function(aerp_tbbl) {
 }
 
 test_differences <- function(aerp_tbbl) {
+    # Random effects: subject / period / measurement, matching test_conversion(). The
+    # subject:period level is the honest unit for the horse-period-level `period` term: it
+    # is tested against between-horse-period variation rather than the (pseudoreplicated)
+    # individual measurements. It does not conflict with `period` as a fixed effect -- the
+    # fixed effect is the average period shift, the random intercept is the variance of
+    # individual horse-periods around it (a standard split-plot structure). The period
+    # conclusion is null either way; the deeper structure just makes it correct.
     model_main <- lme(
         AERP ~ AERP_s1s1 + period + lead,
-        random = ~ 1 | subject/measurement,
+        random = ~ 1 | subject/period/measurement,
         data = aerp_tbbl,
         method = "ML",
         na.action = na.omit
     )
     model_interaction <- lme(
         AERP ~ AERP_s1s1 + period * lead,
-        random = ~ 1 | subject/measurement,
+        random = ~ 1 | subject/period/measurement,
         data = aerp_tbbl,
         method = "ML",
         na.action = na.omit
@@ -229,10 +236,10 @@ test_conversion <- function(aerp_tbbl) {
     # Without a subject:period random intercept the model treats them as such
     # (pseudoreplication): it borrows the many measurement rows as if they were independent
     # trials and produces an implausibly small p-value. With it, the conversion effect is
-    # tested against the ~11 independent horse-periods, as it should be. (The earlier
-    # `test_differences()` model omits this level because its only horse-period-level term,
-    # `period`, is non-significant anyway -- pseudoreplication only inflates significance, so
-    # a null stays safe. Here the term of interest sits at that level, so the level matters.)
+    # tested against the ~11 independent horse-periods, as it should be. (test_differences()
+    # uses the same subject/period/measurement structure for consistency; there the
+    # horse-period-level term `period` is non-significant either way, but here the term of
+    # interest sits at that level and is near significance, so the level is essential.)
     #
     # Restrict to complete cases so both models are fit on identical data (otherwise the
     # likelihood-ratio test is invalid). This drops the rows where conversion was not

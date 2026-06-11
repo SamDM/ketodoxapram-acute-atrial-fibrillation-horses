@@ -209,7 +209,7 @@ $$
 \Large
 y_i = \beta_I + \beta_{c_{500}} \cdot c_{500} + \beta_{c_{800}} \cdot c_{800}
   + \beta_{p} \cdot p + \beta_{l} \cdot l
-  + b_{I, h_i} + b_{I, h_i, m_i} + \sigma_i
+  + b_{I, h_i} + b_{I, h_i, p_i} + b_{I, h_i, p_i, m_i} + \sigma_i
 $$
 
 In the equation above, there are five important components:
@@ -250,14 +250,21 @@ and the error term. Each symbol is explained below.
         This coefficient answers another one of the research questions.
   - __The random effects__. These are structured errors that are assumed to be normally
     distributed. They allow the model to account for the fact that some horses simply have a higher
-    or lower AERP than others, and that the overall level can drift slightly from one measurement
-    timeslot to the next. <br>
+    or lower AERP than others, that a horse's overall level can differ between its two periods, and
+    that the level can drift slightly from one measurement timeslot to the next. <br>
     Each symbol is explained below:
       - $b_{I, h_i}$: a random intercept for each horse $h_i$. There are 6 values, one per horse.
         This captures the systematic differences in AERP between individual horses.
-      - $b_{I, h_i, m_i}$: a random intercept for each measurement timeslot $m_i$ within each horse
-        $h_i$. There are 18 values (6 horses × 3 measurement timeslots). This captures small shifts in
-        the overall AERP level between the repeated measurement timeslots of a horse.
+      - $b_{I, h_i, p_i}$: a random intercept for each __horse-period__ (each period $p_i$ within a
+        horse $h_i$). There are up to 12 values (6 horses × 2 periods). This is an important term:
+        because the period, the lead-independent conditions and the conversion status are all
+        properties of a whole horse-period, this random intercept is what tells the model that the
+        many measurements taken within one horse-period are not independent of each other. Without
+        it, those measurements would be mistaken for independent observations and the period (and,
+        in the conversion model, conversion) effects would look far more certain than they are.
+      - $b_{I, h_i, p_i, m_i}$: a random intercept for each measurement timeslot $m_i$ within each
+        horse-period. There are up to 36 values (6 horses × 2 periods × 3 timeslots). This captures
+        small shifts in the overall AERP level between the repeated timeslots of a horse-period.
   - __The error term__. This is the residual error, written as $\sigma_i$: the leftover error for
     each measurement $i$ that is not explained by any of the terms above. It is assumed to be
     normally distributed and independent between measurements.
@@ -266,7 +273,8 @@ The following notation is used for indexing:
 
   - $i$: the index of the measurement.
   - $h_i$: the horse (subject) of measurement $i$.
-  - $m_i$: the measurement timeslot of measurement $i$, within its horse.
+  - $p_i$: the period of measurement $i$, within its horse.
+  - $m_i$: the measurement timeslot of measurement $i$, within its horse-period.
 
 The model is fitted with the [`nlme::lme`](https://rdrr.io/cran/nlme/man/lme.html) function using
 the __maximum likelihood (ML)__ criterion. ML is used here (rather than the more common REML)
@@ -327,18 +335,17 @@ treatment and conversion terms together exactly describe the three observed situ
 conversion coefficient is therefore the AERP difference between ketodoxapram trials that
 converted and those that did not.
 
-There is one important difference from the model in the previous section. __Conversion is a
-single fact about a whole horse-period__ — a horse either converted in that period or it did
-not — yet that period contains roughly eighteen individual AERP measurements (three timeslots
-× two leads × three cycle lengths). Those eighteen measurements are __not__ eighteen
-independent pieces of evidence about conversion; they all share the same conversion outcome.
-To stop the model from mistaking them for independent trials (which would make the result look
-far more certain than it is), we add a __random intercept at the horse-period level__: the
-measurements are grouped by horse, then by period within horse, then by timeslot. With this
-grouping the conversion effect is judged against the number of independent horse-periods
-(about eleven), not the number of individual measurements (about two hundred). This is the
-right yard-stick, and it is why the p-value below is much more modest than a naïve model would
-report.
+The random-effects structure (horse / horse-period / timeslot) is the same as in the previous
+section, and the __horse-period level is essential here__. __Conversion is a single fact about
+a whole horse-period__ — a horse either converted in that period or it did not — yet that
+period contains roughly eighteen individual AERP measurements (three timeslots × two leads ×
+three cycle lengths). Those eighteen measurements are __not__ eighteen independent pieces of
+evidence about conversion; they all share the same conversion outcome. The horse-period random
+intercept is what stops the model from mistaking them for independent trials (which would make
+the result look far more certain than it is). With it, the conversion effect is judged against
+the number of independent horse-periods (about eleven), not the number of individual
+measurements (about two hundred). This is the right yard-stick, and it is why the p-value below
+is much more modest than a naïve model would report.
 
 ```{r fit_conversion, include=FALSE, cache=TRUE, warning=FALSE}
 conversion_results <- test_conversion(aerp_data$aerp)
@@ -378,18 +385,20 @@ The model leads to the following conclusions.
     clearly saturates. The cycle length is not of biological interest in itself here; it is included
     only so that its effect is properly accounted for when estimating the period and lead effects.
   - __Period__ (research question). There is __no significant difference__ between
-    period 1 and period 2 (estimate −0.3 ms, p = 0.90). In other words, the AERP does __not__ change
+    period 1 and period 2 (estimate +0.3 ms, p = 0.96). In other words, the AERP does __not__ change
     after a horse is cured from atrial fibrillation.
   - __Lead__ (research question). The Ventricular lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
-    and this difference is significant, although only barely (p = 0.026).
-  - __Period × Lead interaction__. The likelihood-ratio test is not significant (p = 0.15),
+    and this difference is significant, although only barely (p = 0.015).
+  - __Period × Lead interaction__. The likelihood-ratio test is not significant (p = 0.12),
     meaning there is no evidence that the (absence of a) period effect differs between the two leads.
     This interaction was therefore dropped from the final model.
-  - __Variability between horses__. Most of the variability in the AERP is between individual horses:
-    the between-horse standard deviation is about 21.9 ms, which is large compared to the
-    measurement-slot-within-horse standard deviation of about 3.0 ms. In practice this means that
-    individual horses differ substantially in their baseline AERP, but that the AERP of a given
-    horse is quite stable across its repeated measurement timeslots.
+  - __Variability__. Most of the variability in the AERP is between individual horses:
+    the between-horse standard deviation is about 20.2 ms. On top of that, a horse's level shifts
+    by about 10.4 ms between its two periods (the horse-period standard deviation), while the
+    timeslot-to-timeslot standard deviation within a horse-period is only about 3.0 ms. In practice
+    this means that individual horses differ substantially in their baseline AERP, that a horse's
+    level can move noticeably between its two periods, but that within a single period the AERP is
+    quite stable across the repeated measurement timeslots.
 
 The conversion model (a separate model, described above) adds one further conclusion.
 
