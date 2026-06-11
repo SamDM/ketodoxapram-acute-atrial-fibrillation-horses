@@ -301,25 +301,77 @@ part of the final model presented above.
 
 ## Conversion model (research question 3)
 
+Research question 3 maps onto two hypotheses that the data treat very differently: the __trait
+hypothesis__ (*some horses simply have a higher AERP, and those horses convert* — a between-horse
+claim) and the __state hypothesis__ (*a horse converts in the period in which its AERP is higher* —
+a within-horse claim). We test the first with a primary model, and examine the second only as an
+exploratory observation, for the reasons below. As the results show, the trait hypothesis is not
+supported (but not excluded), and the state hypothesis has only weak, confounded support.
+
+### Primary test: between-horse, ketodoxapram trials only
+
 Research question 3 is, at heart, a __between-horse__ question: *do horses that convert have a
 higher baseline AERP than horses that do not?* Conversion is only ever achieved with ketodoxapram,
 so the clean way to ask it is to compare AERP between converters and non-converters __among the
-ketodoxapram trials only__ — the trials where conversion was actually possible. This is our
-__primary conversion model__:
+ketodoxapram trials only__ — the trials where conversion was actually possible. Using each horse's
+single ketodoxapram period, we fit `AERP ~ AERP_s1s1 + lead + converted` and test the `converted`
+term with a likelihood-ratio test. (With one period per horse the random structure is
+`subject/measurement`; the `converted` term is a between-horse contrast, so it is tested against
+the variation between horses — 4 converters vs 2 non-converters.) This model is severely
+__underpowered__, but it is the only test that compares like with like, free of the confounds
+described next.
 
-> __Primary (between-horse) model.__ Using each horse's single ketodoxapram period, we fit
-> `AERP ~ AERP_s1s1 + lead + converted` and test the `converted` term with a likelihood-ratio
-> test. (With one period per horse the random structure is `subject/measurement`; the
-> `converted` term is a between-horse contrast, so it is tested against the variation between
-> horses — 4 converters vs 2 non-converters.) This model is severely __underpowered__, but it is
-> the only test that compares like with like, free of the confounds described next.
+The model is
 
-A second, fuller model uses __all__ the data (both treatments) with `treatment` and `converted`
-as fixed effects, on the horse / horse-period / timeslot nesting. It looks more powerful — but
-that power is borrowed from __within-horse__ contrasts (a horse's converting ketodoxapram period
-against its own non-converting placebo period), and those contrasts are badly confounded. We
-therefore report it only as an __exploratory observation__, not as a test of the research
-question. Three things make it untrustworthy:
+$$
+\Large
+y_i = \beta_I + \beta_{c_{500}} \cdot c_{500} + \beta_{c_{800}} \cdot c_{800}
+  + \beta_{l} \cdot l + \beta_{v} \cdot v
+  + b_{I, h_i} + b_{I, h_i, m_i} + \sigma_i
+$$
+
+using the same symbols as the period-and-lead model, with three changes:
+
+  - $v$ is the new explanatory variable: it is 1 if the horse converted (in its ketodoxapram trial)
+    and 0 otherwise. Its coefficient $\beta_{v}$ — the AERP difference between converters and
+    non-converters — is the quantity of interest.
+  - The random effects are only the horse ($b_{I, h_i}$) and the timeslot within a horse
+    ($b_{I, h_i, m_i}$): there is __no horse-period level__, because each horse contributes a single
+    (ketodoxapram) period here. Since $v$ is then constant within a horse, $\beta_{v}$ is a
+    between-horse contrast, judged against the horse-to-horse variation $b_{I, h_i}$ — i.e. against
+    just six horses.
+  - There is no period term $p$ and no treatment term (every trial is ketodoxapram). The reference
+    level of the intercept $\beta_I$ is a 330 ms cycle length, the Atrial lead, in a non-converting
+    horse.
+
+### Exploratory: a within-horse pattern (confounded)
+
+A fuller model uses __all__ the data (both treatments) with `treatment` and `converted` as fixed
+effects, on the horse / horse-period / timeslot nesting:
+
+$$
+\Large
+y_i = \beta_I + \beta_{c_{500}} \cdot c_{500} + \beta_{c_{800}} \cdot c_{800}
+  + \beta_{l} \cdot l + \beta_{t} \cdot t + \beta_{v} \cdot v
+  + b_{I, h_i} + b_{I, h_i, p_i} + b_{I, h_i, p_i, m_i} + \sigma_i
+$$
+
+with two new explanatory variables and the full three-level nesting:
+
+  - $t$ is the treatment: 1 for the placebo trial and 0 for the ketodoxapram trial.
+  - $v$ is conversion: 1 if the horse converted in that period and 0 otherwise.
+  - Because the placebo-and-converted combination never occurs, $\beta_{t}$ and $\beta_{v}$ together
+    describe exactly the three observed situations, and $\beta_{v}$ is the AERP difference between
+    converting and non-converting ketodoxapram trials.
+  - The random effects use the full horse / horse-period / timeslot nesting
+    ($b_{I, h_i} + b_{I, h_i, p_i} + b_{I, h_i, p_i, m_i}$), as in the period-and-lead model. The
+    reference level of the intercept $\beta_I$ is a 330 ms cycle length, the Atrial lead, in a
+    ketodoxapram trial that did not convert.
+
+It looks more powerful — but that power is borrowed from __within-horse__ contrasts (a horse's
+converting ketodoxapram period against its own non-converting placebo period), and those contrasts
+are badly confounded. We therefore report it only as an __exploratory observation__, not as a test
+of the research question. Three things make it untrustworthy:
 
   - __Conversion is inseparable from treatment within a horse.__ A converter's converting period
     is always its ketodoxapram period, so "the converting period had a higher AERP" is identical to
@@ -327,17 +379,12 @@ question. Three things make it untrustworthy:
     within-horse information.
   - __The AERP cannot be a momentary state.__ The AERP is measured in sinus rhythm well *before*
     the dose (typically a few weeks, and sometimes very differently so between a horse's two
-    periods — see the gap columns in the table below). So a within-horse AERP difference cannot
+    periods — see the gap columns in the evidence table in the results). So a within-horse AERP
+    difference cannot
     reflect the horse's state at the moment of conversion; for it to mean anything it would have to
     be a property that persists over weeks.
   - __It rests on a handful of horses.__ Only three converters have both a ketodoxapram and a
     placebo period, and only two horses never converted.
-
-These two models map onto two hypotheses the data treat very differently: the __trait hypothesis__
-(*some horses simply have a higher AERP, and those horses convert* — between-horse; the primary
-model) and the __state hypothesis__ (*a horse converts in the period in which its AERP is higher*
-— within-horse; the exploratory model). As the results show, the trait hypothesis is not supported
-(but not excluded), and the state hypothesis has only weak, confounded support.
 
 # Model results
 
