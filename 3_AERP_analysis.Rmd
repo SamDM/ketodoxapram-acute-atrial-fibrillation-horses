@@ -408,12 +408,8 @@ with two new explanatory variables and the full three-level nesting:
 It looks more powerful — but that power is borrowed from __within-horse__ contrasts (a horse's
 converting ketodoxapram period against its own non-converting placebo period), and those contrasts
 are badly confounded. We therefore report it only as an __exploratory observation__, not as a test
-of the research question. Three things make it untrustworthy:
+of the research question. Two things make it untrustworthy:
 
-  - __Conversion is inseparable from treatment within a horse.__ A converter's converting period
-    is always its ketodoxapram period, so "the converting period had a higher AERP" is identical to
-    "the ketodoxapram period had a higher AERP" — the two effects cannot be told apart from
-    within-horse information.
   - __The AERP cannot be a momentary state.__ The AERP is measured in sinus rhythm well *before*
     the dose (typically a few weeks, and sometimes very differently so between a horse's two
     periods — see the gap columns in the evidence table in the results). So a within-horse AERP
@@ -598,8 +594,8 @@ period than in its own placebo period, while the opposite is true for both non-c
 However, the AERP was measured *weeks* before the dose, and
 for some horses very differently so between the two periods (for one converter, its converting
 period was measured far closer to the dose than its placebo period). So part of each within-horse
-"difference" is simply a matter of measurement timing — on top of the facts that the pattern rests
-on two horses and that, within a horse, conversion cannot be separated from treatment.
+"difference" is simply a matter of measurement timing — on top of the fact that the pattern rests
+on two horses.
 
 # Conclusions
 
@@ -636,6 +632,5 @@ The conversion model (a separate analysis, described above) adds one further con
   - __Conversion — within-horse test__ (research question 3, exploratory). A borderline pattern is
     visible (converters had a higher AERP in their converting period than in their own placebo
     period; p ≈ 0.05), with a point estimate of about __23 ms__. However, this result is
-    confounded — conversion cannot be separated from treatment within a horse, the AERP is measured
-    weeks before the dose so it cannot reflect a momentary state, and the pattern rests on two
-    horses. It is a hypothesis worth testing in a larger, better-timed study, not a finding.
+    confounded — the AERP is measured weeks before the dose so it cannot reflect a momentary
+    state, and the pattern rests on two horses. It is a hypothesis worth testing in a larger, better-timed study, not a finding.
