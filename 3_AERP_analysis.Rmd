@@ -169,8 +169,8 @@ aerp_data$converted %>%
   ) %>%
   rename(
     Horse = subject,
-    Period = period,
-    Treatment = treatment,
+    `AERP Period` = period,
+    `Treatment after this period` = treatment,
     `Converted after this period` = converted,
     `Converted after either period` = converted_any_period
   ) %>%
@@ -179,7 +179,7 @@ aerp_data$converted %>%
 
 The timeline below shows the full experimental sequence for each horse: the three AERP
 measurement timeslots (recorded in sinus rhythm, before any drug was given) followed by the
-dose event (placebo or ketodoxapram) and the conversion outcome for that period.
+dose event (placebo or ketodoxapram) and the conversion outcome after that period.
 The AERP measurements always precede the dose by weeks to months, which is relevant for
 research question 3: the AERP reflects the horse's baseline state, not any acute response
 to the drug.
@@ -234,7 +234,7 @@ variables.
     experiment as designed. They are answered by the __period-and-lead model__, which uses every
     AERP measurement.
   - __Research question 3 (conversion)__ is different in three ways. First, it is
-    __reverse-temporal__: the AERP is measured in sinus rhythm, before any drug, *days before*
+    __reverse-temporal__: the AERP is measured in sinus rhythm, before any drug, *weeks before*
     the conversion attempt — so we are really asking whether an *earlier* AERP is indicative of a
     *later* conversion. Second, conversion is bound up with the treatment (no horse ever
     converted on placebo), so the model must condition on __treatment__ (ketodoxapram vs
@@ -243,7 +243,7 @@ variables.
     resulting effect is essentially a __within-horse__ effect, which is a materially different
     claim from a between-horse one. It is therefore answered by a separate __conversion model__.
 
-Both models share the same response (the AERP) and the same random-effects structure — described
+Both models share the same response (the AERP) and a similar random-effects structure — described
 once, below — which is why they look similar. But their fixed effects, and the measurements they
 use, differ because the questions differ.
 
@@ -269,7 +269,7 @@ and the error term. Each symbol is explained below.
   - __The measurement of interest__. This is written as $y_i$, where $i$ denotes the index of the
     measurement. <br>
     $i$ ranges from 1 to 210, because 210 of the `r nrow(aerp_data$aerp)` measurements had a usable
-    AERP value (the remaining few rows contained missing values and were excluded automatically).
+    AERP value (the remaining few rows contained missing values and were excluded).
   - __The explanatory variables__. These are known from the experimental design. <br>
     Each symbol is explained below:
       - $c_{500}$: this variable is 1 when the S1S1 cycle length is 500 ms, and 0 otherwise.
@@ -311,7 +311,7 @@ and the error term. Each symbol is explained below.
         properties of a whole horse-period, this random intercept is what tells the model that the
         many measurements taken within one horse-period are not independent of each other. Without
         it, those measurements would be mistaken for independent observations and the period (and,
-        in the conversion model, conversion) effects would look far more certain than they are.
+        in the conversion model, conversion, see later) effects would look far more certain than they are.
       - $b_{I, h_i, p_i, m_i}$: a random intercept for each measurement timeslot $m_i$ within each
         horse-period. There are up to 36 values (6 horses × 2 periods × 3 timeslots). This captures
         small shifts in the overall AERP level between the repeated timeslots of a horse-period.
@@ -331,7 +331,7 @@ the __maximum likelihood (ML)__ criterion. ML is used here (rather than the more
 because we also want to test whether the effect of the period depends on the lead, and that test
 compares two models that differ only in their fixed effects, which requires ML estimation.
 
-To test for such a __period × lead interaction__, we fit a second, slightly larger model that adds
+To test for a possible __period × lead interaction__, we fit a second, slightly larger model that adds
 an interaction term (`AERP ~ AERP_s1s1 + period * lead`) and compare it to the model above with a
 likelihood-ratio test. As shown in the results, this interaction is not significant, so it is not
 part of the final model presented above.
@@ -606,7 +606,7 @@ on two horses.
 
 # Conclusions
 
-The model leads to the following conclusions.
+The period and lead model leads to the following conclusions.
 
   - __S1S1 cycle length__ (a nuisance covariate). This has a strong and highly significant effect
     on the AERP (both coefficients have a p-value below 0.001). Going from 330 to 500 ms adds about

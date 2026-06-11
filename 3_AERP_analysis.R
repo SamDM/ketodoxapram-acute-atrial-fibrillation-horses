@@ -245,11 +245,12 @@ plot_aerp_data <- function(aerp_tbbl) {
         ) +
         geom_point(
             data = plot_data,
-            aes(x = x_num, y = AERP, colour = treatment, shape = period)
+            aes(x = x_num, y = AERP, colour = treatment, shape = period, size = period)
         ) +
         scale_colour_manual(values = c("placebo" = "#00BFC4", "ketodoxapram" = "#F8766D")) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         scale_linewidth_manual(values = c("1" = 0.5, "2" = 1.2)) +
+        scale_size_manual(values = c("1" = 1.5, "2" = 2.2)) +
         facet_grid(
             rows = vars(lead), cols = vars(subject),
             labeller = labeller(subject = setNames(
