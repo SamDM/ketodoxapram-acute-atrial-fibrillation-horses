@@ -340,18 +340,18 @@ plot_expected_values <- function(clean_longform_data, model, alpha = 0.05) {
 
     contrast_specs <- tibble::tribble(
         ~contrast, ~treatment_group,
-        "Baseline", "Baseline",
-        "Short-term A", "A",
-        "Long-term A", "A",
-        "Short-term B", "B",
-        "Long-term B", "B",
+        "baseline", "Baseline",
+        "treatment A\nshort term", "A",
+        "treatment A\nsustained", "A",
+        "treatment B\nshort term", "B",
+        "treatment B\nsustained", "B",
     )
     contrasts <- list(
-        "Baseline" = make_contrast(),
-        "Short-term A" = make_contrast("treatment_a_applied", "shock_a"),
-        "Long-term A" = make_contrast("treatment_a_applied"),
-        "Short-term B" = make_contrast("treatment_b_applied", "shock_b"),
-        "Long-term B" = make_contrast("treatment_b_applied")
+        "baseline" = make_contrast(),
+        "treatment A\nshort term" = make_contrast("treatment_a_applied", "shock_a"),
+        "treatment A\nsustained" = make_contrast("treatment_a_applied"),
+        "treatment B\nshort term" = make_contrast("treatment_b_applied", "shock_b"),
+        "treatment B\nsustained" = make_contrast("treatment_b_applied")
     )
 
     ci_tbbl <- compute_contrast_cis(model, contrasts, alpha) %>%
@@ -361,7 +361,8 @@ plot_expected_values <- function(clean_longform_data, model, alpha = 0.05) {
     point_colors <- c("Baseline" = "black", treatment_colors)
 
     ggplot(ci_tbbl, aes(x = contrast, y = estimate, ymin = lower, ymax = upper, color = treatment_group)) +
-        geom_pointrange() +
+        geom_errorbar(width = 0.2) +
+        geom_point() +
         scale_color_manual(values = point_colors, guide = "none") +
         ylab(variable_of_interest) +
         xlab(NULL)
@@ -387,10 +388,9 @@ plot_expected_values <- function(clean_longform_data, model, alpha = 0.05) {
     data_subset <- cleaned_data_long_ %>%
         filter(measurement_name == variable_of_interest)
     result <- build_model(data_subset %>% filter(is.finite(measurement)))
-    result <- add_confidence_intervals(result, 0.05)
-    print(result)
+    # result <- add_confidence_intervals(result, 0.05)
     # plot_model(data_subset, result$model1)
-    # plot_expected_values(data_subset, result$model1)
+    plot_expected_values(data_subset, result$model1)
 }
 
 ._interactive_testing()
