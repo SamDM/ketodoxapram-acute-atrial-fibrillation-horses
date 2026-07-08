@@ -440,6 +440,18 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
     figure
 }
 
+# Builds model1/model2 and the expected-values plot for each of variables_of_interest,
+# then arranges all 7 in a 2-row cowplot grid, panels labelled A, B, C, ... (labels = "AUTO").
+plot_all_expected_values <- function(clean_longform_data, alpha = 0.05, significance_threshold = 0.05) {
+    plot_list <- map(variables_of_interest, function(variable_of_interest) {
+        data_subset <- clean_longform_data |>
+            filter(measurement_name == variable_of_interest, is.finite(measurement))
+        result <- build_model(data_subset)
+        plot_expected_values(data_subset, result$model1, result$model2, alpha, significance_threshold)
+    })
+    cowplot::plot_grid(plotlist = plot_list, nrow = 2, labels = "AUTO")
+}
+
 ._interactive_testing <- function() {
     # don't run interactive testing when building the HTML report
     if (._report_mode()) {
@@ -463,6 +475,7 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
     # result <- add_confidence_intervals(result, 0.05)
     # plot_model(data_subset, result$model1)
     plot_expected_values(data_subset, result$model1, result$model2)
+    all_expected_values_figure <- plot_all_expected_values(cleaned_data_long_) |> print()
 }
 
 ._interactive_testing()

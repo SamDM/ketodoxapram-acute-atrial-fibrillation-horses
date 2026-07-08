@@ -333,7 +333,9 @@ coef_tbbls$base <- bind_rows(map(results, "coefs")) # a tibble of all model coef
 
 # Model results
 
-## Significance of treatment effects {.tabset}
+## Significance of treatment effects
+
+#### {.tabset}
 
 Below are tables of the estimated coefficients for each model and each measured variable.
 Because multiple (2) models were fitted, on mutiple (7) variables, we have to do multiple testing correction.
@@ -368,14 +370,29 @@ coef_tbbls$mtc_pretty <- coef_tbbls$mtc %>%
   rename(measurement = measurement_name)
 ```
 
-### Tested coefficients
+##### Tested coefficients
 ```{r show_coefficients_tested, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbls$mtc_pretty %>% filter(!is.na(significant)), n = nrow(coef_tbbls$mtc_pretty))
 ```
 
-### All coefficients
+##### All coefficients
 ```{r show_coefficients_all, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbls$mtc_pretty, n = nrow(coef_tbbls$mtc_pretty))
+```
+
+#### Visual overview
+
+Below is a plot of the modelled expected values (baseline, and short-term/sustained effects
+for each treatment) for every measured variable, with 95% confidence intervals. Brackets mark
+comparisons that are significant at the Bonferroni-corrected critical value used above.
+
+```{r show_expected_values, echo=FALSE, fig.width=18, fig.height=8}
+bonferroni_critical_value <- unique(na.omit(coef_tbbls$mtc$critical_value))
+plot_all_expected_values(
+    datasets$cleaned_long,
+    alpha = params$alpha,
+    significance_threshold = bonferroni_critical_value
+)
 ```
 
 ## Model plots {.tabset}
