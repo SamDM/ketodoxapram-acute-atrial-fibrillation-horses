@@ -75,6 +75,8 @@ REPORT_MODE <- TRUE
 here::i_am("3_AERP_analysis.Rmd")
 source(here::here("3_AERP_analysis.R"))
 
+ALPHA <- 0.05
+
 inp_dpath <- here::here("input_data")
 out_dpath <- here::here("output_data", "AERP_analysis")
 dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
@@ -437,7 +439,7 @@ Below are the full results of the period-and-lead model. The base model includes
 The likelihood-ratio test compares them.
 
 ```{r fit_model, include=FALSE, cache=TRUE, warning=FALSE}
-aerp_results <- test_differences(aerp_data$aerp)
+aerp_results <- test_differences(aerp_data$aerp, alpha = ALPHA)
 ```
 
 #### {.tabset}
@@ -448,6 +450,7 @@ aerp_results <- test_differences(aerp_data$aerp)
 cat("````verbatim\n")
 cat("```\n")
 print(aerp_results$summary_main)
+print(aerp_results$ci_main)
 cat("```\n")
 cat("````\n")
 ```
@@ -458,6 +461,7 @@ cat("````\n")
 cat("````verbatim\n")
 cat("```\n")
 print(aerp_results$summary_interaction)
+print(aerp_results$ci_interaction)
 cat("```\n")
 cat("````\n")
 ```
@@ -490,7 +494,7 @@ This is the primary conversion analysis: converters vs non-converters __among th
 trials only__. The block below is the likelihood-ratio test for the `converted` term.
 
 ```{r fit_conversion_keto, include=FALSE, cache=TRUE, warning=FALSE}
-conversion_keto_results <- test_conversion_keto_only(aerp_data$aerp)
+conversion_keto_results <- test_conversion_keto_only(aerp_data$aerp, alpha = ALPHA)
 ```
 
 #### {.tabset}
@@ -501,6 +505,7 @@ conversion_keto_results <- test_conversion_keto_only(aerp_data$aerp)
 cat("````verbatim\n")
 cat("```\n")
 print(conversion_keto_results$summary_null)
+print(conversion_keto_results$ci_null)
 cat("```\n")
 cat("````\n")
 ```
@@ -511,6 +516,7 @@ cat("````\n")
 cat("````verbatim\n")
 cat("```\n")
 print(conversion_keto_results$summary_conversion)
+print(conversion_keto_results$ci_conversion)
 cat("```\n")
 cat("````\n")
 ```
@@ -540,7 +546,7 @@ Its conversion term is borderline significant (likelihood-ratio test p ≈ 0.05)
 in the formulation, this is an __exploratory observation__, not a test of the research question.
 
 ```{r fit_conversion, include=FALSE, cache=TRUE, warning=FALSE}
-conversion_results <- test_conversion(aerp_data$aerp)
+conversion_results <- test_conversion(aerp_data$aerp, alpha = ALPHA)
 ```
 
 #### {.tabset}
@@ -551,6 +557,7 @@ conversion_results <- test_conversion(aerp_data$aerp)
 cat("````verbatim\n")
 cat("```\n")
 print(conversion_results$summary_null)
+print(conversion_results$ci_null)
 cat("```\n")
 cat("````\n")
 ```
@@ -561,6 +568,7 @@ cat("````\n")
 cat("````verbatim\n")
 cat("```\n")
 print(conversion_results$summary_conversion)
+print(conversion_results$ci_conversion)
 cat("```\n")
 cat("````\n")
 ```
