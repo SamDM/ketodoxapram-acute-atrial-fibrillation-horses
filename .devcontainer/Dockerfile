@@ -168,7 +168,8 @@ RUN --mount=type=cache,target=/root/.cache/R \
         'DT', 'here', 'openxlsx2', 'xfun', \
         'usethis', 'nlraa' \
     ), Ncpus=parallel::detectCores())" \
-    && R -e "pak::pkg_install('teunbrand/legendry')"
+    && R -e "pak::pkg_install('teunbrand/legendry')" \
+    && R -e "pak::pkg_install('marcmenem/ggshadow')"
 
 # ==================================================================================================
 FROM opinionated-dev-setup AS final

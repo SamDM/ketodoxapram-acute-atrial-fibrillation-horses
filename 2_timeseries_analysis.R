@@ -325,12 +325,14 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
 # or below (direction = "below") the whiskers, with the p-value centered on the bar.
 add_significance_bracket <- function(figure, x1, x2, y, p_value, direction, tick_height) {
     tick_sign <- if (direction == "above") -1 else 1
+    label_sign <- -tick_sign # label sits on the side away from the data
     label_vjust <- if (direction == "above") 0 else 1
+    label_offset <- 0.4 * tick_height
     figure +
         annotate("segment", x = x1, xend = x1, y = y, yend = y + tick_sign * tick_height) +
         annotate("segment", x = x2, xend = x2, y = y, yend = y + tick_sign * tick_height) +
         annotate("segment", x = x1, xend = x2, y = y, yend = y) +
-        annotate("text", x = (x1 + x2) / 2, y = y, label = signif(p_value, 2), vjust = label_vjust)
+        annotate("text", x = (x1 + x2) / 2, y = y + label_sign * label_offset, label = signif(p_value, 2), vjust = label_vjust)
 }
 
 # Stacks a set of same-direction brackets above/below the data: narrower (smaller x-span)
@@ -389,10 +391,15 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         mutate(contrast = factor(contrast, levels = contrast_specs$contrast))
 
     point_colors <- c("Baseline" = "black", treatment_colors)
+    y_range <- diff(range(c(ci_tbbl$lower, ci_tbbl$upper)))
+    ci_label_offset <- 0.03 * y_range
 
     figure <- ggplot(ci_tbbl, aes(x = contrast, y = estimate, ymin = lower, ymax = upper, color = treatment_group)) +
         geom_errorbar(width = 0.2) +
         geom_point() +
+        # report each whisker's own CI bounds in the gap between it and the bracket area
+        geom_text(aes(y = upper + ci_label_offset, label = signif(upper, 3)), vjust = 0, show.legend = FALSE) +
+        geom_text(aes(y = lower - ci_label_offset, label = signif(lower, 3)), vjust = 1, show.legend = FALSE) +
         scale_color_manual(values = point_colors, guide = "none") +
         ylab(variable_of_interest) +
         xlab(NULL)
@@ -414,12 +421,13 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
     ) %>%
         filter(p_value < significance_threshold)
 
-    y_range <- diff(range(c(ci_tbbl$lower, ci_tbbl$upper)))
     tick_height <- 0.03 * y_range
     step <- 0.08 * y_range
+    # extra clearance so the first bracket doesn't collide with the CI value labels
+    base_margin <- ci_label_offset + 0.08 * y_range
     figure <- figure %>%
-        add_significance_brackets(brackets, "above", max(ci_tbbl$upper) + step, step, tick_height) %>%
-        add_significance_brackets(brackets, "below", min(ci_tbbl$lower) - step, step, tick_height)
+        add_significance_brackets(brackets, "above", max(ci_tbbl$upper) + base_margin, step, tick_height) %>%
+        add_significance_brackets(brackets, "below", min(ci_tbbl$lower) - base_margin, step, tick_height)
 
     figure
 }
