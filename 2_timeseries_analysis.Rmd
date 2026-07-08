@@ -46,6 +46,7 @@ out_dpath <- here::here("output_data", "timeseries_analysis")
 dir.create(file.path(out_dpath, "data"), showWarnings = FALSE, recursive = TRUE)
 dir.create(file.path(out_dpath, "plots", "overview"), showWarnings = FALSE, recursive = TRUE)
 dir.create(file.path(out_dpath, "plots", "models"), showWarnings = FALSE, recursive = TRUE)
+dir.create(file.path(out_dpath, "plots", "expected_values"), showWarnings = FALSE, recursive = TRUE)
 ```
 
 ```{r prep data, include=FALSE}
@@ -73,6 +74,7 @@ figures <- list()
 summaries <- list()
 models <- list()
 coef_tbbls <- list()
+expected_values <- list()
 ```
 
 # Objective
@@ -388,11 +390,14 @@ comparisons that are significant at the Bonferroni-corrected critical value used
 
 ```{r show_expected_values, echo=FALSE, fig.width=18, fig.height=8}
 bonferroni_critical_value <- unique(na.omit(coef_tbbls$mtc$critical_value))
-plot_all_expected_values(
+expected_values_result <- plot_all_expected_values(
     datasets$cleaned_long,
     alpha = params$alpha,
     significance_threshold = bonferroni_critical_value
 )
+expected_values$figure <- expected_values_result$figure
+expected_values$data <- expected_values_result$data
+expected_values$figure
 ```
 
 ## Model plots {.tabset}
@@ -456,11 +461,19 @@ write_tsv(summaries$by_variable, file.path(out_dpath, "data", "summary_by_variab
 write_tsv(summaries$by_treatment_before_after, file.path(out_dpath, "data", "summary_by_treatment_before_after.tsv"))
 write_tsv(summaries$by_subject_and_treatment, file.path(out_dpath, "data", "summary_by_subject_and_treatment.tsv"))
 write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "data", "coef.tsv"))
+write_tsv(expected_values$data, file.path(out_dpath, "data", "expected_values.tsv"))
 
 # model plots
 iwalk(figures$models1, function(figure, variable_of_interest) {
   ggsave_all(glue::glue("{out_dpath}/plots/models/plot_{variable_of_interest}"), figure, width = 10, height = 8, bg = "white")
 })
+
+# expected values plot
+ggsave_all(
+  glue::glue("{out_dpath}/plots/expected_values/plot_all_variables"),
+  expected_values$figure,
+  width = 18, height = 8, bg = "white"
+)
 ```
 
 # Conclusions

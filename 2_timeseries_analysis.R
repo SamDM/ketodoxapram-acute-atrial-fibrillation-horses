@@ -373,17 +373,17 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
     contrast_specs <- tibble::tribble(
         ~contrast, ~treatment_group,
         "baseline", "Baseline",
-        "treatment A\nshort term", "A",
-        "treatment A\nsustained", "A",
-        "treatment B\nshort term", "B",
-        "treatment B\nsustained", "B",
+        "treat. A\nshort term", "A",
+        "treat. A\nsustained", "A",
+        "treat. B\nshort term", "B",
+        "treat. B\nsustained", "B",
     )
     contrasts <- list(
         "baseline" = make_contrast(),
-        "treatment A\nshort term" = make_contrast("treatment_a_applied", "shock_a"),
-        "treatment A\nsustained" = make_contrast("treatment_a_applied"),
-        "treatment B\nshort term" = make_contrast("treatment_b_applied", "shock_b"),
-        "treatment B\nsustained" = make_contrast("treatment_b_applied")
+        "treat. A\nshort term" = make_contrast("treatment_a_applied", "shock_a"),
+        "treat. A\nsustained" = make_contrast("treatment_a_applied"),
+        "treat. B\nshort term" = make_contrast("treatment_b_applied", "shock_b"),
+        "treat. B\nsustained" = make_contrast("treatment_b_applied")
     )
 
     ci_tbbl <- compute_contrast_cis(model1, contrasts, alpha) %>%
@@ -421,11 +421,11 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
     x_pos <- setNames(seq_along(levels(ci_tbbl$contrast)), levels(ci_tbbl$contrast))
     brackets <- tibble::tribble(
         ~x1, ~x2, ~p_value, ~direction,
-        x_pos[["baseline"]], x_pos[["treatment A\nsustained"]], tTable1["treatment_a_applied", "p-value"], "above",
-        x_pos[["treatment A\nshort term"]], x_pos[["treatment A\nsustained"]], tTable1["shock_a", "p-value"], "above",
-        x_pos[["baseline"]], x_pos[["treatment B\nsustained"]], tTable1["treatment_b_applied", "p-value"], "above",
-        x_pos[["treatment B\nshort term"]], x_pos[["treatment B\nsustained"]], tTable1["shock_b", "p-value"], "above",
-        x_pos[["treatment A\nsustained"]], x_pos[["treatment B\nsustained"]], tTable2["treatment_b_versus_a", "p-value"], "below",
+        x_pos[["baseline"]], x_pos[["treat. A\nsustained"]], tTable1["treatment_a_applied", "p-value"], "above",
+        x_pos[["treat. A\nshort term"]], x_pos[["treat. A\nsustained"]], tTable1["shock_a", "p-value"], "above",
+        x_pos[["baseline"]], x_pos[["treat. B\nsustained"]], tTable1["treatment_b_applied", "p-value"], "above",
+        x_pos[["treat. B\nshort term"]], x_pos[["treat. B\nsustained"]], tTable1["shock_b", "p-value"], "above",
+        x_pos[["treat. A\nsustained"]], x_pos[["treat. B\nsustained"]], tTable2["treatment_b_versus_a", "p-value"], "below",
     ) %>%
         filter(p_value < significance_threshold)
 
@@ -437,19 +437,33 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         add_significance_brackets(brackets, "above", max(ci_tbbl$upper) + base_margin, step, tick_height) %>%
         add_significance_brackets(brackets, "below", min(ci_tbbl$lower) - base_margin, step, tick_height)
 
-    figure
+    list(
+        figure = figure,
+        data = ci_tbbl %>%
+            mutate(
+                measurement_name = variable_of_interest,
+                # drop the line break used for the plot's two-line x-axis labels
+                contrast = str_replace(as.character(contrast), "\n", " ")
+            ) %>%
+            select(measurement_name, contrast, treatment_group, estimate, lower, upper)
+    )
 }
 
 # Builds model1/model2 and the expected-values plot for each of variables_of_interest,
 # then arranges all 7 in a 2-row cowplot grid, panels labelled A, B, C, ... (labels = "AUTO").
+# Returns both the combined figure and the combined table of expected values/CIs behind it,
+# so reviewers can recreate (or further inspect) the plot from the numbers alone.
 plot_all_expected_values <- function(clean_longform_data, alpha = 0.05, significance_threshold = 0.05) {
-    plot_list <- map(variables_of_interest, function(variable_of_interest) {
+    results <- map(variables_of_interest, function(variable_of_interest) {
         data_subset <- clean_longform_data |>
             filter(measurement_name == variable_of_interest, is.finite(measurement))
         result <- build_model(data_subset)
         plot_expected_values(data_subset, result$model1, result$model2, alpha, significance_threshold)
     })
-    cowplot::plot_grid(plotlist = plot_list, nrow = 2, labels = "AUTO")
+    list(
+        figure = cowplot::plot_grid(plotlist = map(results, "figure"), nrow = 2, labels = "AUTO"),
+        data = bind_rows(map(results, "data"))
+    )
 }
 
 ._interactive_testing <- function() {
@@ -474,8 +488,9 @@ plot_all_expected_values <- function(clean_longform_data, alpha = 0.05, signific
     result <- build_model(data_subset %>% filter(is.finite(measurement)))
     # result <- add_confidence_intervals(result, 0.05)
     # plot_model(data_subset, result$model1)
-    plot_expected_values(data_subset, result$model1, result$model2)
-    all_expected_values_figure <- plot_all_expected_values(cleaned_data_long_) |> print()
+    print(plot_expected_values(data_subset, result$model1, result$model2)$figure)
+    all_expected_values <- plot_all_expected_values(cleaned_data_long_)
+    print(all_expected_values$figure)
 }
 
 ._interactive_testing()
