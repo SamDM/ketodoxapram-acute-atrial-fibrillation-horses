@@ -5,13 +5,6 @@ library(ggtext)
 
 source(here::here("1_sanitize_data.R"))
 
-get_fixed_effects_ci <- function(model, alpha) {
-    intervals(model, level = 1 - alpha, which = "fixed")$fixed |>
-        as.data.frame() |>
-        rownames_to_column("coefficient") |>
-        as_tibble()
-}
-
 `convert_m/d/yyyy_to_d/m/yyyy` <- function(x) {
     format(as.Date(x, format = "%m/%d/%Y"), "%-d/%-m/%Y")
 }
@@ -294,8 +287,8 @@ test_differences <- function(aerp_tbbl, alpha) {
     list(
         summary_main = summary(model_main),
         summary_interaction = summary(model_interaction),
-        ci_main = get_fixed_effects_ci(model_main, alpha),
-        ci_interaction = get_fixed_effects_ci(model_interaction, alpha),
+        ci_main = intervals(model_main, level = 1 - alpha, which = "fixed"),
+        ci_interaction = intervals(model_interaction, level = 1 - alpha, which = "fixed"),
         lrt = anova(model_main, model_interaction)
     )
 }
@@ -324,8 +317,8 @@ test_conversion <- function(aerp_tbbl, alpha) {
     list(
         summary_null = summary(model_null),
         summary_conversion = summary(model_conversion),
-        ci_null = get_fixed_effects_ci(model_null, alpha),
-        ci_conversion = get_fixed_effects_ci(model_conversion, alpha),
+        ci_null = intervals(model_null, level = 1 - alpha, which = "fixed"),
+        ci_conversion = intervals(model_conversion, level = 1 - alpha, which = "fixed"),
         lrt = anova(model_null, model_conversion)
     )
 }
@@ -353,8 +346,8 @@ test_conversion_keto_only <- function(aerp_tbbl, alpha) {
     list(
         summary_null = summary(model_null),
         summary_conversion = summary(model_conversion),
-        ci_null = get_fixed_effects_ci(model_null, alpha),
-        ci_conversion = get_fixed_effects_ci(model_conversion, alpha),
+        ci_null = intervals(model_null, level = 1 - alpha, which = "fixed"),
+        ci_conversion = intervals(model_conversion, level = 1 - alpha, which = "fixed"),
         lrt = anova(model_null, model_conversion)
     )
 }
