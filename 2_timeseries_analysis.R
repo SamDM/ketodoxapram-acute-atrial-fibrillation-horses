@@ -1,4 +1,4 @@
-here::i_am("1_sanitize_data.R")
+here::i_am("2_timeseries_analysis.R")
 library(tidyverse)
 library(nlme)
 
@@ -269,17 +269,10 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     figure
 }
 
-._report_mode <- function() {
-    if (!exists("REPORT_MODE")) {
-        REPORT_MODE <<- FALSE
-    }
-    REPORT_MODE
-}
-
 ._interactive_testing <- function() {
     # don't run interactive testing when building the HTML report
     if (._report_mode()) {
-        return
+        return()
     }
 
     raw_data_ <- read_data(here::here("input_data/raw_data.tsv"))

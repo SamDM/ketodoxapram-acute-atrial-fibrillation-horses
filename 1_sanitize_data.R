@@ -1,11 +1,24 @@
 here::i_am("1_sanitize_data.R")
 library(tidyverse)
 
+._report_mode <- function() {
+    if (!exists("REPORT_MODE")) {
+        REPORT_MODE <<- FALSE
+    }
+    REPORT_MODE
+}
+
 variables_of_interest <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
 variables_of_interest <- setNames(variables_of_interest, variables_of_interest)
 
 read_data <- function(fpath) {
     suppressMessages(read_tsv(fpath, show_col_types = FALSE))
+}
+
+ggsave_all <- function(path_without_ext, plot, ...) {
+    for (ext in c("png", "pdf", "svg")) {
+        ggsave(paste0(path_without_ext, ".", ext), plot, ...)
+    }
 }
 
 #' Parse raw data to add treatment (A or B) and

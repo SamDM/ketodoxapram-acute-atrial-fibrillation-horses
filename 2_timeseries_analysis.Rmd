@@ -1,5 +1,5 @@
 ---
-title: "Data analysis of physiological variables"
+title: "Effect of treatment on physiological variables over time"
 output:
   html_document:
     toc: true
@@ -42,8 +42,10 @@ here::i_am("2_timeseries_analysis.Rmd")
 source(here::here("2_timeseries_analysis.R"))
 
 inp_dpath <- here::here("input_data")
-out_dpath <- here::here("output_data")
-dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
+out_dpath <- here::here("output_data", "timeseries_analysis")
+dir.create(file.path(out_dpath, "data"), showWarnings = FALSE, recursive = TRUE)
+dir.create(file.path(out_dpath, "plots", "overview"), showWarnings = FALSE, recursive = TRUE)
+dir.create(file.path(out_dpath, "plots", "models"), showWarnings = FALSE, recursive = TRUE)
 ```
 
 ```{r prep data, include=FALSE}
@@ -60,7 +62,7 @@ params <- list(
 )
 
 datasets <- list()
-datasets$raw <- read_data(file.path(inp_dpath, "raw_data.tsv"))
+datasets$raw <- read_data(file.path(inp_dpath, "timeseries_data.tsv"))
 datasets$sanitized_wide <- sanitize_data(datasets$raw)
 datasets$cleaned_long <- cleanup_filter_and_transform_data(
   datasets$sanitized_wide,
@@ -73,6 +75,49 @@ models <- list()
 coef_tbbls <- list()
 ```
 
+# Objective
+
+This report investigates how a set of __physiological variables__ respond to treatment
+in six horses with induced acute atrial fibrillation (AF).
+Each horse is studied in a randomized cross-over design and receives two treatments
+(in separate periods, at least 14 days apart):
+
+- __Treatment A__: placebo (the drug vehicle only).
+- __Treatment B__: ketodoxapram, the active drug under investigation.
+
+Within a treatment session a horse may receive several doses, with physiological
+measurements recorded around each dose. Seven variables are analysed, each of which has a
+time series available around every treatment (a baseline phase before the first dose and
+repeated measurements out to roughly 1 hour afterwards):
+
+| Variable      | Meaning                                            |
+|---------------|----------------------------------------------------|
+| `AFCL  (ms)`  | Atrial fibrillation cycle length                   |
+| `Syst BP`     | Systolic (non-invasive) blood pressure             |
+| `Dias BP`     | Diastolic (non-invasive) blood pressure            |
+| `MAP`         | Mean arterial pressure                             |
+| `PP`          | Pulse pressure (systolic minus diastolic)          |
+| `Adem freq`   | Respiratory rate (breaths/min)                     |
+| `Hart freq`   | Heart rate (beats/min)                             |
+
+## Effect of treatment on the physiological variables
+
+For each variable, we ask three questions:
+
+1. What is the effect of __treatment A (placebo)__ compared to baseline?
+2. What is the effect of __treatment B (ketodoxapram)__ compared to baseline?
+3. What is the effect of __treatment B compared to treatment A__?
+
+## Sustained versus short-term ("shock") effects
+
+Each of the questions above is asked at __two time scales__:
+
+- a __sustained__ effect over the full post-treatment window (up to ~1 hour), and
+- a __short-term, transient effect__ in the first few minutes immediately after a dose.
+  This transient is referred to throughout as the __"shock"__ effect: a brief spike that
+  quickly subsides, plausibly a stress/handling reaction to the injection rather than a
+  pharmacological effect. It is defined as roughly the first three minutes after a dose.
+
 # Overview of the data
 
 #### {.tabset}
@@ -82,7 +127,7 @@ figures$data_overview <- imap(variables_of_interest, function(._, variable_of_in
   figure <- plot_variable_across_subjects(
     datasets$cleaned_long %>% filter(measurement_name == variable_of_interest),
   )
-  ggsave(glue::glue("{out_dpath}/plot_{variable_of_interest}.png"), figure, width = 10, height = 12, bg = "white")
+  ggsave_all(glue::glue("{out_dpath}/plots/overview/plot_{variable_of_interest}"), figure, width = 10, height = 12, bg = "white")
   figure
 })
 ```
@@ -158,13 +203,13 @@ Each variable is modelled independently by two models:
     $$
     \Large
     y_i = \beta_I + \beta_{t_a} \cdot t_a + \beta_{t_b} \cdot t_b + \beta_{s_a} \cdot s_a + \beta_{s_b} \cdot s_b
-      + b_{I, p_i, t_i} + b_{t_a,p_i} \cdot t_a + b_{t_b,p_i} \cdot t_b + \sigma_i
+      + b_{I, h_i, t_i} + b_{t_a,h_i} \cdot t_a + b_{t_b,h_i} \cdot t_b + \sigma_i
     $$
  2. Treatment B versus treatment A
     $$
     \Large
     y_i = \beta_I + \beta_{t} \cdot t + \beta_{t_{b \leftrightarrow a}} \cdot t_b + \beta_{s} \cdot s + \beta_{s_{b \leftrightarrow a}} \cdot s_b
-      + b_{I, p_i, t_i} + b_{t,p_i} \cdot t + b_{t_{b \leftrightarrow a},p_i} \cdot t_b + \sigma_i
+      + b_{I, h_i, t_i} + b_{t,h_i} \cdot t + b_{t_{b \leftrightarrow a},h_i} \cdot t_b + \sigma_i
     $$
 
 In the above equations, there are five important components:
@@ -200,18 +245,18 @@ but note that some variables below are not used in both models.
     There are multiple random effects for each symbol in each model, because they depend on e.g. the subject or the subject x treatment combination.
     The random effects allow for modelling the variability between subjects and between treatments within subjects.
     For example, the effect of treatment B may systematically be different for each subject,
-    as such there are 6 values for $b_{t_b,p_i}$, to allow correction of population level predictions for a given subject $p_i$. <br>
+    as such there are 6 values for $b_{t_b,h_i}$, to allow correction of population level predictions for a given subject $h_i$. <br>
     Each symbol is explained below:
-      - $b_{I, p_i, t_i}$: the random intercept for each treatment time window $t_i$ within each subject $p_i$. <br>
-        In each model, there are 11 values for $b_{I, p_i, t_i}$ because there 6 subjects, with 2 treatments each, except for one subject.
-      - $b_{t_a,p_i}$: the random offset on the effect for treatment A for each subject $p_i$. <br>
-        In the first model, there are 5 values for $b_{t_a,p_i}$ because there are 5 subjects which received treatment $a$.
-      - $b_{t_b,p_i}$: the random offset on the effect for treatment B for each subject $p_i$. <br>
-        In each model, there are 6 values for $b_{t_b,p_i}$ because there are 6 subjects which received treatment $b$.
-      - $b_{t,p_i}$: the random offset on the effect for any treatment for each subject $p_i$. <br>
-        In the second model, there are 6 values for $b_{t,p_i}$ because there are 6 subjects.
-      - $b_{t_{b \leftrightarrow a},p_i}$: the random offset on the effect of treatment B, compared to treatment A, for each subject $p_i$. <br>
-        In the second model, there are 5 values for $b_{t_{b \leftrightarrow a},p_i}$ because there are 5 subjects where treament B can be compared to A.
+      - $b_{I, h_i, t_i}$: the random intercept for each treatment time window $t_i$ within each subject $h_i$. <br>
+        In each model, there are 11 values for $b_{I, h_i, t_i}$ because there 6 subjects, with 2 treatments each, except for one subject.
+      - $b_{t_a,h_i}$: the random offset on the effect for treatment A for each subject $h_i$. <br>
+        In the first model, there are 5 values for $b_{t_a,h_i}$ because there are 5 subjects which received treatment $a$.
+      - $b_{t_b,h_i}$: the random offset on the effect for treatment B for each subject $h_i$. <br>
+        In each model, there are 6 values for $b_{t_b,h_i}$ because there are 6 subjects which received treatment $b$.
+      - $b_{t,h_i}$: the random offset on the effect for any treatment for each subject $h_i$. <br>
+        In the second model, there are 6 values for $b_{t,h_i}$ because there are 6 subjects.
+      - $b_{t_{b \leftrightarrow a},h_i}$: the random offset on the effect of treatment B, compared to treatment A, for each subject $h_i$. <br>
+        In the second model, there are 5 values for $b_{t_{b \leftrightarrow a},h_i}$ because there are 5 subjects where treament B can be compared to A.
   - __The error term__. This is the residual error, which is assumed to be normally distributed. <br>
     This is written as $\sigma_i$: the residual error for each measurement $i$. <br>
     E.g. in the `AFCL  (ms)` model, there are 370 values for $\sigma_i$ because there are 370 measurements of `AFCL (ms)` across all subjects.
@@ -236,7 +281,7 @@ but note that some variables below are not used in both models.
 The following notation is used for indexing:
 
   - $i$: the index of the measurement.
-  - $p_i$: the index of the subject for measurement $i$.
+  - $h_i$: the index of the subject for measurement $i$.
   - $t_i$: the index of the treatment for measurement $i$ (i.e. either treatment A or B).
 
 In our formulation, we set $t, t_a, t_b, s, s_a, s_b$ to 0 before any treatment is applied,
@@ -285,7 +330,9 @@ models$models2 <- map(results, "model2")
 coef_tbbls$base <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
 ```
 
-# Significance of treatment effects {.tabset}
+# Model results
+
+## Significance of treatment effects {.tabset}
 
 Below are tables of the estimated coefficients for each model and each measured variable.
 Because multiple (2) models were fitted, on mutiple (7) variables, we have to do multiple testing correction.
@@ -320,17 +367,17 @@ coef_tbbls$mtc_pretty <- coef_tbbls$mtc %>%
   rename(measurement = measurement_name)
 ```
 
-## Tested coefficients
+### Tested coefficients
 ```{r show_coefficients_tested, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbls$mtc_pretty %>% filter(!is.na(significant)), n = nrow(coef_tbbls$mtc_pretty))
 ```
 
-## All coefficients
+### All coefficients
 ```{r show_coefficients_all, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbls$mtc_pretty, n = nrow(coef_tbbls$mtc_pretty))
 ```
 
-# Model plots {.tabset}
+## Model plots {.tabset}
 
 Each model for each measured variable is shown below.
 For each model, the model "summary" is shown first,
@@ -350,9 +397,9 @@ i <- 0
 for (variable_of_interest in variables_of_interest) {
     i <- i + 1
     cat("\n")
-    cat("## ", variable_of_interest, " {.tabset} \n\n")
+    cat("### ", variable_of_interest, " {.tabset} \n\n")
 
-    cat("### Model 1\n\n")
+    cat("#### Model 1\n\n")
     # show model summary
     cat("````verbatim\n")
     cat("```\n")
@@ -364,7 +411,7 @@ for (variable_of_interest in variables_of_interest) {
     cat("\n")
     cat("\n")
 
-    cat("### Model 2\n\n")
+    cat("#### Model 2\n\n")
     # show model summary
     cat("````verbatim\n")
     cat("```\n")
@@ -381,11 +428,60 @@ for (variable_of_interest in variables_of_interest) {
 ```
 
 ```{r save_results, include=FALSE}
-write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "coef.tsv"))
-# write_tsv(data_tbbl, file.path(output_dpath, "data.tsv"))
+# data
+write_tsv(datasets$cleaned_long, file.path(out_dpath, "data", "modelling_data.tsv"))
+write_tsv(summaries$by_variable, file.path(out_dpath, "data", "summary_by_variable.tsv"))
+write_tsv(summaries$by_treatment_before_after, file.path(out_dpath, "data", "summary_by_treatment_before_after.tsv"))
+write_tsv(summaries$by_subject_and_treatment, file.path(out_dpath, "data", "summary_by_subject_and_treatment.tsv"))
+write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "data", "coef.tsv"))
+
+# model plots
+iwalk(figures$models1, function(figure, variable_of_interest) {
+  ggsave_all(glue::glue("{out_dpath}/plots/models/plot_{variable_of_interest}"), figure, width = 10, height = 8, bg = "white")
+})
 ```
+
+# Conclusions
+
+Across the seven variables, the two models and the Bonferroni-corrected significance
+threshold (α = 0.05 / 35 ≈ 0.0014), the analysis leads to the following conclusions.
+
+  - __Treatment A (placebo) has no detectable effect.__ None of the placebo coefficients is
+    significant for any of the seven variables, neither the sustained effect
+    (`treatment_a_applied`) nor the short-term "shock" (`shock_a`). This is reassuring: the
+    drug vehicle on its own does not measurably change any physiological variable.
+  - __Treatment B (ketodoxapram) raises AFCL and blood pressure (sustained effect).__ The
+    sustained effect of ketodoxapram is significant for AFCL (about +34 ms), systolic BP
+    (about +18), diastolic BP (about +13) and mean arterial pressure (about +16). It is
+    __not__ significant for pulse pressure, respiratory rate or heart rate after correction.
+  - __Ketodoxapram also produces a short-term "shock" spike.__ The transient effect in the
+    first few minutes after a dose (`shock_b`) is significant for systolic BP (about +11),
+    diastolic BP (about +7), mean arterial pressure (about +8) and heart rate (about +12).
+  - __These effects largely persist when ketodoxapram is compared directly to placebo
+    (B versus A).__ The B-versus-A contrast is significant for AFCL (about +34 ms), diastolic
+    BP (about +14) and mean arterial pressure (about +16). For systolic BP the contrast is of
+    a similar size (about +18) but lands just above the corrected threshold (p ≈ 0.0014), so
+    it is reported as non-significant under the strict Bonferroni rule.
+  - __No effect on pulse pressure or respiratory rate.__ Neither variable shows a significant
+    treatment effect at either time scale. Heart rate shows only a transient "shock" effect,
+    not a sustained one.
+  - __Temporal correlation is accounted for.__ Consecutive measurements within a horse are
+    strongly correlated; the CAR(1) error structure absorbs this dependency, so the effects
+    above are not artefacts of treating closely-spaced measurements as independent.
 
 <!-- # TODO
 
 - Save figures with/without model a SVG, PDF and PNG
 - Order horses by date? -->
+
+# Software information
+
+The section below records the exact versions of R and all software packages used
+to produce this report. It is included for reproducibility: if someone re-runs
+the analysis at a later date, or on a different computer, this information makes
+it possible to identify whether any differences in the results are due to
+changes in the software.
+
+```{r session_info, echo=FALSE}
+sessioninfo::session_info()
+```

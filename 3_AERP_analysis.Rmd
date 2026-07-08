@@ -1,0 +1,655 @@
+---
+title: "Analysis of the Atrial Effective Refractory Period (AERP)"
+output:
+  html_document:
+    toc: true
+    toc_float:
+      collapsed: false
+    toc_depth: 3
+---
+
+```{css, echo=FALSE}
+/* CSS width changes */
+
+/* Entire page - make wider, default setting is much too narrow */
+/* https://stackoverflow.com/questions/38367392/override-rmarkdown-theme-in-order-to-change-html-page-width/54348996#54348996 */
+div.main-container {
+  max-width: 1600px !important;
+  width: 1600px !important;
+}
+/* body {
+      max-width: 1600px !important;
+} */
+/* TOC column - move to left edge */
+/* https://medium.com/@TheAtlasTeam/fixed-width-sidebars-in-bootstrap-6bd83db75669 */
+div.row>div:not(div+div) {
+  position: fixed;
+  right: 0px;
+}
+/* TOC container within the TOC column - make narrower */
+#TOC {
+  max-width: 340px !important;
+  width: 340px !important;
+}
+/* Style <details> summary to look like a clickable button */
+details > summary {
+  display: inline-block;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: #333;
+  background-color: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  margin: 6px 0;
+  list-style: none;
+}
+details > summary::before {
+  content: "▼";
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(-90deg);
+  margin-right: 5px;
+}
+details[open] > summary::before {
+  content: "▼";
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(0deg);
+  margin-right: 5px;
+}
+details > summary:hover {
+  background-color: #e8e8e8;
+  border-color: #adadad;
+}
+details[open] > summary {
+  background-color: #e8e8e8;
+}
+```
+
+
+```{r setup, include=FALSE}
+options(dplyr.width = 10000)
+REPORT_MODE <- TRUE
+
+here::i_am("3_AERP_analysis.Rmd")
+source(here::here("3_AERP_analysis.R"))
+
+inp_dpath <- here::here("input_data")
+out_dpath <- here::here("output_data", "AERP_analysis")
+dir.create(out_dpath, showWarnings = FALSE, recursive = TRUE)
+```
+
+```{r prep data, include=FALSE}
+aerp_data <- data_cleanup(
+  file.path(inp_dpath, "timeseries_data.tsv"),
+  file.path(inp_dpath, "AERP_data.tsv")
+)
+
+schedule_fpath <- here::here(
+  "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"
+)
+stopifnot("Run 2_timeseries_analysis.Rmd first" = file.exists(schedule_fpath))
+schedule_tbbl <- read_data(schedule_fpath)
+```
+
+# Objective
+
+This report investigates the __Atrial Effective Refractory Period (AERP)__ in six horses.
+
+## Effect of period and lead on AERP
+
+__(research question 1 and 2)__
+
+We ask whether the AERP differs between two observation periods (__research question 1__) and
+between two electrode leads (__research question 2__):
+
+- __Research question 1 — Period__
+  - __Period 1__: before the onset of atrial fibrillation (AF).
+  - __Period 2__: after the horse was cured from AF.
+- __Research question 2 — Lead__
+  - __Atrial__: electrode positioned at the level of the right atrium.
+  - __Ventricular__: electrode positioned at the level of the right ventricle.
+
+For each horse, the AERP was measured at three __S1S1 stimulation cycle lengths__ (330, 500 and
+800 ms), in both leads, and in each of the two periods.
+To obtain a reliable estimate, the entire protocol was repeated across three __measurement
+timeslots__ per horse. The three timeslots were not always on different calendar days: for some
+horses, two timeslots fell on the same day, in the morning and afternoon respectively.
+In total, this yields `r nrow(aerp_data$aerp)` AERP measurements.
+
+## Is the AERP indicative of conversion?
+
+__(research question 3)__
+
+__Research question 3__, and the most important one, is whether the __baseline AERP is
+associated with conversion__: do horses that converted (returned to a normal sinus rhythm)
+have a systematically different AERP from horses that did not?
+
+This study has a __crossover__ design: each horse received __ketodoxapram (B)__  after one period
+and __placebo (A)__ after the other, in randomised order. Conversion was only ever observed under
+ketodoxapram (no horse converted on placebo), so the drug given (`treatment`) is bound up
+with conversion and is included in the model below as a covariate.
+
+# Overview of the data
+
+The figure below shows all `r nrow(aerp_data$aerp)` measurements at once.
+Each column is a horse and each row is a lead.
+Within each panel, the AERP (vertical axis) is plotted against the S1S1 cycle length (horizontal axis).
+Colour indicates treatment: red for ketodoxapram, blue for placebo
+(except for Costa, where placebo was planned but the treatment never happened 🪦).
+Period 1 (filled points, thin lines) and period 2 (open points, thick lines) are further distinguished by shape and line thickness.
+The three repeated measurement timeslots are drawn as separate dashed lines, offset slightly from each other to keep overlapping lines visually distinct.
+Each column header lists both periods with their treatment and whether the horse converted (✓/✗) after that period.
+Panels with a slightly darker background are horses that did not convert in either period.
+
+```{r overview_figure, echo=FALSE, warning=FALSE, message=FALSE, fig.width=12, fig.height=8}
+figure_overview <- plot_aerp_data(aerp_data$aerp)
+figure_overview
+```
+
+Not every horse converted (i.e. returned to a normal sinus rhythm) in both periods.
+The table below summarises, for each horse and period, whether the horse converted after that
+specific AERP observation period, and whether it converted in either of the two periods.
+For one horse (Costa, period 2) conversion status was not measured.
+
+```{r converted_table, echo=FALSE, warning=FALSE, results='asis'}
+recode_converted <- function(x) {
+  dplyr::case_when(
+    x == 1 ~ "Yes",
+    x == 0 ~ "No",
+    is.na(x) ~ "Not measured"
+  )
+}
+
+aerp_data$converted %>%
+  mutate(
+    converted = recode_converted(converted),
+    converted_any_period = recode_converted(converted_any_period)
+  ) %>%
+  rename(
+    Horse = subject,
+    `AERP Period` = period,
+    `Treatment after this period` = treatment,
+    `Converted after this period` = converted,
+    `Converted after either period` = converted_any_period
+  ) %>%
+  knitr::kable(., n = nrow(.))
+```
+
+The timeline below shows the full experimental sequence for each horse: the three AERP
+measurement timeslots (recorded in sinus rhythm, before any drug was given) followed by the
+dose event (placebo or ketodoxapram) and the conversion outcome after that period.
+The AERP measurements always precede the dose by weeks to months, which is relevant for
+research question 3: the AERP reflects the horse's baseline state, not any acute response
+to the drug.
+
+```{r event_timeline, echo=FALSE, warning=FALSE, results='asis'}
+timeline <- make_event_timeline(aerp_data, schedule_tbbl) %>%
+    mutate(subject = as.character(subject)) %>%
+    mutate(horse_shown = if_else(subject == lag(subject, default = ""), "", subject))
+header <- c(
+    "| Horse | Date | AERP period | Timeslot | Dose given | Converted |",
+    "|-------|------|:-----------:|:--------:|------------|:---------:|"
+)
+rows <- with(timeline, sprintf(
+    "| %s | %s | %s | %s | %s | %s |",
+    horse_shown, date, period, timeslot, dose, converted
+))
+cat(paste(c(header, rows), collapse = "\n"), "\n")
+```
+
+<details>
+<summary>Full AERP data (click to expand/collapse)</summary>
+
+```{r full_aerp_table, echo=FALSE, warning=FALSE, results='asis'}
+aerp_data$aerp %>%
+  mutate(converted = recode_converted(converted)) %>%
+  select(-converted_any_period) %>%
+  rename(
+    Horse = subject,
+    Date = date,
+    Period = period,
+    Treatment = treatment,
+    Timeslot = measurement,
+    Lead = lead,
+    `S1S1 (ms)` = AERP_s1s1,
+    `S1S2 (ms)` = AERP_s1s2,
+    `AERP (ms)` = AERP,
+    Converted = converted
+  ) %>%
+  knitr::kable(format = "html", table.attr = 'class="table table-condensed table-hover"') %>%
+  cat()
+```
+
+</details>
+
+# Model formulation
+
+We answer the research questions with __two__ linear mixed-effects models rather than one,
+because the questions are not of the same kind and cannot share a single set of explanatory
+variables.
+
+  - __Research questions 1 and 2 (period and lead)__ are descriptive contrasts within the
+    experiment as designed. They are answered by the __period-and-lead model__, which uses every
+    AERP measurement.
+  - __Research question 3 (conversion)__ is different in three ways. First, it is
+    __reverse-temporal__: the AERP is measured in sinus rhythm, before any drug, *weeks before*
+    the conversion attempt — so we are really asking whether an *earlier* AERP is indicative of a
+    *later* conversion. Second, conversion is bound up with the treatment (no horse ever
+    converted on placebo), so the model must condition on __treatment__ (ketodoxapram vs
+    placebo). Treatment is a *different* factor from `period`: the two are crossed by the
+    randomised cross-over, so one cannot substitute for the other. Third, as shown below, the
+    resulting effect is essentially a __within-horse__ effect, which is a materially different
+    claim from a between-horse one. It is therefore answered by a separate __conversion model__.
+
+Both models share the same response (the AERP) and a similar random-effects structure — described
+once, below — which is why they look similar. But their fixed effects, and the measurements they
+use, differ because the questions differ.
+
+## Period and lead model
+
+__(research question 1 and 2)__
+
+This model relates each AERP measurement to the experimental conditions under which it was taken
+(the S1S1 cycle length, the period and the lead), while accounting for the fact that repeated
+measurements within the same horse are not independent of each other.
+
+$$
+\Large
+y_i = \beta_I + \beta_{c_{500}} \cdot c_{500} + \beta_{c_{800}} \cdot c_{800}
+  + \beta_{p} \cdot p + \beta_{l} \cdot l
+  + b_{I, h_i} + b_{I, h_i, p_i} + b_{I, h_i, p_i, m_i} + \sigma_i
+$$
+
+In the equation above, there are five important components:
+the measurement of interest, the explanatory variables, the fixed effects, the random effects
+and the error term. Each symbol is explained below.
+
+  - __The measurement of interest__. This is written as $y_i$, where $i$ denotes the index of the
+    measurement. <br>
+    $i$ ranges from 1 to 210, because 210 of the `r nrow(aerp_data$aerp)` measurements had a usable
+    AERP value (the remaining few rows contained missing values and were excluded).
+  - __The explanatory variables__. These are known from the experimental design. <br>
+    Each symbol is explained below:
+      - $c_{500}$: this variable is 1 when the S1S1 cycle length is 500 ms, and 0 otherwise.
+      - $c_{800}$: this variable is 1 when the S1S1 cycle length is 800 ms, and 0 otherwise.
+      - $p$: this variable is 0 in period 1 (before AF) and 1 in period 2 (after cure).
+      - $l$: this variable is 0 for the Atrial lead and 1 for the Ventricular lead.
+
+    Note that the S1S1 cycle length is encoded as two separate 0/1 variables rather than as a
+    single number. This treats it as a __factor__ with three categories (330, 500 and 800 ms),
+    where 330 ms acts as the reference. We made this choice because the effect of the cycle length
+    on the AERP is clearly non-linear (it saturates: increasing the cycle length adds less and less
+    to the AERP), and because there are only three levels to distinguish.
+  - __The fixed effect coefficients__. These are estimated by the modelling procedure to predict the
+    measurements from the explanatory variables. There is exactly one value for each fixed effect
+    coefficient, and they apply at the population level (i.e. they do not apply to one specific
+    horse). <br>
+    Each symbol is explained below:
+      - $\beta_I$: the intercept, which is the expected AERP under the reference conditions, namely
+        an S1S1 cycle length of 330 ms, in period 1, in the Atrial lead.
+      - $\beta_{c_{500}}$: the expected change in AERP when the S1S1 cycle length is 500 ms instead
+        of 330 ms.
+      - $\beta_{c_{800}}$: the expected change in AERP when the S1S1 cycle length is 800 ms instead
+        of 330 ms.
+      - $\beta_{p}$: the expected change in AERP in period 2 (after cure) compared to period 1.
+        This coefficient answers one of the research questions.
+      - $\beta_{l}$: the expected change in AERP in the Ventricular lead compared to the Atrial
+        lead.
+        This coefficient answers another one of the research questions.
+  - __The random effects__. These are structured errors that are assumed to be normally
+    distributed. They allow the model to account for the fact that some horses simply have a higher
+    or lower AERP than others, that a horse's overall level can differ between its two periods, and
+    that the level can drift slightly from one measurement timeslot to the next. <br>
+    Each symbol is explained below:
+      - $b_{I, h_i}$: a random intercept for each horse $h_i$. There are 6 values, one per horse.
+        This captures the systematic differences in AERP between individual horses.
+      - $b_{I, h_i, p_i}$: a random intercept for each __horse-period__ (each period $p_i$ within a
+        horse $h_i$). There are up to 12 values (6 horses × 2 periods). This is an important term:
+        because the period, the lead-independent conditions and the conversion status are all
+        properties of a whole horse-period, this random intercept is what tells the model that the
+        many measurements taken within one horse-period are not independent of each other. Without
+        it, those measurements would be mistaken for independent observations and the period (and,
+        in the conversion model, conversion, see later) effects would look far more certain than they are.
+      - $b_{I, h_i, p_i, m_i}$: a random intercept for each measurement timeslot $m_i$ within each
+        horse-period. There are up to 36 values (6 horses × 2 periods × 3 timeslots). This captures
+        small shifts in the overall AERP level between the repeated timeslots of a horse-period.
+  - __The error term__. This is the residual error, written as $\sigma_i$: the leftover error for
+    each measurement $i$ that is not explained by any of the terms above. It is assumed to be
+    normally distributed and independent between measurements.
+
+The following notation is used for indexing:
+
+  - $i$: the index of the measurement.
+  - $h_i$: the horse (subject) of measurement $i$.
+  - $p_i$: the period of measurement $i$, within its horse.
+  - $m_i$: the measurement timeslot of measurement $i$, within its horse-period.
+
+The model is fitted with the [`nlme::lme`](https://rdrr.io/cran/nlme/man/lme.html) function using
+the __maximum likelihood (ML)__ criterion. ML is used here (rather than the more common REML)
+because we also want to test whether the effect of the period depends on the lead, and that test
+compares two models that differ only in their fixed effects, which requires ML estimation.
+
+To test for a possible __period × lead interaction__, we fit a second, slightly larger model that adds
+an interaction term (`AERP ~ AERP_s1s1 + period * lead`) and compare it to the model above with a
+likelihood-ratio test. As shown in the results, this interaction is not significant, so it is not
+part of the final model presented above.
+
+## Conversion models
+
+__(research question 3)__
+
+Research question 3 maps onto two hypotheses that the data treat very differently: the __trait
+hypothesis__ (*some horses simply have a higher AERP, and those horses convert* — a between-horse
+claim) and the __state hypothesis__ (*a horse converts in the period in which its AERP is higher* —
+a within-horse claim). We test the first with a primary model, and examine the second only as an
+exploratory observation, for the reasons below. As the results show, the trait hypothesis is not
+supported (but not excluded), and the state hypothesis has only weak, confounded support.
+
+### Primary test
+
+__(between-horse, ketodoxapram trials only)__
+
+Research question 3 is, at heart, a __between-horse__ question: *do horses that convert have a
+higher baseline AERP than horses that do not?* Conversion is only ever achieved with ketodoxapram,
+so the clean way to ask it is to compare AERP between converters and non-converters __among the
+ketodoxapram trials only__ — the trials where conversion was actually possible. Using each horse's
+single ketodoxapram period, we fit `AERP ~ AERP_s1s1 + lead + converted` and test the `converted`
+term with a likelihood-ratio test. (With one period per horse the random structure is
+`subject/measurement`; the `converted` term is a between-horse contrast, so it is tested against
+the variation between horses — 4 converters vs 2 non-converters.) This model is severely
+__underpowered__, but it is the only test that compares like with like, free of the confounds
+described next.
+
+The model is
+
+$$
+\Large
+y_i = \beta_I + \beta_{c_{500}} \cdot c_{500} + \beta_{c_{800}} \cdot c_{800}
+  + \beta_{l} \cdot l + \beta_{v} \cdot v
+  + b_{I, h_i} + b_{I, h_i, m_i} + \sigma_i
+$$
+
+using the same symbols as the period-and-lead model, with three changes:
+
+  - $v$ is the new explanatory variable: it is 1 if the horse converted (in its ketodoxapram trial)
+    and 0 otherwise. Its coefficient $\beta_{v}$ — the AERP difference between converters and
+    non-converters — is the quantity of interest.
+  - The random effects are only the horse ($b_{I, h_i}$) and the timeslot within a horse
+    ($b_{I, h_i, m_i}$): there is __no horse-period level__, because each horse contributes a single
+    (ketodoxapram) period here. Since $v$ is then constant within a horse, $\beta_{v}$ is a
+    between-horse contrast, judged against the horse-to-horse variation $b_{I, h_i}$ — i.e. against
+    just six horses.
+  - There is no period term $p$ and no treatment term (every trial is ketodoxapram). The reference
+    level of the intercept $\beta_I$ is a 330 ms cycle length, the Atrial lead, in a non-converting
+    horse.
+
+### Exploratory
+
+__(a within-horse pattern - confounded)__
+
+A fuller model uses __all__ the data (both treatments) with `treatment` and `converted` as fixed
+effects, on the horse / horse-period / timeslot nesting:
+
+$$
+\Large
+y_i = \beta_I + \beta_{c_{500}} \cdot c_{500} + \beta_{c_{800}} \cdot c_{800}
+  + \beta_{l} \cdot l + \beta_{t} \cdot t + \beta_{v} \cdot v
+  + b_{I, h_i} + b_{I, h_i, p_i} + b_{I, h_i, p_i, m_i} + \sigma_i
+$$
+
+with two new explanatory variables and the full three-level nesting:
+
+  - $t$ is the treatment: 1 for the ketodoxapram trial and 0 for the placebo trial (placebo is the
+    reference).
+  - $v$ is conversion: 1 if the horse converted in that period and 0 otherwise.
+  - Because the placebo-and-converted combination never occurs, $\beta_{t}$ and $\beta_{v}$ together
+    describe exactly the three observed situations, and $\beta_{v}$ is the AERP difference between
+    converting and non-converting ketodoxapram trials.
+  - The random effects use the full horse / horse-period / timeslot nesting
+    ($b_{I, h_i} + b_{I, h_i, p_i} + b_{I, h_i, p_i, m_i}$), as in the period-and-lead model. The
+    reference level of the intercept $\beta_I$ is a 330 ms cycle length, the Atrial lead, in a
+    placebo trial that did not convert.
+
+It looks more powerful — but that power is borrowed from __within-horse__ contrasts (a horse's
+converting ketodoxapram period against its own non-converting placebo period), and those contrasts
+are badly confounded. We therefore report it only as an __exploratory observation__, not as a test
+of the research question. Two things make it untrustworthy:
+
+  - __The AERP cannot be a momentary state.__ The AERP is measured in sinus rhythm well *before*
+    the dose (typically a few weeks, and sometimes very differently so between a horse's two
+    periods — see the gap columns in the evidence table in the results). So a within-horse AERP
+    difference cannot
+    reflect the horse's state at the moment of conversion; for it to mean anything it would have to
+    be a property that persists over weeks.
+  - __It rests on a handful of horses.__ Only three converters have both a ketodoxapram and a
+    placebo period, and only two horses never converted.
+
+# Model results
+
+## Period and lead model
+
+__(research question 1 and 2)__
+
+Below are the full results of the period-and-lead model. The base model includes main effects for
+`AERP_s1s1`, `period`, and `lead`; the extended model adds the `period × lead` interaction.
+The likelihood-ratio test compares them.
+
+```{r fit_model, include=FALSE, cache=TRUE, warning=FALSE}
+aerp_results <- test_differences(aerp_data$aerp)
+```
+
+#### {.tabset}
+
+##### Base model (`model_main`)
+
+```{r show_summary_main, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(aerp_results$summary_main)
+cat("```\n")
+cat("````\n")
+```
+
+##### Extended model (`model_interaction`)
+
+```{r show_summary_interaction, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(aerp_results$summary_interaction)
+cat("```\n")
+cat("````\n")
+```
+
+####
+
+```{r show_lrt, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(aerp_results$lrt)
+cat("```\n")
+cat("````\n")
+```
+
+```{r save_results, include=FALSE}
+ggsave_all(file.path(out_dpath, "plot_AERP"), figure_overview, width = 12, height = 8, bg = "white")
+write_tsv(aerp_data$aerp, file.path(out_dpath, "aerp.tsv"))
+write_tsv(aerp_data$converted, file.path(out_dpath, "converted.tsv"))
+```
+
+## Conversion model
+
+__(research question 3)__
+
+### Primary test
+
+__(between-horse, ketodoxapram trials only)__
+
+This is the primary conversion analysis: converters vs non-converters __among the ketodoxapram
+trials only__. The block below is the likelihood-ratio test for the `converted` term.
+
+```{r fit_conversion_keto, include=FALSE, cache=TRUE, warning=FALSE}
+conversion_keto_results <- test_conversion_keto_only(aerp_data$aerp)
+```
+
+#### {.tabset}
+
+##### Base model (`model_null`)
+
+```{r show_conversion_keto_null, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_keto_results$summary_null)
+cat("```\n")
+cat("````\n")
+```
+
+##### Extended model (`model_conversion`)
+
+```{r show_conversion_keto_summary, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_keto_results$summary_conversion)
+cat("```\n")
+cat("````\n")
+```
+
+####
+
+```{r show_conversion_keto_lrt, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_keto_results$lrt)
+cat("```\n")
+cat("````\n")
+```
+
+The conversion term is __far from significant__ (p ≈ 0.6). With four converters and only two
+non-converters, a between-horse difference in baseline AERP simply cannot be established. This is
+an __underpowered, inconclusive__ result: it gives __no support__ to the trait hypothesis, but it
+does __not exclude__ it either — the study is far too small to settle the question in either
+direction.
+
+### Exploratory
+
+__(a within-horse pattern - confounded)__
+
+The fuller model below uses __all__ the data, with `treatment` and `converted` as fixed effects.
+Its conversion term is borderline significant (likelihood-ratio test p ≈ 0.05) — but, as explained
+in the formulation, this is an __exploratory observation__, not a test of the research question.
+
+```{r fit_conversion, include=FALSE, cache=TRUE, warning=FALSE}
+conversion_results <- test_conversion(aerp_data$aerp)
+```
+
+#### {.tabset}
+
+##### Base model (`model_null`)
+
+```{r show_conversion_null, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_results$summary_null)
+cat("```\n")
+cat("````\n")
+```
+
+##### Extended model (`model_conversion`)
+
+```{r show_conversion_summary, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_results$summary_conversion)
+cat("```\n")
+cat("````\n")
+```
+
+####
+
+```{r show_conversion_lrt, echo=FALSE, results='asis'}
+cat("````verbatim\n")
+cat("```\n")
+print(conversion_results$lrt)
+cat("```\n")
+cat("````\n")
+```
+
+The table below shows where that p ≈ 0.05 comes from — and why it cannot be taken at face value.
+For each horse it gives the mean AERP in its ketodoxapram and placebo periods (and the difference),
+together with how many days before the dose each period was actually measured.
+
+```{r within_horse_evidence_table, echo=FALSE, warning=FALSE, results='asis'}
+summarise_within_horse_evidence(aerp_data$aerp, schedule_tbbl) %>%
+  mutate(across(c(ketodoxapram, placebo, keto_minus_placebo), ~round(., 1))) %>%
+  select(subject, converter, ketodoxapram, placebo, keto_minus_placebo,
+         ketodoxapram_gap_days, placebo_gap_days) %>%
+  rename(
+    Horse = subject,
+    `Ever converted?` = converter,
+    `Keto AERP` = ketodoxapram,
+    `Placebo AERP` = placebo,
+    `Diff (keto − placebo)` = keto_minus_placebo,
+    `Keto gap (days)` = ketodoxapram_gap_days,
+    `Placebo gap (days)` = placebo_gap_days
+  ) %>%
+  knitr::kable(., n = nrow(.))
+```
+
+Two things are visible at once. Every converter had a higher AERP in its (converting) ketodoxapram
+period than in its own placebo period, while the opposite is true for both non-converters.
+However, the AERP was measured *weeks* before the dose, and
+for some horses very differently so between the two periods (for one converter, its converting
+period was measured far closer to the dose than its placebo period). So part of each within-horse
+"difference" is simply a matter of measurement timing — on top of the fact that the pattern rests
+on two horses.
+
+# Conclusions
+
+The period and lead model leads to the following conclusions.
+
+  - __S1S1 cycle length__ (a nuisance covariate). This has a strong and highly significant effect
+    on the AERP (both coefficients have a p-value below 0.001). Going from 330 to 500 ms adds about
+    34 ms to the AERP, but going all the way from 330 to 800 ms adds only about 49 ms: the effect
+    clearly saturates. The cycle length is not of biological interest in itself here; it is included
+    only so that its effect is properly accounted for when estimating the period and lead effects.
+  - __Period__ (research question 1). There is __no significant difference__ between
+    period 1 and period 2 (estimate +0.3 ms, p = 0.96). In other words, the AERP does __not__ change
+    after a horse is cured from atrial fibrillation.
+  - __Lead__ (research question 2). The Ventricular lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
+    and this difference is significant, although only barely (p = 0.015).
+  - __Period × Lead interaction__. The likelihood-ratio test is not significant (p = 0.12),
+    meaning there is no evidence that the (absence of a) period effect differs between the two leads.
+    This interaction was therefore dropped from the final model.
+  - __Variability__. Most of the variability in the AERP is between individual horses:
+    the between-horse standard deviation is about 20.2 ms. On top of that, a horse's level shifts
+    by about 10.4 ms between its two periods (the horse-period standard deviation), while the
+    timeslot-to-timeslot standard deviation within a horse-period is only about 3.0 ms. In practice
+    this means that individual horses differ substantially in their baseline AERP, that a horse's
+    level can move noticeably between its two periods, but that within a single period the AERP is
+    quite stable across the repeated measurement timeslots.
+
+The conversion model (a separate analysis, described above) adds one further conclusion.
+
+  - __Conversion — between-horse test__ (research question 3, primary). __Inconclusive — the study
+    is too small to answer it.__ The clean test (do horses that convert have a higher baseline AERP
+    than horses that do not, among the ketodoxapram trials?) is __null__ (p ≈ 0.6), with a point
+    estimate of about __11 ms__, but with only two non-converting horses this is an underpowered
+    non-result that __neither supports nor excludes__ a link.
+  - __Conversion — within-horse test__ (research question 3, exploratory). A borderline pattern is
+    visible (converters had a higher AERP in their converting period than in their own placebo
+    period; p ≈ 0.05), with a point estimate of about __23 ms__. However, this result is
+    confounded — the AERP is measured weeks before the dose so it cannot reflect a momentary
+    state, and the pattern rests on two horses. It is a hypothesis worth testing in a larger, better-timed study, not a finding.
+
+# Software information
+
+The section below records the exact versions of R and all software packages used
+to produce this report. It is included for reproducibility: if someone re-runs
+the analysis at a later date, or on a different computer, this information makes
+it possible to identify whether any differences in the results are due to
+changes in the software.
+
+```{r session_info, echo=FALSE}
+sessioninfo::session_info()
+```
