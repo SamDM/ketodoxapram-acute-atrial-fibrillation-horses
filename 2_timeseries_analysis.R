@@ -392,7 +392,9 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
 
     point_colors <- c("Baseline" = "black", treatment_colors)
     y_range <- diff(range(c(ci_tbbl$lower, ci_tbbl$upper)))
-    ci_label_offset <- 0.03 * y_range
+    ci_label_offset <- 0.02 * y_range
+    estimate_label_offset <- 0.06 * y_range
+    panel_grey <- "grey92" # ggplot2's default panel.background fill
 
     figure <- ggplot(ci_tbbl, aes(x = contrast, y = estimate, ymin = lower, ymax = upper, color = treatment_group)) +
         geom_errorbar(width = 0.2) +
@@ -400,6 +402,12 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         # report each whisker's own CI bounds in the gap between it and the bracket area
         geom_text(aes(y = upper + ci_label_offset, label = signif(upper, 3)), vjust = 0, show.legend = FALSE) +
         geom_text(aes(y = lower - ci_label_offset, label = signif(lower, 3)), vjust = 1, show.legend = FALSE) +
+        # expected value, centered just above its dot, overlapping the whisker;
+        # a grey92 label background (matching the panel) keeps it readable over the line
+        geom_label(aes(y = estimate + estimate_label_offset, label = signif(estimate, 3)),
+            fill = panel_grey, linewidth = 0, show.legend = FALSE,
+            label.padding = margin(0.0, 0.06, 0.0, 0.06, unit = "lines")
+        ) +
         scale_color_manual(values = point_colors, guide = "none") +
         ylab(variable_of_interest) +
         xlab(NULL)
