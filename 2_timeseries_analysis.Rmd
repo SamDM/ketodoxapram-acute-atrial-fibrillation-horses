@@ -313,6 +313,7 @@ results <- map(variables_of_interest, function(variable_of_interest) {
     filter(measurement_name == variable_of_interest)
     
   result <- build_model(data_subset %>% filter(is.finite(measurement)))
+  result <- add_confidence_intervals(result, params$alpha)
   figure1 <- plot_model(data_subset, result$model1)
   figure2 <- plot_model(data_subset, result$model2)
   list(
@@ -404,6 +405,8 @@ for (variable_of_interest in variables_of_interest) {
     cat("````verbatim\n")
     cat("```\n")
     print(summary(models$models1[[i]]))
+    cat("\n")
+    print(intervals(models$models1[[1]], level = 1 - params$alpha, which = "fixed"))
     cat("```\n")
     cat("````\n")
     # show plot
@@ -416,6 +419,8 @@ for (variable_of_interest in variables_of_interest) {
     cat("````verbatim\n")
     cat("```\n")
     print(summary(models$models2[[i]]))
+    cat("\n")
+    print(intervals(models$models1[[1]], level = 1 - params$alpha, which = "fixed"))
     cat("```\n")
     cat("````\n")
     # show plot

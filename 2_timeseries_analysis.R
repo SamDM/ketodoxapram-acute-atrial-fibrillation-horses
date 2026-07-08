@@ -251,6 +251,32 @@ build_model <- function(clean_longform_data) {
     list(model1 = model1_full, model2 = model2_full, data = tbbl)
 }
 
+add_confidence_intervals <- function(result, alpha) {
+    lower_ci_name <- sprintf("%.2g%% CI lower", 100 * (1 - alpha))
+    upper_ci_name <- sprintf("%.2g%% CI upper", 100 * (1 - alpha))
+
+    get_ci <- function(model, model_id) {
+        intervals(model, level = 1 - alpha, which = "fixed")$fixed |>
+            as.data.frame() |>
+            rownames_to_column("coefficient") |>
+            as_tibble() |>
+            mutate(model = model_id) |>
+            select(-`est.`) |> # estimate already present in result$data
+            rename(!!lower_ci_name := lower, !!upper_ci_name := upper)
+    }
+
+    ci_tbbl <- bind_rows(
+        get_ci(result$model1, "1"),
+        get_ci(result$model2, "2")
+    )
+
+    result$data <- result$data |>
+        left_join(ci_tbbl, by = c("coefficient", "model")) |>
+        relocate(!!lower_ci_name, !!upper_ci_name, .after = `Std.Error`)
+
+    result
+}
+
 plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     # assert single measurement
     variable_of_interest <- unique(clean_longform_data$measurement_name)
@@ -275,18 +301,22 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
         return()
     }
 
-    raw_data_ <- read_data(here::here("input_data/raw_data.tsv"))
+    raw_data_ <- read_data(here::here("input_data/timeseries_data.tsv"))
     sanitized_data_wide_ <- sanitize_data(raw_data_)
     cleaned_data_long_ <- cleanup_filter_and_transform_data(sanitized_data_wide_, time_limit_hours = 24)
+    variable_of_interest <- variables_of_interest[1]
+
     # plot_variable_of_subject(
     #     cleaned_data_long_ %>% filter(subject == "Ilon", measurement_name == variables_of_interest[1])
     # )
-    plot_variable_across_subjects(
-        cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
-    )
-    # data_subset <- cleaned_data_long_ %>%
-    #     filter(measurement_name == variables_of_interest[1])
-    # result <- build_model(data_subset %>% filter(is.finite(measurement)))
+    # plot_variable_across_subjects(
+    #     cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
+    # )
+    data_subset <- cleaned_data_long_ %>%
+        filter(measurement_name == variable_of_interest)
+    result <- build_model(data_subset %>% filter(is.finite(measurement)))
+    result <- add_confidence_intervals(result, 0.05)
+    print(result)
     # plot_model(data_subset, result$model1)
 }
 
