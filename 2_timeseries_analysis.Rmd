@@ -31,6 +31,40 @@ div.row>div:not(div+div) {
   max-width: 340px !important;
   width: 340px !important;
 }
+/* Style <details> summary to look like a clickable button */
+details > summary {
+  display: inline-block;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: #333;
+  background-color: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  margin: 6px 0;
+  list-style: none;
+}
+details > summary::before {
+  content: "▼";
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(-90deg);
+  margin-right: 5px;
+}
+details[open] > summary::before {
+  content: "▼";
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(0deg);
+  margin-right: 5px;
+}
+details > summary:hover {
+  background-color: #e8e8e8;
+  border-color: #adadad;
+}
+details[open] > summary {
+  background-color: #e8e8e8;
+}
 ```
 
 
@@ -400,51 +434,24 @@ expected_values$data <- expected_values_result$data
 expected_values$figure
 ```
 
-##### How the expected values and confidence intervals are computed
+<details>
+<summary>How the expected values and confidence intervals are computed (click to expand/collapse)</summary>
 
-Each point above is a specific linear combination of model 1's fixed-effect coefficients
-$\hat\beta = (\hat\beta_I, \hat\beta_{t_a}, \hat\beta_{t_b}, \hat\beta_{s_a}, \hat\beta_{s_b})$
-(intercept, sustained treatment A/B effects, and short-term "shock" A/B effects; see the model
-formulation above). For a chosen combination, encoded as a 0/1 weight vector $c$ that picks out
-which coefficients are summed, e.g.
+The `nlme` package does not expose a built-in function to compute confidence intervals
+on combinations of fixed effects, so the standard rule for the variance of a linear
+combination of random values was applied instead.
 
-$$
-\Large
-c_{\text{baseline}} = (1, 0, 0, 0, 0), \quad
-c_{\text{treat. A sustained}} = (1, 1, 0, 0, 0), \quad
-c_{\text{treat. A short term}} = (1, 1, 0, 1, 0),
-$$
-
-the expected value is simply the weighted sum
+Each point is a weighted sum $c^\top\hat\beta$ of model 1's fixed effects $\hat\beta$
+(e.g. $c = (1,1,0,1,0)$ for the intercept + sustained + shock terms of treatment A). Since
+the coefficients are correlated, its variance is $c^\top \hat{V} c$ (using $\hat V =$
+`vcov(model)`), not the sum of individual variances, giving the interval
 
 $$
 \Large
-\hat{y}_c = c^\top \hat\beta.
+c^\top\hat\beta \;\pm\; t_{1-\alpha/2,\,\nu} \sqrt{c^\top \hat{V} c}.
 $$
 
-Because the coefficients are correlated, the standard error of $\hat{y}_c$ is **not** the sum of
-the individual coefficients' standard errors. Instead, using the estimated covariance matrix
-$\hat{V}$ of $\hat\beta$ (`vcov(model)`), the variance of this linear combination is
-
-$$
-\Large
-\operatorname{Var}(\hat{y}_c) = c^\top \hat{V} c,
-$$
-
-which expands to $\sum_i c_i^2 \operatorname{Var}(\hat\beta_i) + 2\sum_{i < j} c_i c_j
-\operatorname{Cov}(\hat\beta_i, \hat\beta_j)$ over the coefficients selected by $c$. The
-confidence interval is then the usual Wald-type interval, using the same denominator degrees of
-freedom $\nu$ as the model's own per-coefficient intervals:
-
-$$
-\Large
-\hat{y}_c \pm t_{1 - \alpha/2,\, \nu} \cdot \sqrt{c^\top \hat{V} c}.
-$$
-
-Significance brackets are read directly off the corresponding individual coefficient's p-value
-(e.g. the treat. A short-term vs. sustained bracket is the p-value of $\hat\beta_{s_a}$), or, for
-the sustained treatment A vs. B comparison, off model 2's `treatment_b_versus_a` coefficient,
-which parametrises that difference directly.
+</details>
 
 ## Model plots {.tabset}
 
