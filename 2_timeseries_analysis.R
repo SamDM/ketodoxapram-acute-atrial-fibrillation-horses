@@ -277,6 +277,32 @@ add_confidence_intervals <- function(result, alpha) {
     result
 }
 
+compute_contrast_cis <- function(model, contrasts, alpha) {
+    # contrasts: named list of numeric vectors, each named to match names(fixef(model)).
+    fixed_effects <- nlme::fixef(model)
+    vcov_matrix <- vcov(model)
+    df <- summary(model)$tTable[1, "DF"] # constant across fixed-effect rows for this model
+    t_crit <- qt(1 - alpha / 2, df)
+
+    map_dfr(names(contrasts), function(label) {
+        c_vec <- contrasts[[label]][names(fixed_effects)]
+        # c_vec picks out which coefficients to sum (e.g. Intercept + treatment_a_applied),
+        # so this is just the weighted sum c'beta_hat for those coefficients.
+        estimate <- as.numeric(t(c_vec) %*% fixed_effects)
+        # Var(c'beta_hat) = c' V c (variance of a linear combination, in matrix form),
+        # which expands to sum(Var(beta_i)) + 2*sum(Cov(beta_i, beta_j)) over the picked terms.
+        # Using this instead of summing individual Std.Errors correctly accounts for the
+        # covariance between coefficients (they are not independent here).
+        se <- as.numeric(sqrt(t(c_vec) %*% vcov_matrix %*% c_vec))
+        tibble(
+            contrast = label,
+            estimate = estimate,
+            lower = estimate - t_crit * se,
+            upper = estimate + t_crit * se
+        )
+    })
+}
+
 plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     # assert single measurement
     variable_of_interest <- unique(clean_longform_data$measurement_name)
@@ -293,6 +319,52 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
         left_join(preds_tmp, by = "time")
     figure <- plot_variable_across_subjects(expanded_data, title_space = title_space)
     figure
+}
+
+# Requires a model1-style model (fixed effects (Intercept), treatment_a_applied,
+# treatment_b_applied, shock_a, shock_b) since these are the sums it forms.
+plot_expected_values <- function(clean_longform_data, model, alpha = 0.05) {
+    # assert single measurement
+    variable_of_interest <- unique(clean_longform_data$measurement_name)
+    if (length(variable_of_interest) != 1) {
+        stop("measurement variable must be unique", variable_of_interest)
+    }
+
+    coef_names <- names(nlme::fixef(model))
+    zero_vec <- setNames(rep(0, length(coef_names)), coef_names)
+    make_contrast <- function(...) {
+        v <- zero_vec
+        v[c("(Intercept)", ...)] <- 1
+        v
+    }
+
+    contrast_specs <- tibble::tribble(
+        ~contrast, ~treatment_group,
+        "Baseline", "Baseline",
+        "Short-term A", "A",
+        "Long-term A", "A",
+        "Short-term B", "B",
+        "Long-term B", "B",
+    )
+    contrasts <- list(
+        "Baseline" = make_contrast(),
+        "Short-term A" = make_contrast("treatment_a_applied", "shock_a"),
+        "Long-term A" = make_contrast("treatment_a_applied"),
+        "Short-term B" = make_contrast("treatment_b_applied", "shock_b"),
+        "Long-term B" = make_contrast("treatment_b_applied")
+    )
+
+    ci_tbbl <- compute_contrast_cis(model, contrasts, alpha) %>%
+        left_join(contrast_specs, by = "contrast") %>%
+        mutate(contrast = factor(contrast, levels = contrast_specs$contrast))
+
+    point_colors <- c("Baseline" = "black", treatment_colors)
+
+    ggplot(ci_tbbl, aes(x = contrast, y = estimate, ymin = lower, ymax = upper, color = treatment_group)) +
+        geom_pointrange() +
+        scale_color_manual(values = point_colors, guide = "none") +
+        ylab(variable_of_interest) +
+        xlab(NULL)
 }
 
 ._interactive_testing <- function() {
@@ -318,6 +390,7 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     result <- add_confidence_intervals(result, 0.05)
     print(result)
     # plot_model(data_subset, result$model1)
+    # plot_expected_values(data_subset, result$model1)
 }
 
 ._interactive_testing()
