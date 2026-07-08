@@ -400,6 +400,52 @@ expected_values$data <- expected_values_result$data
 expected_values$figure
 ```
 
+##### How the expected values and confidence intervals are computed
+
+Each point above is a specific linear combination of model 1's fixed-effect coefficients
+$\hat\beta = (\hat\beta_I, \hat\beta_{t_a}, \hat\beta_{t_b}, \hat\beta_{s_a}, \hat\beta_{s_b})$
+(intercept, sustained treatment A/B effects, and short-term "shock" A/B effects; see the model
+formulation above). For a chosen combination, encoded as a 0/1 weight vector $c$ that picks out
+which coefficients are summed, e.g.
+
+$$
+\Large
+c_{\text{baseline}} = (1, 0, 0, 0, 0), \quad
+c_{\text{treat. A sustained}} = (1, 1, 0, 0, 0), \quad
+c_{\text{treat. A short term}} = (1, 1, 0, 1, 0),
+$$
+
+the expected value is simply the weighted sum
+
+$$
+\Large
+\hat{y}_c = c^\top \hat\beta.
+$$
+
+Because the coefficients are correlated, the standard error of $\hat{y}_c$ is **not** the sum of
+the individual coefficients' standard errors. Instead, using the estimated covariance matrix
+$\hat{V}$ of $\hat\beta$ (`vcov(model)`), the variance of this linear combination is
+
+$$
+\Large
+\operatorname{Var}(\hat{y}_c) = c^\top \hat{V} c,
+$$
+
+which expands to $\sum_i c_i^2 \operatorname{Var}(\hat\beta_i) + 2\sum_{i < j} c_i c_j
+\operatorname{Cov}(\hat\beta_i, \hat\beta_j)$ over the coefficients selected by $c$. The
+confidence interval is then the usual Wald-type interval, using the same denominator degrees of
+freedom $\nu$ as the model's own per-coefficient intervals:
+
+$$
+\Large
+\hat{y}_c \pm t_{1 - \alpha/2,\, \nu} \cdot \sqrt{c^\top \hat{V} c}.
+$$
+
+Significance brackets are read directly off the corresponding individual coefficient's p-value
+(e.g. the treat. A short-term vs. sustained bracket is the p-value of $\hat\beta_{s_a}$), or, for
+the sustained treatment A vs. B comparison, off model 2's `treatment_b_versus_a` coefficient,
+which parametrises that difference directly.
+
 ## Model plots {.tabset}
 
 Each model for each measured variable is shown below.
@@ -472,7 +518,7 @@ iwalk(figures$models1, function(figure, variable_of_interest) {
 ggsave_all(
   glue::glue("{out_dpath}/plots/expected_values/plot_all_variables"),
   expected_values$figure,
-  width = 18, height = 8, bg = "white"
+  width = 18, height = 8, bg = "white", dpi = 600
 )
 ```
 

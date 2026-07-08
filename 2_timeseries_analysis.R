@@ -460,8 +460,13 @@ plot_all_expected_values <- function(clean_longform_data, alpha = 0.05, signific
         result <- build_model(data_subset)
         plot_expected_values(data_subset, result$model1, result$model2, alpha, significance_threshold)
     })
+    combined_figure <- cowplot::plot_grid(plotlist = map(results, "figure"), nrow = 2, labels = "AUTO")
+    # explicit white background (as part of the plot itself, not just the device),
+    # since the empty grid cell (7 plots in a 2x4 grid) would otherwise render transparent
+    combined_figure <- cowplot::ggdraw(combined_figure) +
+        theme(plot.background = element_rect(fill = "white", colour = NA))
     list(
-        figure = cowplot::plot_grid(plotlist = map(results, "figure"), nrow = 2, labels = "AUTO"),
+        figure = combined_figure,
         data = bind_rows(map(results, "data"))
     )
 }
