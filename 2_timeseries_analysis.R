@@ -251,6 +251,58 @@ build_model <- function(clean_longform_data) {
     list(model1 = model1_full, model2 = model2_full, data = tbbl)
 }
 
+add_confidence_intervals <- function(result, alpha) {
+    lower_ci_name <- sprintf("%.2g%% CI lower", 100 * (1 - alpha))
+    upper_ci_name <- sprintf("%.2g%% CI upper", 100 * (1 - alpha))
+
+    get_ci <- function(model, model_id) {
+        intervals(model, level = 1 - alpha, which = "fixed")$fixed |>
+            as.data.frame() |>
+            rownames_to_column("coefficient") |>
+            as_tibble() |>
+            mutate(model = model_id) |>
+            select(-`est.`) |> # estimate already present in result$data
+            rename(!!lower_ci_name := lower, !!upper_ci_name := upper)
+    }
+
+    ci_tbbl <- bind_rows(
+        get_ci(result$model1, "1"),
+        get_ci(result$model2, "2")
+    )
+
+    result$data <- result$data |>
+        left_join(ci_tbbl, by = c("coefficient", "model")) |>
+        relocate(!!lower_ci_name, !!upper_ci_name, .after = `Std.Error`)
+
+    result
+}
+
+compute_contrast_cis <- function(model, contrasts, alpha) {
+    # contrasts: named list of numeric vectors, each named to match names(fixef(model)).
+    fixed_effects <- nlme::fixef(model)
+    vcov_matrix <- vcov(model)
+    df <- summary(model)$tTable[1, "DF"] # constant across fixed-effect rows for this model
+    t_crit <- qt(1 - alpha / 2, df)
+
+    map_dfr(names(contrasts), function(label) {
+        c_vec <- contrasts[[label]][names(fixed_effects)]
+        # c_vec picks out which coefficients to sum (e.g. Intercept + treatment_a_applied),
+        # so this is just the weighted sum c'beta_hat for those coefficients.
+        estimate <- as.numeric(t(c_vec) %*% fixed_effects)
+        # Var(c'beta_hat) = c' V c (variance of a linear combination, in matrix form),
+        # which expands to sum(Var(beta_i)) + 2*sum(Cov(beta_i, beta_j)) over the picked terms.
+        # Using this instead of summing individual Std.Errors correctly accounts for the
+        # covariance between coefficients (they are not independent here).
+        se <- as.numeric(sqrt(t(c_vec) %*% vcov_matrix %*% c_vec))
+        tibble(
+            contrast = label,
+            estimate = estimate,
+            lower = estimate - t_crit * se,
+            upper = estimate + t_crit * se
+        )
+    })
+}
+
 plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     # assert single measurement
     variable_of_interest <- unique(clean_longform_data$measurement_name)
@@ -269,25 +321,181 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     figure
 }
 
+# Draws one significance bracket (two ticks + a connecting bar) either above (direction = "above")
+# or below (direction = "below") the whiskers, with the p-value centered on the bar.
+add_significance_bracket <- function(figure, x1, x2, y, p_value, direction, tick_height) {
+    tick_sign <- if (direction == "above") -1 else 1
+    label_sign <- -tick_sign # label sits on the side away from the data
+    label_vjust <- if (direction == "above") 0 else 1
+    label_offset <- 0.4 * tick_height
+    figure +
+        annotate("segment", x = x1, xend = x1, y = y, yend = y + tick_sign * tick_height) +
+        annotate("segment", x = x2, xend = x2, y = y, yend = y + tick_sign * tick_height) +
+        annotate("segment", x = x1, xend = x2, y = y, yend = y) +
+        annotate("text", x = (x1 + x2) / 2, y = y + label_sign * label_offset, label = signif(p_value, 2), vjust = label_vjust)
+}
+
+# Stacks a set of same-direction brackets above/below the data: narrower (smaller x-span)
+# brackets are placed closer to the data, wider ones further out, so nested brackets
+# (e.g. baseline-vs-sustained spanning a shock-vs-sustained bracket) don't overlap.
+add_significance_brackets <- function(figure, brackets, direction, y_start, step, tick_height) {
+    brackets <- brackets %>%
+        filter(direction == !!direction) %>%
+        mutate(span = abs(x2 - x1)) %>%
+        arrange(span)
+    sign <- if (direction == "above") 1 else -1
+    for (i in seq_len(nrow(brackets))) {
+        row <- brackets[i, ]
+        y <- y_start + sign * (i - 1) * step
+        figure <- add_significance_bracket(figure, row$x1, row$x2, y, row$p_value, direction, tick_height)
+    }
+    figure
+}
+
+# Requires model1-style fixed effects (Intercept), treatment_a_applied, treatment_b_applied,
+# shock_a, shock_b) for the point estimates/CIs, and model2's treatment_b_versus_a coefficient
+# for the A-vs-B significance bracket (model1 has no single coefficient for that comparison).
+plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.05, significance_threshold = 0.05) {
+    # assert single measurement
+    variable_of_interest <- unique(clean_longform_data$measurement_name)
+    if (length(variable_of_interest) != 1) {
+        stop("measurement variable must be unique", variable_of_interest)
+    }
+
+    coef_names <- names(nlme::fixef(model1))
+    zero_vec <- setNames(rep(0, length(coef_names)), coef_names)
+    make_contrast <- function(...) {
+        v <- zero_vec
+        v[c("(Intercept)", ...)] <- 1
+        v
+    }
+
+    contrast_specs <- tibble::tribble(
+        ~contrast, ~treatment_group,
+        "baseline", "Baseline",
+        "treat. A\nshort term", "A",
+        "treat. A\nsustained", "A",
+        "treat. B\nshort term", "B",
+        "treat. B\nsustained", "B",
+    )
+    contrasts <- list(
+        "baseline" = make_contrast(),
+        "treat. A\nshort term" = make_contrast("treatment_a_applied", "shock_a"),
+        "treat. A\nsustained" = make_contrast("treatment_a_applied"),
+        "treat. B\nshort term" = make_contrast("treatment_b_applied", "shock_b"),
+        "treat. B\nsustained" = make_contrast("treatment_b_applied")
+    )
+
+    ci_tbbl <- compute_contrast_cis(model1, contrasts, alpha) %>%
+        left_join(contrast_specs, by = "contrast") %>%
+        mutate(contrast = factor(contrast, levels = contrast_specs$contrast))
+
+    point_colors <- c("Baseline" = "black", treatment_colors)
+    y_range <- diff(range(c(ci_tbbl$lower, ci_tbbl$upper)))
+    ci_label_offset <- 0.02 * y_range
+    estimate_label_offset <- 0.06 * y_range
+    panel_grey <- "grey92" # ggplot2's default panel.background fill
+
+    figure <- ggplot(ci_tbbl, aes(x = contrast, y = estimate, ymin = lower, ymax = upper, color = treatment_group)) +
+        geom_errorbar(width = 0.2) +
+        geom_point() +
+        # report each whisker's own CI bounds in the gap between it and the bracket area
+        geom_text(aes(y = upper + ci_label_offset, label = signif(upper, 3)), vjust = 0, show.legend = FALSE) +
+        geom_text(aes(y = lower - ci_label_offset, label = signif(lower, 3)), vjust = 1, show.legend = FALSE) +
+        # expected value, centered just above its dot, overlapping the whisker;
+        # a grey92 label background (matching the panel) keeps it readable over the line
+        geom_label(aes(y = estimate + estimate_label_offset, label = signif(estimate, 3)),
+            fill = panel_grey, linewidth = 0, show.legend = FALSE,
+            label.padding = margin(0.0, 0.06, 0.0, 0.06, unit = "lines")
+        ) +
+        scale_color_manual(values = point_colors, guide = "none") +
+        ylab(variable_of_interest) +
+        xlab(NULL)
+
+    # Significance brackets: shock-vs-sustained and baseline-vs-sustained come from model1's
+    # own coefficients (shock_a/shock_b and treatment_a_applied/treatment_b_applied
+    # respectively); the sustained A-vs-B comparison comes from model2's treatment_b_versus_a,
+    # since model1 has no single coefficient for that difference.
+    tTable1 <- summary(model1)$tTable
+    tTable2 <- summary(model2)$tTable
+    x_pos <- setNames(seq_along(levels(ci_tbbl$contrast)), levels(ci_tbbl$contrast))
+    brackets <- tibble::tribble(
+        ~x1, ~x2, ~p_value, ~direction,
+        x_pos[["baseline"]], x_pos[["treat. A\nsustained"]], tTable1["treatment_a_applied", "p-value"], "above",
+        x_pos[["treat. A\nshort term"]], x_pos[["treat. A\nsustained"]], tTable1["shock_a", "p-value"], "above",
+        x_pos[["baseline"]], x_pos[["treat. B\nsustained"]], tTable1["treatment_b_applied", "p-value"], "above",
+        x_pos[["treat. B\nshort term"]], x_pos[["treat. B\nsustained"]], tTable1["shock_b", "p-value"], "above",
+        x_pos[["treat. A\nsustained"]], x_pos[["treat. B\nsustained"]], tTable2["treatment_b_versus_a", "p-value"], "below",
+    ) %>%
+        filter(p_value < significance_threshold)
+
+    tick_height <- 0.03 * y_range
+    step <- 0.08 * y_range
+    # extra clearance so the first bracket doesn't collide with the CI value labels
+    base_margin <- ci_label_offset + 0.08 * y_range
+    figure <- figure %>%
+        add_significance_brackets(brackets, "above", max(ci_tbbl$upper) + base_margin, step, tick_height) %>%
+        add_significance_brackets(brackets, "below", min(ci_tbbl$lower) - base_margin, step, tick_height)
+
+    list(
+        figure = figure,
+        data = ci_tbbl %>%
+            mutate(
+                measurement_name = variable_of_interest,
+                # drop the line break used for the plot's two-line x-axis labels
+                contrast = str_replace(as.character(contrast), "\n", " ")
+            ) %>%
+            select(measurement_name, contrast, treatment_group, estimate, lower, upper)
+    )
+}
+
+# Builds model1/model2 and the expected-values plot for each of variables_of_interest,
+# then arranges all 7 in a 2-row cowplot grid, panels labelled A, B, C, ... (labels = "AUTO").
+# Returns both the combined figure and the combined table of expected values/CIs behind it,
+# so reviewers can recreate (or further inspect) the plot from the numbers alone.
+plot_all_expected_values <- function(clean_longform_data, alpha = 0.05, significance_threshold = 0.05) {
+    results <- map(variables_of_interest, function(variable_of_interest) {
+        data_subset <- clean_longform_data |>
+            filter(measurement_name == variable_of_interest, is.finite(measurement))
+        result <- build_model(data_subset)
+        plot_expected_values(data_subset, result$model1, result$model2, alpha, significance_threshold)
+    })
+    combined_figure <- cowplot::plot_grid(plotlist = map(results, "figure"), nrow = 2, labels = "AUTO")
+    # explicit white background (as part of the plot itself, not just the device),
+    # since the empty grid cell (7 plots in a 2x4 grid) would otherwise render transparent
+    combined_figure <- cowplot::ggdraw(combined_figure) +
+        theme(plot.background = element_rect(fill = "white", colour = NA))
+    list(
+        figure = combined_figure,
+        data = bind_rows(map(results, "data"))
+    )
+}
+
 ._interactive_testing <- function() {
     # don't run interactive testing when building the HTML report
     if (._report_mode()) {
         return()
     }
 
-    raw_data_ <- read_data(here::here("input_data/raw_data.tsv"))
+    raw_data_ <- read_data(here::here("input_data/timeseries_data.tsv"))
     sanitized_data_wide_ <- sanitize_data(raw_data_)
     cleaned_data_long_ <- cleanup_filter_and_transform_data(sanitized_data_wide_, time_limit_hours = 24)
+    variable_of_interest <- variables_of_interest[1]
+
     # plot_variable_of_subject(
     #     cleaned_data_long_ %>% filter(subject == "Ilon", measurement_name == variables_of_interest[1])
     # )
-    plot_variable_across_subjects(
-        cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
-    )
-    # data_subset <- cleaned_data_long_ %>%
-    #     filter(measurement_name == variables_of_interest[1])
-    # result <- build_model(data_subset %>% filter(is.finite(measurement)))
+    # plot_variable_across_subjects(
+    #     cleaned_data_long_ %>% filter(measurement_name == variables_of_interest[1])
+    # )
+    data_subset <- cleaned_data_long_ %>%
+        filter(measurement_name == variable_of_interest)
+    result <- build_model(data_subset %>% filter(is.finite(measurement)))
+    # result <- add_confidence_intervals(result, 0.05)
     # plot_model(data_subset, result$model1)
+    print(plot_expected_values(data_subset, result$model1, result$model2)$figure)
+    all_expected_values <- plot_all_expected_values(cleaned_data_long_)
+    print(all_expected_values$figure)
 }
 
 ._interactive_testing()

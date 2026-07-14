@@ -267,7 +267,7 @@ plot_aerp_data <- function(aerp_tbbl) {
         )
 }
 
-test_differences <- function(aerp_tbbl) {
+test_differences <- function(aerp_tbbl, alpha) {
     # AERP ~ S1S1 + period + lead, with subject/period/measurement random effects.
     # subject:period provides the between-horse-period variance that `period` is tested against.
     model_main <- lme(
@@ -287,11 +287,13 @@ test_differences <- function(aerp_tbbl) {
     list(
         summary_main = summary(model_main),
         summary_interaction = summary(model_interaction),
+        ci_main = intervals(model_main, level = 1 - alpha, which = "fixed"),
+        ci_interaction = intervals(model_interaction, level = 1 - alpha, which = "fixed"),
         lrt = anova(model_main, model_interaction)
     )
 }
 
-test_conversion <- function(aerp_tbbl) {
+test_conversion <- function(aerp_tbbl, alpha) {
     # Exploratory within-horse model: AERP ~ S1S1 + lead + treatment + converted on all data.
     # `treatment` is conditioned on because placebo/converted never occurs; subject:period
     # random intercept prevents pseudoreplication (treatment and converted are horse-period-level).
@@ -315,11 +317,13 @@ test_conversion <- function(aerp_tbbl) {
     list(
         summary_null = summary(model_null),
         summary_conversion = summary(model_conversion),
+        ci_null = intervals(model_null, level = 1 - alpha, which = "fixed"),
+        ci_conversion = intervals(model_conversion, level = 1 - alpha, which = "fixed"),
         lrt = anova(model_null, model_conversion)
     )
 }
 
-test_conversion_keto_only <- function(aerp_tbbl) {
+test_conversion_keto_only <- function(aerp_tbbl, alpha) {
     # Primary between-horse test: ketodoxapram trials only, AERP ~ S1S1 + lead + converted.
     # One period per horse, so random structure is subject/measurement (no subject:period level).
     keto <- aerp_tbbl %>%
@@ -342,6 +346,8 @@ test_conversion_keto_only <- function(aerp_tbbl) {
     list(
         summary_null = summary(model_null),
         summary_conversion = summary(model_conversion),
+        ci_null = intervals(model_null, level = 1 - alpha, which = "fixed"),
+        ci_conversion = intervals(model_conversion, level = 1 - alpha, which = "fixed"),
         lrt = anova(model_null, model_conversion)
     )
 }
@@ -452,13 +458,13 @@ make_event_timeline <- function(aerp_data, schedule_tbbl) {
         plot_aerp_data() %>%
         print()
     aerp_data_$aerp %>%
-        test_differences() %>%
+        test_differences(alpha = 0.05) %>%
         print()
     aerp_data_$aerp %>%
-        test_conversion() %>%
+        test_conversion(alpha = 0.05) %>%
         print()
     aerp_data_$aerp %>%
-        test_conversion_keto_only() %>%
+        test_conversion_keto_only(alpha = 0.05) %>%
         print()
     schedule_fpath <- here::here(
         "output_data", "timeseries_analysis", "data", "summary_by_subject_and_treatment.tsv"

@@ -31,6 +31,40 @@ div.row>div:not(div+div) {
   max-width: 340px !important;
   width: 340px !important;
 }
+/* Style <details> summary to look like a clickable button */
+details > summary {
+  display: inline-block;
+  padding: 4px 10px;
+  cursor: pointer;
+  color: #333;
+  background-color: #f5f5f5;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  font-size: 14px;
+  margin: 6px 0;
+  list-style: none;
+}
+details > summary::before {
+  content: "▼";
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(-90deg);
+  margin-right: 5px;
+}
+details[open] > summary::before {
+  content: "▼";
+  font-size: 0.8em;
+  display: inline-block;
+  transform: rotate(0deg);
+  margin-right: 5px;
+}
+details > summary:hover {
+  background-color: #e8e8e8;
+  border-color: #adadad;
+}
+details[open] > summary {
+  background-color: #e8e8e8;
+}
 ```
 
 
@@ -46,6 +80,7 @@ out_dpath <- here::here("output_data", "timeseries_analysis")
 dir.create(file.path(out_dpath, "data"), showWarnings = FALSE, recursive = TRUE)
 dir.create(file.path(out_dpath, "plots", "overview"), showWarnings = FALSE, recursive = TRUE)
 dir.create(file.path(out_dpath, "plots", "models"), showWarnings = FALSE, recursive = TRUE)
+dir.create(file.path(out_dpath, "plots", "expected_values"), showWarnings = FALSE, recursive = TRUE)
 ```
 
 ```{r prep data, include=FALSE}
@@ -73,6 +108,7 @@ figures <- list()
 summaries <- list()
 models <- list()
 coef_tbbls <- list()
+expected_values <- list()
 ```
 
 # Objective
@@ -313,6 +349,7 @@ results <- map(variables_of_interest, function(variable_of_interest) {
     filter(measurement_name == variable_of_interest)
     
   result <- build_model(data_subset %>% filter(is.finite(measurement)))
+  result <- add_confidence_intervals(result, params$alpha)
   figure1 <- plot_model(data_subset, result$model1)
   figure2 <- plot_model(data_subset, result$model2)
   list(
@@ -332,7 +369,9 @@ coef_tbbls$base <- bind_rows(map(results, "coefs")) # a tibble of all model coef
 
 # Model results
 
-## Significance of treatment effects {.tabset}
+## Significance of treatment effects
+
+#### {.tabset}
 
 Below are tables of the estimated coefficients for each model and each measured variable.
 Because multiple (2) models were fitted, on mutiple (7) variables, we have to do multiple testing correction.
@@ -367,15 +406,52 @@ coef_tbbls$mtc_pretty <- coef_tbbls$mtc %>%
   rename(measurement = measurement_name)
 ```
 
-### Tested coefficients
+##### Tested coefficients
 ```{r show_coefficients_tested, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbls$mtc_pretty %>% filter(!is.na(significant)), n = nrow(coef_tbbls$mtc_pretty))
 ```
 
-### All coefficients
+##### All coefficients
 ```{r show_coefficients_all, echo=FALSE, results='asis'}
 knitr::kable(coef_tbbls$mtc_pretty, n = nrow(coef_tbbls$mtc_pretty))
 ```
+
+#### Visual overview
+
+Below is a plot of the modelled expected values (baseline, and short-term/sustained effects
+for each treatment) for every measured variable, with 95% confidence intervals. Brackets mark
+comparisons that are significant at the Bonferroni-corrected critical value used above.
+
+```{r show_expected_values, echo=FALSE, fig.width=18, fig.height=8}
+bonferroni_critical_value <- unique(na.omit(coef_tbbls$mtc$critical_value))
+expected_values_result <- plot_all_expected_values(
+    datasets$cleaned_long,
+    alpha = params$alpha,
+    significance_threshold = bonferroni_critical_value
+)
+expected_values$figure <- expected_values_result$figure
+expected_values$data <- expected_values_result$data
+expected_values$figure
+```
+
+<details>
+<summary>How the expected values and confidence intervals are computed (click to expand/collapse)</summary>
+
+The `nlme` package does not expose a built-in function to compute confidence intervals
+on combinations of fixed effects, so the standard rule for the variance of a linear
+combination of random values was applied instead.
+
+Each point is a weighted sum $c^\top\hat\beta$ of model 1's fixed effects $\hat\beta$
+(e.g. $c = (1,1,0,1,0)$ for the intercept + sustained + shock terms of treatment A). Since
+the coefficients are correlated, its variance is $c^\top \hat{V} c$ (using $\hat V =$
+`vcov(model)`), not the sum of individual variances, giving the interval
+
+$$
+\Large
+c^\top\hat\beta \;\pm\; t_{1-\alpha/2,\,\nu} \sqrt{c^\top \hat{V} c}.
+$$
+
+</details>
 
 ## Model plots {.tabset}
 
@@ -404,6 +480,8 @@ for (variable_of_interest in variables_of_interest) {
     cat("````verbatim\n")
     cat("```\n")
     print(summary(models$models1[[i]]))
+    cat("\n")
+    print(intervals(models$models1[[1]], level = 1 - params$alpha, which = "fixed"))
     cat("```\n")
     cat("````\n")
     # show plot
@@ -416,6 +494,8 @@ for (variable_of_interest in variables_of_interest) {
     cat("````verbatim\n")
     cat("```\n")
     print(summary(models$models2[[i]]))
+    cat("\n")
+    print(intervals(models$models1[[1]], level = 1 - params$alpha, which = "fixed"))
     cat("```\n")
     cat("````\n")
     # show plot
@@ -434,11 +514,19 @@ write_tsv(summaries$by_variable, file.path(out_dpath, "data", "summary_by_variab
 write_tsv(summaries$by_treatment_before_after, file.path(out_dpath, "data", "summary_by_treatment_before_after.tsv"))
 write_tsv(summaries$by_subject_and_treatment, file.path(out_dpath, "data", "summary_by_subject_and_treatment.tsv"))
 write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "data", "coef.tsv"))
+write_tsv(expected_values$data, file.path(out_dpath, "data", "expected_values.tsv"))
 
 # model plots
 iwalk(figures$models1, function(figure, variable_of_interest) {
   ggsave_all(glue::glue("{out_dpath}/plots/models/plot_{variable_of_interest}"), figure, width = 10, height = 8, bg = "white")
 })
+
+# expected values plot
+ggsave_all(
+  glue::glue("{out_dpath}/plots/expected_values/plot_all_variables"),
+  expected_values$figure,
+  width = 18, height = 8, bg = "white", dpi = 600
+)
 ```
 
 # Conclusions
