@@ -189,9 +189,12 @@ plot_aerp_data <- function(aerp_tbbl) {
     facet_labels <- aerp_tbbl %>%
         distinct(subject, period, treatment, converted) %>%
         mutate(
+            # display-only labels for the figure's facet strips; the underlying "treatment"
+            # values ("placebo"/"ketodoxapram") are left untouched
             treat_short = dplyr::case_when(
-                as.character(treatment) == "ketodoxapram" ~ "keto",
+                as.character(treatment) == "ketodoxapram" ~ "ketodoxapram",
                 is.na(treatment)                          ~ "NA",
+                as.character(treatment) == "placebo"      ~ "sham treatment",
                 .default                                  = as.character(treatment)
             ),
             mark = dplyr::case_when(
@@ -205,8 +208,8 @@ plot_aerp_data <- function(aerp_tbbl) {
             ),
             line = ifelse(
                 period == "2",
-                paste0("<span style='font-family:mono'><b>period ", period, ": <span style='color:", colour, "'>", treat_short, " ", mark, "</span></b></span>"),
-                paste0("<span style='font-family:mono'>period ", period, ": <span style='color:", colour, "'>", treat_short, " ", mark, "</span></span>")
+                paste0("<span style='font-family:mono'><b>p", period, ": <span style='color:", colour, "'>", treat_short, " ", mark, "</span></b></span>"),
+                paste0("<span style='font-family:mono'>p", period, ": <span style='color:", colour, "'>", treat_short, " ", mark, "</span></span>")
             )
         ) %>%
         arrange(subject, period) %>%
@@ -247,7 +250,10 @@ plot_aerp_data <- function(aerp_tbbl) {
             data = plot_data,
             aes(x = x_num, y = AERP, colour = treatment, shape = period, size = period)
         ) +
-        scale_colour_manual(values = c("placebo" = "#00BFC4", "ketodoxapram" = "#F8766D")) +
+        scale_colour_manual(
+            values = c("placebo" = "#00BFC4", "ketodoxapram" = "#F8766D"),
+            labels = c("placebo" = "sham treatment", "ketodoxapram" = "ketodoxapram")
+        ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         scale_linewidth_manual(values = c("1" = 0.5, "2" = 1.2)) +
         scale_size_manual(values = c("1" = 1.5, "2" = 2.2)) +

@@ -64,6 +64,8 @@ cleanup_filter_and_transform_data <- function(sanitized_data, time_limit_hours) 
 
 first_dose_timedelta_str <- "time before/after first dose"
 treatment_colors <- c("A" = "#00BFC4", "B" = "#F8766D")
+# display-only names for figures; underlying "A"/"B" treatment codes are left untouched everywhere else
+treatment_display_names <- c("A" = "sham treatment", "B" = "ketodoxapram")
 
 plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_limits = NULL) {
     # assert single subject and single measurement
@@ -88,7 +90,7 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
         filter(treatment_timedelta == 0) %>%
         mutate(
             time_str = format(time, format = "%Y-%m-%d %H:%M:%S"),
-            label = glue::glue("{treatment}: {time_str}")
+            label = glue::glue("{treatment_display_names[treatment]} \n{time_str}")
         )
     legend_labels <- setNames(time_of_first_treatment$label, time_of_first_treatment$treatment)
 
@@ -146,7 +148,13 @@ plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_lim
         scale_x_time(limits = x_limits) +
         scale_y_continuous() +
         coord_cartesian(ylim = y_limits) +
-        xlab(first_dose_timedelta_str)
+        xlab(first_dose_timedelta_str) +
+        # tighten the "\n" line break within a legend label, but add extra space between
+        # the two treatment entries themselves, so they remain visually distinct
+        theme(
+            legend.text = element_text(lineheight = 0.85),
+            legend.key.spacing.y = unit(0.6, "lines")
+        )
     p
 }
 
@@ -385,6 +393,15 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         "treat. B\nshort term" = make_contrast("treatment_b_applied", "shock_b"),
         "treat. B\nsustained" = make_contrast("treatment_b_applied")
     )
+    # display-only labels for the figure's x-axis; the "contrast" values themselves
+    # (used in the returned data/table) are left untouched
+    contrast_display_labels <- c(
+        "baseline" = "baseline",
+        "treat. A\nshort term" = "sham treatment\nshort term",
+        "treat. A\nsustained" = "sham treatment\nsustained",
+        "treat. B\nshort term" = "ketodoxapram\nshort term",
+        "treat. B\nsustained" = "ketodoxapram\nsustained"
+    )
 
     ci_tbbl <- compute_contrast_cis(model1, contrasts, alpha) %>%
         left_join(contrast_specs, by = "contrast") %>%
@@ -409,6 +426,7 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
             label.padding = margin(0.0, 0.06, 0.0, 0.06, unit = "lines")
         ) +
         scale_color_manual(values = point_colors, guide = "none") +
+        scale_x_discrete(labels = contrast_display_labels) +
         ylab(variable_of_interest) +
         xlab(NULL)
 
