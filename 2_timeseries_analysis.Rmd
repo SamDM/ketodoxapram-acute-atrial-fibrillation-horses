@@ -93,7 +93,8 @@ params <- list(
     "treatment_b_versus_a",
     "shock_a",
     "shock_b"
-  )
+  ),
+  variables_of_interest = variables_of_interest[variables_of_interest != "PP"]
 )
 
 datasets <- list()
@@ -122,7 +123,7 @@ Each horse is studied in a randomized cross-over design and receives two treatme
 - __Treatment B__: ketodoxapram, the active drug under investigation.
 
 Within a treatment session a horse may receive several doses, with physiological
-measurements recorded around each dose. Seven variables are analysed, each of which has a
+measurements recorded around each dose. Six variables are analysed, each of which has a
 time series available around every treatment (a baseline phase before the first dose and
 repeated measurements out to roughly 1 hour afterwards):
 
@@ -132,7 +133,6 @@ repeated measurements out to roughly 1 hour afterwards):
 | `Syst BP`     | Systolic (non-invasive) blood pressure             |
 | `Dias BP`     | Diastolic (non-invasive) blood pressure            |
 | `MAP`         | Mean arterial pressure                             |
-| `PP`          | Pulse pressure (systolic minus diastolic)          |
 | `Adem freq`   | Respiratory rate (breaths/min)                     |
 | `Hart freq`   | Heart rate (beats/min)                             |
 
@@ -159,7 +159,7 @@ Each of the questions above is asked at __two time scales__:
 #### {.tabset}
 
 ```{r create overview figures, cache=TRUE, include=FALSE}
-figures$data_overview <- imap(variables_of_interest, function(._, variable_of_interest) {
+figures$data_overview <- imap(params$variables_of_interest, function(._, variable_of_interest) {
   figure <- plot_variable_across_subjects(
     datasets$cleaned_long %>% filter(measurement_name == variable_of_interest),
   )
@@ -172,7 +172,7 @@ For convenience, we show a timeseries plot of each measured variable below,
 before applying any model.
 
 ```{r show_plots_data, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
-for (variable_of_interest in variables_of_interest) {
+for (variable_of_interest in params$variables_of_interest) {
   cat("\n")
   cat("##### ", variable_of_interest, " \n")
   print(figures$data_overview[[variable_of_interest]])
@@ -337,13 +337,13 @@ Also, except for the coefficients unique to each model, all estimated coefficien
 (In the result below, small fractional differences occur due to technical limitations in the implementation of the coefficient estimation code.
  These are small enough that they don't have any biological meaning, and can be ignored).
 
-We will run both of the full mixed-effects model on all 7 variables.
+We will run both of the full mixed-effects model on all 6 variables.
 The models are fitted with the [`nlme::lme`](https://rdrr.io/cran/nlme/man/lme.html) function, using the `REML` criterion
 (see 'Pinheiro, José, and Douglas Bates. Mixed-effects models in S and S-PLUS. Springer science & business media, 2000.' for details).
 Also see the `script.R` file for the full model analysis function.
 
 ```{r fit_models, include=FALSE, cache=TRUE, warning=FALSE}
-results <- map(variables_of_interest, function(variable_of_interest) {
+results <- map(params$variables_of_interest, function(variable_of_interest) {
   cat("Processing variable: ", variable_of_interest, "\n")
   data_subset <- datasets$cleaned_long %>%
     filter(measurement_name == variable_of_interest)
@@ -427,7 +427,8 @@ bonferroni_critical_value <- unique(na.omit(coef_tbbls$mtc$critical_value))
 expected_values_result <- plot_all_expected_values(
     datasets$cleaned_long,
     alpha = params$alpha,
-    significance_threshold = bonferroni_critical_value
+    significance_threshold = bonferroni_critical_value,
+    variables = params$variables_of_interest
 )
 expected_values$figure <- expected_values_result$figure
 expected_values$data <- expected_values_result$data
@@ -470,7 +471,7 @@ The graph is the same for model 1 and model 2, this is expected (see model expla
 
 ```{r show_models, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
 i <- 0
-for (variable_of_interest in variables_of_interest) {
+for (variable_of_interest in params$variables_of_interest) {
     i <- i + 1
     cat("\n")
     cat("### ", variable_of_interest, " {.tabset} \n\n")
@@ -531,26 +532,24 @@ ggsave_all(
 
 # Conclusions
 
-Across the seven variables, the two models and the Bonferroni-corrected significance
-threshold (α = 0.05 / 35 ≈ 0.0014), the analysis leads to the following conclusions.
+Across the six variables, the two models and the Bonferroni-corrected significance
+threshold (α = 0.05 / 30 ≈ 0.0017), the analysis leads to the following conclusions.
 
   - __Treatment A (placebo) has no detectable effect.__ None of the placebo coefficients is
-    significant for any of the seven variables, neither the sustained effect
+    significant for any of the six variables, neither the sustained effect
     (`treatment_a_applied`) nor the short-term "shock" (`shock_a`). This is reassuring: the
     drug vehicle on its own does not measurably change any physiological variable.
   - __Treatment B (ketodoxapram) raises AFCL and blood pressure (sustained effect).__ The
     sustained effect of ketodoxapram is significant for AFCL (about +34 ms), systolic BP
     (about +18), diastolic BP (about +13) and mean arterial pressure (about +16). It is
-    __not__ significant for pulse pressure, respiratory rate or heart rate after correction.
+    __not__ significant for respiratory rate or heart rate after correction.
   - __Ketodoxapram also produces a short-term "shock" spike.__ The transient effect in the
     first few minutes after a dose (`shock_b`) is significant for systolic BP (about +11),
     diastolic BP (about +7), mean arterial pressure (about +8) and heart rate (about +12).
   - __These effects largely persist when ketodoxapram is compared directly to placebo
-    (B versus A).__ The B-versus-A contrast is significant for AFCL (about +34 ms), diastolic
-    BP (about +14) and mean arterial pressure (about +16). For systolic BP the contrast is of
-    a similar size (about +18) but lands just above the corrected threshold (p ≈ 0.0014), so
-    it is reported as non-significant under the strict Bonferroni rule.
-  - __No effect on pulse pressure or respiratory rate.__ Neither variable shows a significant
+    (B versus A).__ The B-versus-A contrast is significant for AFCL (about +34 ms), systolic
+    BP (about +18), diastolic BP (about +14) and mean arterial pressure (about +16).
+  - __No effect on respiratory rate.__ It shows no significant
     treatment effect at either time scale. Heart rate shows only a transient "shock" effect,
     not a sustained one.
   - __Temporal correlation is accounted for.__ Consecutive measurements within a horse are

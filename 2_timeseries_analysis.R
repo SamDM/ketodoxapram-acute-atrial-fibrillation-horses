@@ -449,12 +449,12 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
     )
 }
 
-# Builds model1/model2 and the expected-values plot for each of variables_of_interest,
-# then arranges all 7 in a 2-row cowplot grid, panels labelled A, B, C, ... (labels = "AUTO").
+# Builds model1/model2 and the expected-values plot for each of `variables`,
+# then arranges them all in a 2-row cowplot grid, panels labelled A, B, C, ... (labels = "AUTO").
 # Returns both the combined figure and the combined table of expected values/CIs behind it,
 # so reviewers can recreate (or further inspect) the plot from the numbers alone.
-plot_all_expected_values <- function(clean_longform_data, alpha = 0.05, significance_threshold = 0.05) {
-    results <- map(variables_of_interest, function(variable_of_interest) {
+plot_all_expected_values <- function(clean_longform_data, alpha = 0.05, significance_threshold = 0.05, variables = variables_of_interest) {
+    results <- map(variables, function(variable_of_interest) {
         data_subset <- clean_longform_data |>
             filter(measurement_name == variable_of_interest, is.finite(measurement))
         result <- build_model(data_subset)

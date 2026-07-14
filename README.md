@@ -105,7 +105,7 @@ In addition, each question is asked at **two time scales**:
 
 ### 3.2 Variables measured
 
-The following seven variables are analysed, because for each of them a **time series
+The following six variables are analysed, because for each of them a **time series
 is available around every treatment** (baseline measurements before the dose, then
 repeated measurements afterwards). The column names below are the original (Dutch)
 labels used in the data:
@@ -116,9 +116,24 @@ labels used in the data:
 | `Syst BP`     | Systolic (non-invasive) blood pressure             |
 | `Dias BP`     | Diastolic (non-invasive) blood pressure            |
 | `MAP`         | Mean arterial pressure                             |
-| `PP`          | Pulse pressure (systolic minus diastolic)          |
 | `Adem freq`   | Respiratory rate (breaths/min)                     |
 | `Hart freq`   | Heart rate (beats/min)                             |
+
+> **Note on pulse pressure (`PP`).** Pulse pressure was measured (systolic minus
+> diastolic BP) and modelled during the analysis, but was **dropped from the final
+> report** for publication and is no longer part of the six variables above. It is
+> still present in the raw and intermediate data, just excluded from the rendered
+> report and all downstream figures/tables.
+>
+> Because the Bonferroni multiple-testing correction is applied across all tested
+> coefficients for all reported variables, removing one variable also lowers the
+> number of tests (from 35 to 30) and thus raises the corrected significance
+> threshold slightly (from α ≈ 0.0014 to α ≈ 0.0017). This has one knock-on effect
+> on the conclusions: the **systolic BP "treatment B vs. treatment A" contrast**
+> (p ≈ 0.00144), which was previously just above the (stricter) threshold and
+> reported as non-significant, is now **below** the (slightly relaxed) threshold and
+> reported as significant. No other reported conclusion changes as a result of
+> dropping PP.
 
 ### 3.3 How the data were collected
 
