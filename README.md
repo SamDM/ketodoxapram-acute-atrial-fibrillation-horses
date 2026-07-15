@@ -96,7 +96,7 @@ For each measured physiological variable, the analysis asks three questions:
 
 In addition, each question is asked at **two time scales**:
 
-- a **sustained** effect over the post-treatment window (up to ~1 hour), and
+- a **long term** effect over the post-treatment window (up to ~1 hour), and
 - a **short-term, transient effect** in the first few minutes immediately after a
   dose. This transient is referred to throughout as the **"shock"** effect — a brief
   spike that quickly subsides, plausibly a stress/handling reaction to the injection

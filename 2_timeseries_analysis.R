@@ -393,14 +393,14 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         "treat. B\nshort term" = make_contrast("treatment_b_applied", "shock_b"),
         "treat. B\nsustained" = make_contrast("treatment_b_applied")
     )
-    # display-only labels for the figure's x-axis; the "contrast" values themselves
-    # (used in the returned data/table) are left untouched
+    # display-only labels for the figure's x-axis; the internal "contrast" keys
+    # (used for lookups elsewhere in this function) are left untouched
     contrast_display_labels <- c(
         "baseline" = "baseline",
         "treat. A\nshort term" = "sham treatment\nshort term",
-        "treat. A\nsustained" = "sham treatment\nsustained",
+        "treat. A\nsustained" = "sham treatment\nlong term",
         "treat. B\nshort term" = "ketodoxapram\nshort term",
-        "treat. B\nsustained" = "ketodoxapram\nsustained"
+        "treat. B\nsustained" = "ketodoxapram\nlong term"
     )
 
     ci_tbbl <- compute_contrast_cis(model1, contrasts, alpha) %>%
@@ -460,8 +460,10 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         data = ci_tbbl %>%
             mutate(
                 measurement_name = variable_of_interest,
-                # drop the line break used for the plot's two-line x-axis labels
-                contrast = str_replace(as.character(contrast), "\n", " ")
+                # drop the line break used for the plot's two-line x-axis labels, and
+                # apply the same "sustained" -> "long term" display rename as the figure
+                contrast = str_replace(as.character(contrast), "\n", " "),
+                contrast = str_replace(contrast, "sustained", "long term")
             ) %>%
             select(measurement_name, contrast, treatment_group, estimate, lower, upper)
     )

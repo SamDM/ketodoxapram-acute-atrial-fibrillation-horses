@@ -144,11 +144,11 @@ For each variable, we ask three questions:
 2. What is the effect of __treatment B (ketodoxapram)__ compared to baseline?
 3. What is the effect of __treatment B compared to treatment A__?
 
-## Sustained versus short-term ("shock") effects
+## Long term versus short-term ("shock") effects
 
 Each of the questions above is asked at __two time scales__:
 
-- a __sustained__ effect over the full post-treatment window (up to ~1 hour), and
+- a __long term__ effect over the full post-treatment window (up to ~1 hour), and
 - a __short-term, transient effect__ in the first few minutes immediately after a dose.
   This transient is referred to throughout as the __"shock"__ effect: a brief spike that
   quickly subsides, plausibly a stress/handling reaction to the injection rather than a
@@ -425,7 +425,7 @@ knitr::kable(coef_tbbls$mtc_pretty, n = nrow(coef_tbbls$mtc_pretty))
 
 #### Visual overview
 
-Below is a plot of the modelled expected values (baseline, and short-term/sustained effects
+Below is a plot of the modelled expected values (baseline, and short-term/long term effects
 for each treatment) for every measured variable, with 95% confidence intervals. Brackets mark
 comparisons that are significant at the Bonferroni-corrected critical value used above.
 
@@ -450,7 +450,7 @@ on combinations of fixed effects, so the standard rule for the variance of a lin
 combination of random values was applied instead.
 
 Each point is a weighted sum $c^\top\hat\beta$ of model 1's fixed effects $\hat\beta$
-(e.g. $c = (1,1,0,1,0)$ for the intercept + sustained + shock terms of treatment A (sham treatment)). Since
+(e.g. $c = (1,1,0,1,0)$ for the intercept + long term + shock terms of treatment A (sham treatment)). Since
 the coefficients are correlated, its variance is $c^\top \hat{V} c$ (using $\hat V =$
 `vcov(model)`), not the sum of individual variances, giving the interval
 
@@ -543,11 +543,11 @@ Across the six variables, the two models and the Bonferroni-corrected significan
 threshold (α = 0.05 / 30 ≈ 0.0017), the analysis leads to the following conclusions.
 
   - __Treatment A (sham treatment) has no detectable effect.__ None of the sham-treatment
-    coefficients is significant for any of the six variables, neither the sustained effect
+    coefficients is significant for any of the six variables, neither the long term effect
     (`treatment_a_applied`) nor the short-term "shock" (`shock_a`). This is reassuring: the
     drug vehicle on its own does not measurably change any physiological variable.
-  - __Treatment B (ketodoxapram) raises AFCL and blood pressure (sustained effect).__ The
-    sustained effect of ketodoxapram is significant for AFCL (about +34 ms), systolic BP
+  - __Treatment B (ketodoxapram) raises AFCL and blood pressure (long term effect).__ The
+    long term effect of ketodoxapram is significant for AFCL (about +34 ms), systolic BP
     (about +18), diastolic BP (about +13) and mean arterial pressure (about +16). It is
     __not__ significant for respiratory rate or heart rate after correction.
   - __Ketodoxapram also produces a short-term "shock" spike.__ The transient effect in the
@@ -558,7 +558,7 @@ threshold (α = 0.05 / 30 ≈ 0.0017), the analysis leads to the following concl
     BP (about +18), diastolic BP (about +14) and mean arterial pressure (about +16).
   - __No effect on respiratory rate.__ It shows no significant
     treatment effect at either time scale. Heart rate shows only a transient "shock" effect,
-    not a sustained one.
+    not a long term one.
   - __Temporal correlation is accounted for.__ Consecutive measurements within a horse are
     strongly correlated; the CAR(1) error structure absorbs this dependency, so the effects
     above are not artefacts of treating closely-spaced measurements as independent.
