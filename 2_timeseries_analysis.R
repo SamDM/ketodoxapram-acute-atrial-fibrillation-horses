@@ -417,11 +417,11 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         geom_errorbar(width = 0.2) +
         geom_point() +
         # report each whisker's own CI bounds in the gap between it and the bracket area
-        geom_text(aes(y = upper + ci_label_offset, label = signif(upper, 3)), vjust = 0, show.legend = FALSE) +
-        geom_text(aes(y = lower - ci_label_offset, label = signif(lower, 3)), vjust = 1, show.legend = FALSE) +
+        geom_text(aes(y = upper + ci_label_offset, label = round(upper)), vjust = 0, show.legend = FALSE) +
+        geom_text(aes(y = lower - ci_label_offset, label = round(lower)), vjust = 1, show.legend = FALSE) +
         # expected value, centered just above its dot, overlapping the whisker;
         # a grey92 label background (matching the panel) keeps it readable over the line
-        geom_label(aes(y = estimate + estimate_label_offset, label = signif(estimate, 3)),
+        geom_label(aes(y = estimate + estimate_label_offset, label = round(estimate)),
             fill = panel_grey, linewidth = 0, show.legend = FALSE,
             label.padding = margin(0.0, 0.06, 0.0, 0.06, unit = "lines")
         ) +
@@ -478,7 +478,7 @@ plot_all_expected_values <- function(clean_longform_data, alpha = 0.05, signific
         result <- build_model(data_subset)
         plot_expected_values(data_subset, result$model1, result$model2, alpha, significance_threshold)
     })
-    combined_figure <- cowplot::plot_grid(plotlist = map(results, "figure"), nrow = 2, labels = "AUTO")
+    combined_figure <- cowplot::plot_grid(plotlist = map(results, "figure"), ncol = 2, labels = "AUTO")
     # explicit white background (as part of the plot itself, not just the device),
     # since the empty grid cell (7 plots in a 2x4 grid) would otherwise render transparent
     combined_figure <- cowplot::ggdraw(combined_figure) +
