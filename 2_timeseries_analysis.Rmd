@@ -185,7 +185,7 @@ for (variable_of_interest in params$variables_of_interest) {
 
 ```{r summary_data, include=FALSE, cache=TRUE, warning=FALSE}
 summaries$by_variable <- datasets$cleaned_long %>%
-  filter(is.finite(measurement)) %>%
+  filter(is.finite(measurement), measurement_name %in% params$variables_of_interest) %>%
   group_by(measurement_name) %>%
   summarise(
     n = n(),
@@ -197,7 +197,7 @@ summaries$by_variable <- datasets$cleaned_long %>%
     .groups = "drop"
   )
 summaries$by_treatment_before_after <- datasets$cleaned_long %>%
-  filter(is.finite(measurement)) %>%
+  filter(is.finite(measurement), measurement_name %in% params$variables_of_interest) %>%
   group_by(measurement_name, treatment, treatment_applied) %>%
   summarise(
     n = n(),
