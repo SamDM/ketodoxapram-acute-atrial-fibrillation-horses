@@ -11,6 +11,14 @@ library(tidyverse)
 variables_of_interest <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
 variables_of_interest <- setNames(variables_of_interest, variables_of_interest)
 
+# Canonical horse order (alphabetical), used to assign fixed display numbers.
+HORSE_ORDER <- c("Bagada", "Costa", "Ilon", "Lancel", "Max Frisco", "Newt")
+# display-only numbered alias; the underlying "subject" values (real horse names)
+# are left untouched everywhere else — used only in table/figure display text
+horse_numbers <- setNames(paste0("Horse ", seq_along(HORSE_ORDER)), HORSE_ORDER)
+# combined "<real name> (Horse N)" label, for tables that must show both
+horse_table_label <- function(x) paste0(x, " (", horse_numbers[as.character(x)], ")")
+
 read_data <- function(fpath) {
     suppressMessages(read_tsv(fpath, show_col_types = FALSE))
 }

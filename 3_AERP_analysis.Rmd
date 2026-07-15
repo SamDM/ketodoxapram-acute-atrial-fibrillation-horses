@@ -181,6 +181,7 @@ recode_treatment_display <- function(x) {
 
 aerp_data$converted %>%
   mutate(
+    subject = horse_table_label(subject),
     treatment = recode_treatment_display(treatment),
     converted = recode_converted(converted),
     converted_any_period = recode_converted(converted_any_period)
@@ -205,7 +206,7 @@ to the drug.
 ```{r event_timeline, echo=FALSE, warning=FALSE, results='asis'}
 timeline <- make_event_timeline(aerp_data, schedule_tbbl) %>%
     mutate(subject = as.character(subject)) %>%
-    mutate(horse_shown = if_else(subject == lag(subject, default = ""), "", subject)) %>%
+    mutate(horse_shown = if_else(subject == lag(subject, default = ""), "", horse_table_label(subject))) %>%
     mutate(dose = recode_treatment_display(dose))
 header <- c(
     "| Horse | Date | AERP period | Timeslot | Dose given | Converted |",
@@ -224,6 +225,7 @@ cat(paste(c(header, rows), collapse = "\n"), "\n")
 ```{r full_aerp_table, echo=FALSE, warning=FALSE, results='asis'}
 aerp_data$aerp %>%
   mutate(
+    subject = horse_table_label(subject),
     converted = recode_converted(converted),
     treatment = recode_treatment_display(treatment)
   ) %>%
@@ -609,7 +611,10 @@ together with how many days before the dose each period was actually measured.
 
 ```{r within_horse_evidence_table, echo=FALSE, warning=FALSE, results='asis'}
 summarise_within_horse_evidence(aerp_data$aerp, schedule_tbbl) %>%
-  mutate(across(c(ketodoxapram, placebo, keto_minus_placebo), ~round(., 1))) %>%
+  mutate(
+    across(c(ketodoxapram, placebo, keto_minus_placebo), ~round(., 1)),
+    subject = horse_table_label(subject)
+  ) %>%
   select(subject, converter, ketodoxapram, placebo, keto_minus_placebo,
          ketodoxapram_gap_days, placebo_gap_days) %>%
   rename(

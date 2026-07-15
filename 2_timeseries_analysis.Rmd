@@ -230,7 +230,10 @@ Below is a small overview of which treatments were applied to which subjects, an
 
 ```{r show_summary_data3, echo=FALSE, warning=FALSE, results='asis'}
 summaries$by_subject_and_treatment %>%
-  mutate(treatment = recode(treatment, "A" = "sham treatment", "B" = "ketodoxapram")) %>%
+  mutate(
+    subject = horse_table_label(subject),
+    treatment = recode(treatment, "A" = "sham treatment", "B" = "ketodoxapram")
+  ) %>%
   knitr::kable(., n = nrow(.))
 ```
 

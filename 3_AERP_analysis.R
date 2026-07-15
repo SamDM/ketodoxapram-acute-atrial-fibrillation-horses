@@ -216,7 +216,7 @@ plot_aerp_data <- function(aerp_tbbl) {
         group_by(subject) %>%
         summarise(
             label = paste0(
-                subject[1],
+                horse_numbers[[subject[1]]],
                 "<br><span style='font-size:4pt'><br></span>",
                 paste(line, collapse = "<br>")
             ),
@@ -409,8 +409,6 @@ summarise_within_horse_evidence <- function(aerp_tbbl, schedule_tbbl) {
     summarise_keto_vs_placebo(aerp_tbbl) %>%
         left_join(gaps, by = "subject")
 }
-
-HORSE_ORDER <- c("Bagada", "Ilon", "Costa", "Lancel", "Max Frisco", "Newt")
 
 make_event_timeline <- function(aerp_data, schedule_tbbl) {
     aerp_events <- aerp_data$aerp %>%

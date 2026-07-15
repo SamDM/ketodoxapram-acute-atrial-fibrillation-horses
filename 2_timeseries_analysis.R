@@ -183,7 +183,7 @@ plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.0
                 annotate("text",
                     x = Inf, y = Inf,
                     hjust = 1.0, vjust = 1.5,
-                    label = glue::glue("{grp_vars$subject} "),
+                    label = glue::glue("{horse_numbers[[as.character(grp_vars$subject)]]} "),
                 ) +
                 theme(
                     axis.title.x = element_blank(),

@@ -55,7 +55,7 @@ the heart *while it is in normal rhythm*.
 The study uses a **randomized cross-over design** with a **14-day (minimum)
 washout** period. **Six horses** take part:
 
-> Bagada · Ilon · Costa · Lancel · Max Frisco · Newt
+> Bagada · Costa · Ilon · Lancel · Max Frisco · Newt
 
 Each horse is studied across **two treatment periods**. In each period the horse
 receives one of two treatments:
