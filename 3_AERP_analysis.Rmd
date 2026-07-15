@@ -110,8 +110,14 @@ between two electrode leads (__research question 2__):
   - __Period 1__: before the onset of atrial fibrillation (AF).
   - __Period 2__: after the horse was cured from AF.
 - __Research question 2 — Lead__
-  - __Atrial__: electrode positioned at the level of the right atrium.
-  - __Ventricular__: electrode positioned at the level of the right ventricle.
+  - __Atrial__: electrode positioned at one location in the right atrium.
+  - __Atrial'__: electrode positioned at a second, slightly different location in the right
+    atrium.
+
+Both electrodes were in fact placed in the right atrium, at slightly different locations; they are
+distinguished below as __Atrial__ and __Atrial'__ rather than by the "atrial"/"ventricular" names
+used for the leads themselves, to avoid the (incorrect) impression that one of them was positioned
+in the ventricle.
 
 For each horse, the AERP was measured at three __S1S1 stimulation cycle lengths__ (330, 500 and
 800 ms), in both leads, and in each of the two periods.
@@ -291,7 +297,7 @@ and the error term. Each symbol is explained below.
       - $c_{500}$: this variable is 1 when the S1S1 cycle length is 500 ms, and 0 otherwise.
       - $c_{800}$: this variable is 1 when the S1S1 cycle length is 800 ms, and 0 otherwise.
       - $p$: this variable is 0 in period 1 (before AF) and 1 in period 2 (after cure).
-      - $l$: this variable is 0 for the Atrial lead and 1 for the Ventricular lead.
+      - $l$: this variable is 0 for the Atrial lead and 1 for the Atrial' lead.
 
     Note that the S1S1 cycle length is encoded as two separate 0/1 variables rather than as a
     single number. This treats it as a __factor__ with three categories (330, 500 and 800 ms),
@@ -311,7 +317,7 @@ and the error term. Each symbol is explained below.
         of 330 ms.
       - $\beta_{p}$: the expected change in AERP in period 2 (after cure) compared to period 1.
         This coefficient answers one of the research questions.
-      - $\beta_{l}$: the expected change in AERP in the Ventricular lead compared to the Atrial
+      - $\beta_{l}$: the expected change in AERP in the Atrial' lead compared to the Atrial
         lead.
         This coefficient answers another one of the research questions.
   - __The random effects__. These are structured errors that are assumed to be normally
@@ -638,7 +644,7 @@ The period and lead model leads to the following conclusions.
   - __Period__ (research question 1). There is __no significant difference__ between
     period 1 and period 2 (estimate +0.3 ms, p = 0.96). In other words, the AERP does __not__ change
     after a horse is cured from atrial fibrillation.
-  - __Lead__ (research question 2). The Ventricular lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
+  - __Lead__ (research question 2). The Atrial' lead has an AERP that is about 5.7 ms __lower__ than the Atrial lead,
     and this difference is significant, although only barely (p = 0.015).
   - __Period × Lead interaction__. The likelihood-ratio test is not significant (p = 0.12),
     meaning there is no evidence that the (absence of a) period effect differs between the two leads.

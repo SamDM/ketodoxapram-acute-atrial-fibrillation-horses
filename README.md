@@ -174,8 +174,8 @@ The AERP analysis addresses three questions:
      period between periods not long enough** — was period-2 AERP still influenced by
      the earlier AF episode?
 
-2. **Is there a within-horse difference between the two leads (atrial vs.
-   ventricular)?**
+2. **Is there a within-horse difference between the two leads (Atrial vs.
+   Atrial')?**
    - The two pacemaker leads are both placed atrially in all horses. In five horses
      the leads sit **far apart**; in one horse (**Bagada**) they sit **adjacent** to
      each other.
@@ -225,8 +225,8 @@ timeslots per horse (see below).
   index appears under the column headed "Dag"; it denotes the measurement timeslot,
   not strictly the calendar day.)*
 - **Conditions per measurement.** Within each timeslot, AERP is measured at each of
-  the three S1S1 cycle lengths (330/500/800 ms), in each lead (atrial and
-  ventricular), in each of the two periods.
+  the three S1S1 cycle lengths (330/500/800 ms), in each lead (Atrial and
+  Atrial'), in each of the two periods.
 - **The AERP value used.** The analysis uses the **"longest interval without
   capture"** column as the AERP. A separate raw column related to the pacing setup is
   not used.

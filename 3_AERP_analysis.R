@@ -259,10 +259,17 @@ plot_aerp_data <- function(aerp_tbbl) {
         scale_size_manual(values = c("1" = 1.5, "2" = 2.2)) +
         facet_grid(
             rows = vars(lead), cols = vars(subject),
-            labeller = labeller(subject = setNames(
-                facet_labels$label,
-                facet_labels$subject
-            ))
+            labeller = labeller(
+                subject = setNames(
+                    facet_labels$label,
+                    facet_labels$subject
+                ),
+                # display-only rename for the figure's row strips; the underlying "lead"
+                # values ("Atrial"/"Ventricular") are left untouched everywhere else. Both
+                # leads were in fact placed in the atrium (at slightly different locations),
+                # so "Ventricular" is relabelled "Atrial'" for display.
+                lead = c("Atrial" = "Atrial", "Ventricular" = "Atrial'")
+            )
         ) +
         xlab("S1S1 cycle length (ms)") +
         ylab("Atrial Effective Refractory Period (ms)") +
