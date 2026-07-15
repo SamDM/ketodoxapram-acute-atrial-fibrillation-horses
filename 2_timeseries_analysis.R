@@ -197,7 +197,10 @@ plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.0
             x = title_space, y = title_space,
             width = 1 - title_space, height = 1 - title_space
         ) +
-        cowplot::draw_label(variable_of_interest, x = title_space / 2, y = 0.5, angle = 90, vjust = 1, hjust = 0.5, size = 10) +
+        cowplot::draw_label(
+            variable_display_names[[variable_of_interest]],
+            x = title_space / 2, y = 0.5, angle = 90, vjust = 1, hjust = 0.5, size = 10
+        ) +
         cowplot::draw_label(first_dose_timedelta_str, x = 0.4, y = title_space / 2, vjust = 0, hjust = 0.5, size = 10)
     figure
 }
@@ -427,7 +430,7 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         ) +
         scale_color_manual(values = point_colors, guide = "none") +
         scale_x_discrete(labels = contrast_display_labels) +
-        ylab(variable_of_interest) +
+        ylab(variable_display_names[[variable_of_interest]]) +
         xlab(NULL)
 
     # Significance brackets: shock-vs-sustained and baseline-vs-sustained come from model1's
@@ -459,7 +462,8 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         figure = figure,
         data = ci_tbbl %>%
             mutate(
-                measurement_name = variable_of_interest,
+                # apply the same display renames as the figure's axis labels
+                measurement_name = variable_display_names[[variable_of_interest]],
                 # drop the line break used for the plot's two-line x-axis labels, and
                 # apply the same "sustained" -> "long term" display rename as the figure
                 contrast = str_replace(as.character(contrast), "\n", " "),

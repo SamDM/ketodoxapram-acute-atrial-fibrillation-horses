@@ -130,11 +130,11 @@ repeated measurements out to roughly 1 hour afterwards):
 | Variable      | Meaning                                            |
 |---------------|----------------------------------------------------|
 | `AFCL  (ms)`  | Atrial fibrillation cycle length                   |
-| `Syst BP`     | Systolic (non-invasive) blood pressure             |
-| `Dias BP`     | Diastolic (non-invasive) blood pressure            |
-| `MAP`         | Mean arterial pressure                             |
-| `Adem freq`   | Respiratory rate (breaths/min)                     |
-| `Hart freq`   | Heart rate (beats/min)                             |
+| `Syst BP`     | Systolic blood pressure (mmHg, non-invasive)       |
+| `Dias BP`     | Diastolic blood pressure (mmHg, non-invasive)      |
+| `MAP`         | Mean arterial blood pressure (mmHg)                |
+| `Adem freq`   | Respiratory rate (min⁻¹)                           |
+| `Hart freq`   | Heart rate (min⁻¹)                                 |
 
 ## Effect of treatment on the physiological variables
 
@@ -174,7 +174,7 @@ before applying any model.
 ```{r show_plots_data, cache=TRUE, echo=FALSE, results='asis', fig.width=10, fig.height=8}
 for (variable_of_interest in params$variables_of_interest) {
   cat("\n")
-  cat("##### ", variable_of_interest, " \n")
+  cat("##### ", variable_display_names[[variable_of_interest]], " \n")
   print(figures$data_overview[[variable_of_interest]])
   cat("\n")
   cat("\n")
@@ -218,11 +218,16 @@ summaries$by_subject_and_treatment <- datasets$cleaned_long %>%
 The number of measurements per treatment, across all subjects, are shown below.
 
 ```{r show_summary_data1, echo=FALSE, warning=FALSE, results='asis'}
-summaries$by_variable %>% knitr::kable(., n = nrow(.))
+summaries$by_variable %>%
+  mutate(measurement_name = variable_display_names[measurement_name]) %>%
+  knitr::kable(., n = nrow(.))
 ```
 ```{r show_summary_data2, echo=FALSE, warning=FALSE, results='asis'}
 summaries$by_treatment_before_after %>%
-  mutate(treatment = recode(treatment, "A" = "sham treatment", "B" = "ketodoxapram")) %>%
+  mutate(
+    measurement_name = variable_display_names[measurement_name],
+    treatment = recode(treatment, "A" = "sham treatment", "B" = "ketodoxapram")
+  ) %>%
   knitr::kable(., n = nrow(.))
 ```
 
@@ -403,6 +408,7 @@ coef_tbbls$mtc <- coef_tbbls$base %>%
 
 coef_tbbls$mtc_pretty <- coef_tbbls$mtc %>%
   mutate(
+    measurement_name = variable_display_names[measurement_name],
     `p-value` = sprintf("%.3g", `p-value`),
     critical_value = ifelse(
       !is.na(critical_value),
@@ -481,7 +487,7 @@ i <- 0
 for (variable_of_interest in params$variables_of_interest) {
     i <- i + 1
     cat("\n")
-    cat("### ", variable_of_interest, " {.tabset} \n\n")
+    cat("### ", variable_display_names[[variable_of_interest]], " {.tabset} \n\n")
 
     cat("#### Model 1\n\n")
     # show model summary

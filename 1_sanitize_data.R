@@ -11,6 +11,18 @@ library(tidyverse)
 variables_of_interest <- c("AFCL  (ms)", "Syst BP", "Dias BP", "MAP", "PP", "Adem freq", "Hart freq")
 variables_of_interest <- setNames(variables_of_interest, variables_of_interest)
 
+# display-only, spelled-out names (with units) for the raw (partly Dutch-derived)
+# variable column names; the underlying "measurement_name" values are left untouched
+# everywhere else — used only in plot/table display text
+variable_display_names <- c(
+    "AFCL  (ms)" = "Atrial fibrillation cycle length (ms)",
+    "Syst BP" = "Systolic blood pressure (mmHg)",
+    "Dias BP" = "Diastolic blood pressure (mmHg)",
+    "MAP" = "Mean arterial blood pressure (mmHg)",
+    "Adem freq" = "Respiratory rate (min⁻¹)",
+    "Hart freq" = "Heart rate (min⁻¹)"
+)
+
 # Canonical horse order (alphabetical), used to assign fixed display numbers.
 HORSE_ORDER <- c("Bagada", "Costa", "Ilon", "Lancel", "Max Frisco", "Newt")
 # display-only numbered alias; the underlying "subject" values (real horse names)

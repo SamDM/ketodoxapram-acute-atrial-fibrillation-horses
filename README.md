@@ -113,11 +113,11 @@ labels used in the data:
 | Variable      | Meaning                                            |
 |---------------|----------------------------------------------------|
 | `AFCL  (ms)`  | Atrial fibrillation cycle length                   |
-| `Syst BP`     | Systolic (non-invasive) blood pressure             |
-| `Dias BP`     | Diastolic (non-invasive) blood pressure            |
-| `MAP`         | Mean arterial pressure                             |
-| `Adem freq`   | Respiratory rate (breaths/min)                     |
-| `Hart freq`   | Heart rate (beats/min)                             |
+| `Syst BP`     | Systolic blood pressure (mmHg, non-invasive)       |
+| `Dias BP`     | Diastolic blood pressure (mmHg, non-invasive)      |
+| `MAP`         | Mean arterial blood pressure (mmHg)                |
+| `Adem freq`   | Respiratory rate (min⁻¹)                           |
+| `Hart freq`   | Heart rate (min⁻¹)                                 |
 
 > **Note on pulse pressure (`PP`).** Pulse pressure was measured (systolic minus
 > diastolic BP) and modelled during the analysis, but was **dropped from the final
