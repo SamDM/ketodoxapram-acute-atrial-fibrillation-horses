@@ -119,7 +119,7 @@ in six horses with induced acute atrial fibrillation (AF).
 Each horse is studied in a randomized cross-over design and receives two treatments
 (in separate periods, at least 14 days apart):
 
-- __Treatment A__: the sham treatment (placebo — the drug vehicle only).
+- __Treatment A__: the placebo (also referred to as the "sham treatment") — the drug vehicle only.
 - __Treatment B__: ketodoxapram, the active drug under investigation.
 
 Within a treatment session a horse may receive several doses, with physiological
@@ -140,7 +140,7 @@ repeated measurements out to roughly 1 hour afterwards):
 
 For each variable, we ask three questions:
 
-1. What is the effect of __treatment A (sham treatment)__ compared to baseline?
+1. What is the effect of __treatment A (placebo)__ compared to baseline?
 2. What is the effect of __treatment B (ketodoxapram)__ compared to baseline?
 3. What is the effect of __treatment B compared to treatment A__?
 
@@ -226,7 +226,7 @@ summaries$by_variable %>%
 summaries$by_treatment_before_after %>%
   mutate(
     measurement_name = variable_display_names[measurement_name],
-    treatment = recode(treatment, "A" = "sham treatment", "B" = "ketodoxapram")
+    treatment = recode(treatment, "A" = "placebo", "B" = "ketodoxapram")
   ) %>%
   knitr::kable(., n = nrow(.))
 ```
@@ -237,7 +237,7 @@ Below is a small overview of which treatments were applied to which subjects, an
 summaries$by_subject_and_treatment %>%
   mutate(
     subject = horse_table_label(subject),
-    treatment = recode(treatment, "A" = "sham treatment", "B" = "ketodoxapram")
+    treatment = recode(treatment, "A" = "placebo", "B" = "ketodoxapram")
   ) %>%
   knitr::kable(., n = nrow(.))
 ```
@@ -269,7 +269,7 @@ but note that some variables below are not used in both models.
     For example for `AFCL (ms)`, $i$ ranges from 1 to 370 because there were 370 measurements of `AFCL (ms)` across all subjects.
   - __The explanatory variables__. These are known from the experimental design. <br>
     Each symbol is explained below:
-      - $t_a$: this variable is 0 before treatment A (sham treatment) is applied, and 1 after treatment A (sham treatment) is applied.
+      - $t_a$: this variable is 0 before treatment A (placebo) is applied, and 1 after treatment A (placebo) is applied.
       - $t_b$: this variable is 0 before treatment B (ketodoxapram) is applied, and 1 after treatment B (ketodoxapram) is applied.
       - $t$: this variable is 0 before any treatment is applied, and 1 after any treatment is applied.
       - $s_a$: this variable is 1 in the first few minutes after treatment A is applied, and 0 otherwise.
@@ -456,7 +456,7 @@ on combinations of fixed effects, so the standard rule for the variance of a lin
 combination of random values was applied instead.
 
 Each point is a weighted sum $c^\top\hat\beta$ of model 1's fixed effects $\hat\beta$
-(e.g. $c = (1,1,0,1,0)$ for the intercept + long term + shock terms of treatment A (sham treatment)). Since
+(e.g. $c = (1,1,0,1,0)$ for the intercept + long term + shock terms of treatment A (placebo)). Since
 the coefficients are correlated, its variance is $c^\top \hat{V} c$ (using $\hat V =$
 `vcov(model)`), not the sum of individual variances, giving the interval
 
@@ -548,7 +548,7 @@ ggsave_all(
 Across the six variables, the two models and the Bonferroni-corrected significance
 threshold (α = 0.05 / 30 ≈ 0.0017), the analysis leads to the following conclusions.
 
-  - __Treatment A (sham treatment) has no detectable effect.__ None of the sham-treatment
+  - __Treatment A (placebo) has no detectable effect.__ None of the placebo
     coefficients is significant for any of the six variables, neither the long term effect
     (`treatment_a_applied`) nor the short-term "shock" (`shock_a`). This is reassuring: the
     drug vehicle on its own does not measurably change any physiological variable.
@@ -559,8 +559,8 @@ threshold (α = 0.05 / 30 ≈ 0.0017), the analysis leads to the following concl
   - __Ketodoxapram also produces a short-term "shock" spike.__ The transient effect in the
     first few minutes after a dose (`shock_b`) is significant for systolic BP (about +11),
     diastolic BP (about +7), mean arterial pressure (about +8) and heart rate (about +12).
-  - __These effects largely persist when ketodoxapram is compared directly to the sham
-    treatment (B versus A).__ The B-versus-A contrast is significant for AFCL (about +34 ms), systolic
+  - __These effects largely persist when ketodoxapram is compared directly to the
+    placebo (B versus A).__ The B-versus-A contrast is significant for AFCL (about +34 ms), systolic
     BP (about +18), diastolic BP (about +14) and mean arterial pressure (about +16).
   - __No effect on respiratory rate.__ It shows no significant
     treatment effect at either time scale. Heart rate shows only a transient "shock" effect,

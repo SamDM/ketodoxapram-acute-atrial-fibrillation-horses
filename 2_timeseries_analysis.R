@@ -65,7 +65,7 @@ cleanup_filter_and_transform_data <- function(sanitized_data, time_limit_hours) 
 first_dose_timedelta_str <- "time before/after first dose"
 treatment_colors <- c("A" = "#00BFC4", "B" = "#F8766D")
 # display-only names for figures; underlying "A"/"B" treatment codes are left untouched everywhere else
-treatment_display_names <- c("A" = "sham treatment", "B" = "ketodoxapram")
+treatment_display_names <- c("A" = "placebo", "B" = "ketodoxapram")
 
 plot_variable_of_subject <- function(clean_longform_data, x_limits = NULL, y_limits = NULL) {
     # assert single subject and single measurement
@@ -198,7 +198,7 @@ plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.0
             width = 1 - title_space, height = 1 - title_space
         ) +
         cowplot::draw_label(
-            variable_display_names[[variable_of_interest]],
+            variable_display_names_figure[[variable_of_interest]],
             x = title_space / 2, y = 0.5, angle = 90, vjust = 1, hjust = 0.5, size = 10
         ) +
         cowplot::draw_label(first_dose_timedelta_str, x = 0.4, y = title_space / 2, vjust = 0, hjust = 0.5, size = 10)
@@ -400,10 +400,10 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
     # (used for lookups elsewhere in this function) are left untouched
     contrast_display_labels <- c(
         "baseline" = "baseline",
-        "treat. A\nshort term" = "sham treatment\nshort term",
-        "treat. A\nsustained" = "sham treatment\nlong term",
-        "treat. B\nshort term" = "ketodoxapram\nshort term",
-        "treat. B\nsustained" = "ketodoxapram\nlong term"
+        "treat. A\nshort term" = "placebo\nshort term\n(4 min)",
+        "treat. A\nsustained" = "placebo\nlong term\n(20 min)",
+        "treat. B\nshort term" = "ketodoxapram\nshort term\n(4 min)",
+        "treat. B\nsustained" = "ketodoxapram\nlong term\n(20 min)"
     )
 
     ci_tbbl <- compute_contrast_cis(model1, contrasts, alpha) %>%
@@ -430,7 +430,7 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         ) +
         scale_color_manual(values = point_colors, guide = "none") +
         scale_x_discrete(labels = contrast_display_labels) +
-        ylab(variable_display_names[[variable_of_interest]]) +
+        ylab(variable_display_names_figure[[variable_of_interest]]) +
         xlab(NULL)
 
     # Significance brackets: shock-vs-sustained and baseline-vs-sustained come from model1's

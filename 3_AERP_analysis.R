@@ -194,7 +194,7 @@ plot_aerp_data <- function(aerp_tbbl) {
             treat_short = dplyr::case_when(
                 as.character(treatment) == "ketodoxapram" ~ "ketodoxapram",
                 is.na(treatment)                          ~ "NA",
-                as.character(treatment) == "placebo"      ~ "sham treatment",
+                as.character(treatment) == "placebo"      ~ "placebo",
                 .default                                  = as.character(treatment)
             ),
             mark = dplyr::case_when(
@@ -252,7 +252,7 @@ plot_aerp_data <- function(aerp_tbbl) {
         ) +
         scale_colour_manual(
             values = c("placebo" = "#00BFC4", "ketodoxapram" = "#F8766D"),
-            labels = c("placebo" = "sham treatment", "ketodoxapram" = "ketodoxapram")
+            labels = c("placebo" = "placebo", "ketodoxapram" = "ketodoxapram")
         ) +
         scale_shape_manual(values = c("1" = 16, "2" = 1)) +
         scale_linewidth_manual(values = c("1" = 0.5, "2" = 1.2)) +

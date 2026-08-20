@@ -135,17 +135,17 @@ associated with conversion__: do horses that converted (returned to a normal sin
 have a systematically different AERP from horses that did not?
 
 This study has a __crossover__ design: each horse received __ketodoxapram (B)__  after one period
-and __the sham treatment (A)__ after the other, in randomised order. Conversion was only ever observed under
-ketodoxapram (no horse converted on the sham treatment), so the drug given (`treatment`) is bound up
-with conversion and is included in the model below as a covariate.
+and __the placebo (A)__ (also referred to as the "sham treatment") after the other, in randomised order.
+Conversion was only ever observed under ketodoxapram (no horse converted on the placebo), so the drug
+given (`treatment`) is bound up with conversion and is included in the model below as a covariate.
 
 # Overview of the data
 
 The figure below shows all `r nrow(aerp_data$aerp)` measurements at once.
 Each column is a horse and each row is a lead.
 Within each panel, the AERP (vertical axis) is plotted against the S1S1 cycle length (horizontal axis).
-Colour indicates treatment: red for ketodoxapram, blue for the sham treatment
-(except for Costa, where the sham treatment was planned but the treatment never happened 🪦).
+Colour indicates treatment: red for ketodoxapram, blue for the placebo
+(except for Costa, where the placebo was planned but the treatment never happened 🪦).
 Period 1 (filled points, thin lines) and period 2 (open points, thick lines) are further distinguished by shape and line thickness.
 The three repeated measurement timeslots are drawn as separate dashed lines, offset slightly from each other to keep overlapping lines visually distinct.
 Each column header lists both periods with their treatment and whether the horse converted (✓/✗) after that period.
@@ -174,7 +174,7 @@ recode_converted <- function(x) {
 # are left untouched everywhere else
 recode_treatment_display <- function(x) {
   dplyr::case_when(
-    as.character(x) == "placebo" ~ "sham treatment",
+    as.character(x) == "placebo" ~ "placebo",
     .default = as.character(x)
   )
 }
@@ -198,7 +198,7 @@ aerp_data$converted %>%
 
 The timeline below shows the full experimental sequence for each horse: the three AERP
 measurement timeslots (recorded in sinus rhythm, before any drug was given) followed by the
-dose event (sham treatment or ketodoxapram) and the conversion outcome after that period.
+dose event (placebo or ketodoxapram) and the conversion outcome after that period.
 The AERP measurements always precede the dose by weeks to months, which is relevant for
 research question 3: the AERP reflects the horse's baseline state, not any acute response
 to the drug.
@@ -261,8 +261,8 @@ variables.
     __reverse-temporal__: the AERP is measured in sinus rhythm, before any drug, *weeks before*
     the conversion attempt — so we are really asking whether an *earlier* AERP is indicative of a
     *later* conversion. Second, conversion is bound up with the treatment (no horse ever
-    converted on the sham treatment), so the model must condition on __treatment__ (ketodoxapram vs
-    the sham treatment). Treatment is a *different* factor from `period`: the two are crossed by the
+    converted on the placebo), so the model must condition on __treatment__ (ketodoxapram vs
+    the placebo). Treatment is a *different* factor from `period`: the two are crossed by the
     randomised cross-over, so one cannot substitute for the other. Third, as shown below, the
     resulting effect is essentially a __within-horse__ effect, which is a materially different
     claim from a between-horse one. It is therefore answered by a separate __conversion model__.
@@ -425,19 +425,19 @@ $$
 
 with two new explanatory variables and the full three-level nesting:
 
-  - $t$ is the treatment: 1 for the ketodoxapram trial and 0 for the sham-treatment trial (the sham
-    treatment is the reference).
+  - $t$ is the treatment: 1 for the ketodoxapram trial and 0 for the placebo trial (the placebo
+    is the reference).
   - $v$ is conversion: 1 if the horse converted in that period and 0 otherwise.
-  - Because the sham-treatment-and-converted combination never occurs, $\beta_{t}$ and $\beta_{v}$ together
+  - Because the placebo-and-converted combination never occurs, $\beta_{t}$ and $\beta_{v}$ together
     describe exactly the three observed situations, and $\beta_{v}$ is the AERP difference between
     converting and non-converting ketodoxapram trials.
   - The random effects use the full horse / horse-period / timeslot nesting
     ($b_{I, h_i} + b_{I, h_i, p_i} + b_{I, h_i, p_i, m_i}$), as in the period-and-lead model. The
     reference level of the intercept $\beta_I$ is a 330 ms cycle length, the Atrial lead, in a
-    sham-treatment trial that did not convert.
+    placebo trial that did not convert.
 
 It looks more powerful — but that power is borrowed from __within-horse__ contrasts (a horse's
-converting ketodoxapram period against its own non-converting sham-treatment period), and those contrasts
+converting ketodoxapram period against its own non-converting placebo period), and those contrasts
 are badly confounded. We therefore report it only as an __exploratory observation__, not as a test
 of the research question. Two things make it untrustworthy:
 
@@ -448,7 +448,7 @@ of the research question. Two things make it untrustworthy:
     reflect the horse's state at the moment of conversion; for it to mean anything it would have to
     be a property that persists over weeks.
   - __It rests on a handful of horses.__ Only three converters have both a ketodoxapram and a
-    sham-treatment period, and only two horses never converted.
+    placebo period, and only two horses never converted.
 
 # Model results
 
@@ -606,7 +606,7 @@ cat("````\n")
 ```
 
 The table below shows where that p ≈ 0.05 comes from — and why it cannot be taken at face value.
-For each horse it gives the mean AERP in its ketodoxapram and sham-treatment periods (and the difference),
+For each horse it gives the mean AERP in its ketodoxapram and placebo periods (and the difference),
 together with how many days before the dose each period was actually measured.
 
 ```{r within_horse_evidence_table, echo=FALSE, warning=FALSE, results='asis'}
@@ -621,19 +621,19 @@ summarise_within_horse_evidence(aerp_data$aerp, schedule_tbbl) %>%
     Horse = subject,
     `Ever converted?` = converter,
     `Ketodoxapram AERP` = ketodoxapram,
-    `Sham treatment AERP` = placebo,
-    `Diff (ketodoxapram − sham treatment)` = keto_minus_placebo,
+    `Placebo AERP` = placebo,
+    `Diff (ketodoxapram − placebo)` = keto_minus_placebo,
     `Ketodoxapram gap (days)` = ketodoxapram_gap_days,
-    `Sham treatment gap (days)` = placebo_gap_days
+    `Placebo gap (days)` = placebo_gap_days
   ) %>%
   knitr::kable(., n = nrow(.))
 ```
 
 Two things are visible at once. Every converter had a higher AERP in its (converting) ketodoxapram
-period than in its own sham-treatment period, while the opposite is true for both non-converters.
+period than in its own placebo period, while the opposite is true for both non-converters.
 However, the AERP was measured *weeks* before the dose, and
 for some horses very differently so between the two periods (for one converter, its converting
-period was measured far closer to the dose than its sham-treatment period). So part of each within-horse
+period was measured far closer to the dose than its placebo period). So part of each within-horse
 "difference" is simply a matter of measurement timing — on top of the fact that the pattern rests
 on two horses.
 
@@ -670,7 +670,7 @@ The conversion model (a separate analysis, described above) adds one further con
     estimate of about __11 ms__, but with only two non-converting horses this is an underpowered
     non-result that __neither supports nor excludes__ a link.
   - __Conversion — within-horse test__ (research question 3, exploratory). A borderline pattern is
-    visible (converters had a higher AERP in their converting period than in their own sham-treatment
+    visible (converters had a higher AERP in their converting period than in their own placebo
     period; p ≈ 0.05), with a point estimate of about __23 ms__. However, this result is
     confounded — the AERP is measured weeks before the dose so it cannot reflect a momentary
     state, and the pattern rests on two horses. It is a hypothesis worth testing in a larger, better-timed study, not a finding.
