@@ -435,7 +435,7 @@ Below is a plot of the modelled expected values (baseline, and short-term/long t
 for each treatment) for every measured variable, with 95% confidence intervals. Brackets mark
 comparisons that are significant at the Bonferroni-corrected critical value used above.
 
-```{r show_expected_values, cache=FALSE, echo=FALSE, fig.width=12, fig.height=12}
+```{r show_expected_values, cache=FALSE, echo=FALSE, fig.width=11, fig.height=11}
 bonferroni_critical_value <- unique(na.omit(coef_tbbls$mtc$critical_value))
 expected_values_result <- plot_all_expected_values(
     datasets$cleaned_long,
@@ -539,7 +539,7 @@ iwalk(figures$models1, function(figure, variable_of_interest) {
 ggsave_all(
   glue::glue("{out_dpath}/plots/expected_values/plot_all_variables"),
   expected_values$figure,
-  width = 12, height = 12, bg = "white", dpi = 600
+  width = 11, height = 11, bg = "white", dpi = 600
 )
 ```
 
