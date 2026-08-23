@@ -1,7 +1,8 @@
-# Acute atrial fibrillation in horses — statistical analysis
+# Antiarrhythmic effect of ketodoxapram on acute induced atrial fibrillation in horses — statistical analysis
 
-This repository supports a study on **acute atrial fibrillation (AF) in horses** and
-its treatment with **ketodoxapram**, the investigational drug under evaluation.
+This repository supports a study on **acute induced atrial fibrillation (AF) in
+horses** and its treatment with **ketodoxapram**, the investigational drug under
+evaluation.
 
 The study itself is led by Lize-Maria Verhaeghe, and is by far the larger part
 of the work; this repository covers only the supporting statistical analysis.
@@ -23,6 +24,9 @@ The analysis is split into two largely independent parts, each with its own repo
 This document describes the **research questions, the experimental setup, and how
 the data were collected**. It deliberately contains **no results**; those live in
 the rendered HTML reports and the `output_data/` directory.
+
+A **permanent link** to the rendered reports and output files will be added here in
+the future, once the publisher — and with it a stable URL — is known.
 
 ---
 
