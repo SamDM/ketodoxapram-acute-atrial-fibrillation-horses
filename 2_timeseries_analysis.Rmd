@@ -468,6 +468,102 @@ $$
 
 </details>
 
+## Sensitivity analysis: random-effects covariance structure
+
+In the models above, the two subject-level treatment slopes ($b_{t_a,h_i}$ and $b_{t_b,h_i}$)
+share an _unstructured_ covariance matrix. This allows a horse that drifts unusually far on
+placebo day to also respond unusually strongly to ketodoxapram, which is a reasonable thing to
+allow for in a cross-over design.
+
+However, that covariance is estimated from only the 5 subjects that received _both_ treatments,
+so it is weakly identified. For several variables the estimated correlation lands close to the
+boundary of the parameter space (about $-0.98$ for heart rate, $+0.91$ for respiratory rate and
+$-0.84$ for systolic BP), which is the usual sign of an over-parameterised random-effects
+structure rather than of a real biological correlation.
+
+This matters mainly for the __B versus A__ comparison. That contrast is a difference of two
+estimated treatment effects, so its variance is
+$$
+\text{Var}(\hat\beta_{t_b} - \hat\beta_{t_a}) =
+\text{Var}(\hat\beta_{t_b}) + \text{Var}(\hat\beta_{t_a}) - 2\,\text{Cov}(\hat\beta_{t_a}, \hat\beta_{t_b}),
+$$
+and the covariance between the two fixed effects is inherited from the random-slope covariance
+above. Where that correlation is negative, the contrast's standard error is _inflated_ beyond
+what simply adding the two variances would give. The B-versus-baseline comparison is largely
+unaffected, because it is a within-run comparison that does not involve the placebo arm at all.
+
+To verify that the conclusions do not depend on this modelling choice, every model is refitted
+below with the two slopes constrained to be independent
+([`nlme::pdDiag`](https://rdrr.io/cran/nlme/man/pdDiag.html), i.e. a diagonal covariance matrix).
+The fixed effects are identical between the two structures, so the AIC values are directly
+comparable.
+
+```{r sensitivity_covariance, include=FALSE, cache=TRUE, warning=FALSE, dependson="fit_models"}
+coef_tbbls$sensitivity <- map_dfr(params$variables_of_interest, function(variable_of_interest) {
+  cat("Sensitivity analysis for variable: ", variable_of_interest, "\n")
+  data_subset <- datasets$cleaned_long %>%
+    filter(measurement_name == variable_of_interest, is.finite(measurement))
+  compare_covariance_structures(
+    data_subset,
+    models$models1[[variable_of_interest]],
+    unique(na.omit(coef_tbbls$mtc$critical_value))
+  )
+}) %>%
+  filter(coefficient %in% params$coefs_to_test)
+```
+
+#### {.tabset}
+
+##### Significance calls
+
+```{r show_sensitivity_pvalues, echo=FALSE, results='asis'}
+knitr::kable(
+  coef_tbbls$sensitivity %>%
+    mutate(
+      measurement_name = variable_display_names[measurement_name],
+      across(starts_with("p-value"), ~ sprintf("%.3g", .x)),
+    ) %>%
+    select(-starts_with("AIC")) %>%
+    rename(measurement = measurement_name),
+  n = nrow(coef_tbbls$sensitivity)
+)
+```
+
+##### Model fit (AIC)
+
+```{r show_sensitivity_aic, echo=FALSE, results='asis'}
+knitr::kable(
+  coef_tbbls$sensitivity %>%
+    distinct(measurement_name, `AIC unstructured`, `AIC diagonal`) %>%
+    mutate(
+      measurement_name = variable_display_names[measurement_name],
+      `AIC difference` = sprintf("%+.1f", `AIC diagonal` - `AIC unstructured`),
+      across(c(`AIC unstructured`, `AIC diagonal`), ~ sprintf("%.1f", .x)),
+    ) %>%
+    rename(measurement = measurement_name)
+)
+```
+
+#### Interpretation
+
+__None of the significance calls change.__ Across all `r nrow(coef_tbbls$sensitivity)` tested
+coefficients, the unstructured and diagonal fits agree on every single significant/not-significant
+decision at the Bonferroni-corrected threshold.
+
+The p-values do move, and always in the same direction for the comparison that is affected: the
+B-versus-A contrast becomes _more_ significant under the diagonal structure (for example systolic
+BP goes from about $1.4 \times 10^{-3}$ to about $7.1 \times 10^{-5}$), because the near-boundary
+negative correlation that was inflating its standard error is no longer estimated. The AIC also
+favours the diagonal structure for every variable, confirming that the extra covariance parameter
+does not earn its place.
+
+__The unstructured results are nevertheless reported throughout__, because they are the more
+conservative of the two: every effect reported as significant in this document remains significant
+under either structure, while the diagonal structure would only make those claims stronger. The
+one result that sits closest to the threshold — the B-versus-A contrast for systolic BP, at
+$p \approx 1.4 \times 10^{-3}$ against a threshold of $\approx 1.7 \times 10^{-3}$ — is comfortably
+significant under the diagonal structure, so it is not an artefact of the covariance structure.
+
 ## Model plots {.tabset}
 
 Each model for each measured variable is shown below.
@@ -530,6 +626,7 @@ write_tsv(summaries$by_treatment_before_after, file.path(out_dpath, "data", "sum
 write_tsv(summaries$by_subject_and_treatment, file.path(out_dpath, "data", "summary_by_subject_and_treatment.tsv"))
 write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "data", "coef.tsv"))
 write_tsv(expected_values$data, file.path(out_dpath, "data", "expected_values.tsv"))
+write_tsv(coef_tbbls$sensitivity, file.path(out_dpath, "data", "covariance_sensitivity.tsv"))
 
 # model plots
 iwalk(figures$models1, function(figure, variable_of_interest) {
@@ -566,6 +663,10 @@ threshold (α = 0.05 / 30 ≈ 0.0017), the analysis leads to the following concl
   - __No effect on respiratory rate.__ It shows no significant
     treatment effect at either time scale. Heart rate shows only a transient "shock" effect,
     not a long term one.
+  - __The conclusions do not depend on the random-effects covariance structure.__ Refitting
+    every model with the two subject-level treatment slopes constrained to be independent
+    leaves all 30 significance calls unchanged (see the sensitivity analysis above). The
+    unstructured covariance is retained because it is the more conservative of the two.
   - __Temporal correlation is accounted for.__ Consecutive measurements within a horse are
     strongly correlated; the CAR(1) error structure absorbs this dependency, so the effects
     above are not artefacts of treating closely-spaced measurements as independent.

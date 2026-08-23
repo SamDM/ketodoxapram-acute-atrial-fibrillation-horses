@@ -314,6 +314,97 @@ compute_contrast_cis <- function(model, contrasts, alpha) {
     })
 }
 
+# --- Sensitivity analysis on the random-effects covariance structure -------------------------
+#
+# build_model() lets the two subject-level treatment slopes share an unstructured covariance
+# matrix. That covariance is estimated from only the 5 subjects that received both treatments,
+# so it is weakly identified, and several variables end up with near-boundary correlation
+# estimates (e.g. -0.98 for heart rate). The functions below refit the same fixed effects with
+# that covariance constrained to zero, so both structures can be compared side by side.
+#
+# Note that only model1's parameterization is refitted. Under an unstructured covariance,
+# model1 and model2 are exact reparameterizations of each other, but that equivalence relies on
+# the covariance matrix being invariant to the change of basis. Constraining model2's slopes to
+# be independent is therefore a *different* model, not the same one rewritten. The
+# treatment-B-versus-A comparison is instead recovered as a contrast on model1 (see
+# compute_contrast_test()), which keeps the sensitivity analysis inside a single fitted model.
+build_diagonal_model <- function(clean_longform_data) {
+    # assert single measurement
+    variable_of_interest <- unique(clean_longform_data$measurement_name)
+    if (length(variable_of_interest) != 1) {
+        stop("measurement variable must be unique", variable_of_interest)
+    }
+
+    clean_longform_data_nona <- clean_longform_data %>%
+        filter(is.finite(measurement))
+
+    nlme::lme(
+        measurement ~ 1 + treatment_a_applied + treatment_b_applied +
+            shock_a + shock_b,
+        random = list(
+            subject = nlme::pdDiag(~ treatment_a_applied + treatment_b_applied - 1),
+            run = ~1
+        ),
+        correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
+        data = nlme::groupedData(measurement ~ 1 | subject, as.data.frame(clean_longform_data_nona)),
+        control = nlme::lmeControl(opt = "optim") # convergence failure with default optimizer
+    )
+}
+
+# Two-sided t-test of a linear combination c'beta of a model's fixed effects.
+# Same variance logic as compute_contrast_cis(), but reports a p-value instead of an interval.
+compute_contrast_test <- function(model, c_vec) {
+    fixed_effects <- nlme::fixef(model)
+    c_vec <- c_vec[names(fixed_effects)]
+    estimate <- as.numeric(t(c_vec) %*% fixed_effects)
+    se <- as.numeric(sqrt(t(c_vec) %*% vcov(model) %*% c_vec))
+    df <- summary(model)$tTable[1, "DF"] # constant across fixed-effect rows for this model
+    tibble(
+        Value = estimate,
+        `Std.Error` = se,
+        `t-value` = estimate / se,
+        `p-value` = 2 * pt(abs(estimate / se), df, lower.tail = FALSE)
+    )
+}
+
+# Compares the two covariance structures for one measured variable.
+# Returns one row per tested coefficient, with the p-value and significance call under each
+# structure, plus the AIC of both fits (comparable here because the fixed effects are identical).
+compare_covariance_structures <- function(clean_longform_data, unstructured_model1, critical_value) {
+    variable_of_interest <- unique(clean_longform_data$measurement_name)
+    diagonal_model1 <- build_diagonal_model(clean_longform_data)
+
+    # treatment_b_versus_a has no coefficient of its own in the model1 parameterization,
+    # so it is recovered as the contrast treatment_b_applied - treatment_a_applied.
+    coef_names <- names(nlme::fixef(unstructured_model1))
+    b_versus_a <- setNames(rep(0, length(coef_names)), coef_names)
+    b_versus_a[["treatment_b_applied"]] <- 1
+    b_versus_a[["treatment_a_applied"]] <- -1
+
+    tidy_model <- function(model) {
+        bind_rows(
+            as_tibble(rownames_to_column(as.data.frame(coef(summary(model))), var = "coefficient")),
+            compute_contrast_test(model, b_versus_a) %>% mutate(coefficient = "treatment_b_versus_a")
+        )
+    }
+
+    inner_join(
+        tidy_model(unstructured_model1) %>% select(coefficient, unstructured = `p-value`),
+        tidy_model(diagonal_model1) %>% select(coefficient, diagonal = `p-value`),
+        by = "coefficient"
+    ) %>%
+        mutate(
+            measurement_name = variable_of_interest,
+            `AIC unstructured` = AIC(unstructured_model1),
+            `AIC diagonal` = AIC(diagonal_model1),
+            `significant (unstructured)` = unstructured < critical_value,
+            `significant (diagonal)` = diagonal < critical_value,
+            `call changes` = `significant (unstructured)` != `significant (diagonal)`,
+        ) %>%
+        rename(`p-value (unstructured)` = unstructured, `p-value (diagonal)` = diagonal) %>%
+        select(measurement_name, everything())
+}
+
 plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     # assert single measurement
     variable_of_interest <- unique(clean_longform_data$measurement_name)
