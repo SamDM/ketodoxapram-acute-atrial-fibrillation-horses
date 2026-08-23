@@ -332,8 +332,21 @@ plot_model <- function(clean_longform_data, model, title_space = 0.02) {
     figure
 }
 
+# Star tiers for significance brackets, capped at 3 stars to keep the figure readable.
+# The first tier (0.002) sits just above the Bonferroni-corrected threshold used to decide
+# whether a bracket is drawn at all (currently 0.05/30 =~ 0.00167, see coef_tbbls$mtc in the
+# Rmd), so every displayed bracket is guaranteed to earn at least one star.
+significance_stars <- function(p_value) {
+    dplyr::case_when(
+        p_value < 0.00001 ~ "***",
+        p_value < 0.0001 ~ "**",
+        p_value < 0.002 ~ "*",
+        TRUE ~ ""
+    )
+}
+
 # Draws one significance bracket (two ticks + a connecting bar) either above (direction = "above")
-# or below (direction = "below") the whiskers, with the p-value centered on the bar.
+# or below (direction = "below") the whiskers, with significance stars centered on the bar.
 add_significance_bracket <- function(figure, x1, x2, y, p_value, direction, tick_height) {
     tick_sign <- if (direction == "above") -1 else 1
     label_sign <- -tick_sign # label sits on the side away from the data
@@ -343,7 +356,7 @@ add_significance_bracket <- function(figure, x1, x2, y, p_value, direction, tick
         annotate("segment", x = x1, xend = x1, y = y, yend = y + tick_sign * tick_height) +
         annotate("segment", x = x2, xend = x2, y = y, yend = y + tick_sign * tick_height) +
         annotate("segment", x = x1, xend = x2, y = y, yend = y) +
-        annotate("text", x = (x1 + x2) / 2, y = y + label_sign * label_offset, label = signif(p_value, 2), vjust = label_vjust)
+        annotate("text", x = (x1 + x2) / 2, y = y + label_sign * label_offset, label = significance_stars(p_value), vjust = label_vjust)
 }
 
 # Stacks a set of same-direction brackets above/below the data: narrower (smaller x-span)

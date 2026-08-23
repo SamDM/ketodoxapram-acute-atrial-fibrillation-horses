@@ -433,7 +433,8 @@ knitr::kable(coef_tbbls$mtc_pretty, n = nrow(coef_tbbls$mtc_pretty))
 
 Below is a plot of the modelled expected values (baseline, and short-term/long term effects
 for each treatment) for every measured variable, with 95% confidence intervals. Brackets mark
-comparisons that are significant at the Bonferroni-corrected critical value used above.
+comparisons that are significant at the Bonferroni-corrected critical value used above, and are
+labelled with significance stars: `*` p < 0.002, `**` p < 0.0001, `***` p < 0.00001.
 
 ```{r show_expected_values, cache=FALSE, echo=FALSE, fig.width=11, fig.height=11}
 bonferroni_critical_value <- unique(na.omit(coef_tbbls$mtc$critical_value))
