@@ -423,6 +423,21 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
         left_join(contrast_specs, by = "contrast") %>%
         mutate(contrast = factor(contrast, levels = contrast_specs$contrast))
 
+    # Combined (short term + long term) effect, i.e. the deviation from baseline during
+    # the short-term window, without the intercept (unlike the "short term" contrast above,
+    # which is an absolute expected value used for the figure). Reported in `data` only,
+    # so it does not affect the figure.
+    combined_contrasts <- list(
+        "treat. A combined effect" = replace(zero_vec, c("treatment_a_applied", "shock_a"), 1),
+        "treat. B combined effect" = replace(zero_vec, c("treatment_b_applied", "shock_b"), 1)
+    )
+    combined_ci_tbbl <- compute_contrast_cis(model1, combined_contrasts, alpha) %>%
+        mutate(
+            treatment_group = c("treat. A combined effect" = "A", "treat. B combined effect" = "B")[contrast],
+            measurement_name = variable_display_names[[variable_of_interest]]
+        ) %>%
+        select(measurement_name, contrast, treatment_group, estimate, lower, upper)
+
     point_colors <- c("Baseline" = "black", treatment_colors)
     y_range <- diff(range(c(ci_tbbl$lower, ci_tbbl$upper)))
     ci_label_offset <- 0.02 * y_range
@@ -473,16 +488,19 @@ plot_expected_values <- function(clean_longform_data, model1, model2, alpha = 0.
 
     list(
         figure = figure,
-        data = ci_tbbl %>%
-            mutate(
-                # apply the same display renames as the figure's axis labels
-                measurement_name = variable_display_names[[variable_of_interest]],
-                # drop the line break used for the plot's two-line x-axis labels, and
-                # apply the same "sustained" -> "long term" display rename as the figure
-                contrast = str_replace(as.character(contrast), "\n", " "),
-                contrast = str_replace(contrast, "sustained", "long term")
-            ) %>%
-            select(measurement_name, contrast, treatment_group, estimate, lower, upper)
+        data = bind_rows(
+            ci_tbbl %>%
+                mutate(
+                    # apply the same display renames as the figure's axis labels
+                    measurement_name = variable_display_names[[variable_of_interest]],
+                    # drop the line break used for the plot's two-line x-axis labels, and
+                    # apply the same "sustained" -> "long term" display rename as the figure
+                    contrast = str_replace(as.character(contrast), "\n", " "),
+                    contrast = str_replace(contrast, "sustained", "long term")
+                ) %>%
+                select(measurement_name, contrast, treatment_group, estimate, lower, upper),
+            combined_ci_tbbl
+        )
     )
 }
 
