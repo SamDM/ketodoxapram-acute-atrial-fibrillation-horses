@@ -280,6 +280,51 @@ plot_aerp_data <- function(aerp_tbbl) {
         )
 }
 
+compute_contrast_cis <- function(model, contrasts, alpha) {
+    # contrasts: named list of numeric vectors, each named to match names(fixef(model)).
+    fixed_effects <- nlme::fixef(model)
+    vcov_matrix <- vcov(model)
+    df <- summary(model)$tTable[1, "DF"] # constant across fixed-effect rows for this model
+    t_crit <- qt(1 - alpha / 2, df)
+
+    map_dfr(names(contrasts), function(label) {
+        c_vec <- contrasts[[label]][names(fixed_effects)]
+        # c_vec picks out which coefficients to sum (e.g. Intercept + AERP_s1s1500),
+        # so this is just the weighted sum c'beta_hat for those coefficients.
+        estimate <- as.numeric(t(c_vec) %*% fixed_effects)
+        # Var(c'beta_hat) = c' V c, correctly accounting for covariance between coefficients.
+        se <- as.numeric(sqrt(t(c_vec) %*% vcov_matrix %*% c_vec))
+        tibble(
+            contrast = label,
+            estimate = estimate,
+            lower = estimate - t_crit * se,
+            upper = estimate + t_crit * se
+        )
+    })
+}
+
+# Population-level expected AERP (95% CI) at each S1S1 cycle length, holding period and
+# lead at their reference levels (period 1, Atrial) — the same reference condition as
+# model_main's intercept. 330 ms is the reference level itself (intercept only); 500 and
+# 800 ms add their respective AERP_s1s1 coefficient.
+compute_s1s1_expected_values <- function(model_main, alpha) {
+    coef_names <- names(nlme::fixef(model_main))
+    zero_vec <- setNames(rep(0, length(coef_names)), coef_names)
+    make_contrast <- function(...) {
+        v <- zero_vec
+        v[c("(Intercept)", ...)] <- 1
+        v
+    }
+    contrasts <- list(
+        "330" = make_contrast(),
+        "500" = make_contrast("AERP_s1s1500"),
+        "800" = make_contrast("AERP_s1s1800")
+    )
+    compute_contrast_cis(model_main, contrasts, alpha) %>%
+        rename(s1s1_ms = contrast) %>%
+        mutate(s1s1_ms = as.integer(s1s1_ms))
+}
+
 test_differences <- function(aerp_tbbl, alpha) {
     # AERP ~ S1S1 + period + lead, with subject/period/measurement random effects.
     # subject:period provides the between-horse-period variance that `period` is tested against.
@@ -298,6 +343,7 @@ test_differences <- function(aerp_tbbl, alpha) {
         na.action = na.omit
     )
     list(
+        model_main = model_main,
         summary_main = summary(model_main),
         summary_interaction = summary(model_interaction),
         ci_main = intervals(model_main, level = 1 - alpha, which = "fixed"),

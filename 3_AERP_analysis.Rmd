@@ -498,10 +498,15 @@ cat("```\n")
 cat("````\n")
 ```
 
+```{r compute_s1s1_expected_values, include=FALSE}
+s1s1_expected_values <- compute_s1s1_expected_values(aerp_results$model_main, alpha = ALPHA)
+```
+
 ```{r save_results, include=FALSE}
 ggsave_all(file.path(out_dpath, "plot_AERP"), figure_overview, width = 12, height = 8, bg = "white")
 write_tsv(aerp_data$aerp, file.path(out_dpath, "aerp.tsv"))
 write_tsv(aerp_data$converted, file.path(out_dpath, "converted.tsv"))
+write_tsv(s1s1_expected_values, file.path(out_dpath, "expected_AERP_by_s1s1.tsv"))
 ```
 
 ## Conversion model
