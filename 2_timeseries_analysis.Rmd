@@ -242,97 +242,6 @@ summaries$by_subject_and_treatment %>%
   knitr::kable(., n = nrow(.))
 ```
 
-# Baseline comparison between the two treatment periods
-
-The cross-over design intends the two periods of a horse to be as comparable as possible,
-apart from the treatment itself. It is therefore worth checking directly: __was the pre-dose
-baseline level the same in the placebo period and in the ketodoxapram period?__
-
-This is a property of the __experimental design__, not a treatment effect, and it is
-deliberately kept outside the models of the next sections. In those models a baseline shift
-between a horse's two periods is already absorbed by the random intercept per treatment window
-within a horse ($b_{I, h_i, t_i}$, the `run` random effect), so the treatment estimates
-reported later are not distorted by it. Promoting it to a population-level fixed effect would
-answer a different question and would change every coefficient and every Bonferroni-corrected
-p-value in this report, so instead it is answered here on __baseline data only__ (measurements
-strictly before the first dose).
-
-Two independent tests are reported per variable:
-
- 1. a mixed model on the individual baseline measurements
-    (`measurement ~ treatment`, random intercept per horse __and per session__
-    (`~ 1 | subject / run`), the same CAR(1) residual correlation as the main models), and
- 2. a __paired t-test on the per-horse baseline means__, as a sanity check. It uses only the
-    5 horses that have a baseline in both periods.
-
-__The session-level random intercept is important.__
-This is a __between-session__ comparison: the baseline shift is a per-session offset, and there
-are only 11 sessions (6 on ketodoxapram, 5 on placebo), paired within horse into 5 differences
-— 4 degrees of freedom. Leaving the session level out tests that contrast against the variance
-*within* a session instead, which claims ~103 degrees of freedom and inflates significance by
-roughly an order of magnitude. It is not a CAR(1) problem: at the ~1 minute spacing of the
-baseline measurements the estimated $\phi$ is only 0.06–0.49 for every variable except
-respiratory rate. With the session level included, both tests work at session level on 4
-degrees of freedom and so agree closely by construction — the paired test taking its standard
-error from the spread of the 5 between-horse differences, assuming nothing about the
-correlation within a session.
-
-These p-values are a separate family from the treatment coefficients tested later and are
-__not__ part of that Bonferroni correction; they are reported uncorrected. A Bonferroni
-threshold over these 6 tests alone would be α = 0.05 / 6 ≈ 0.0083, which none of them meets.
-
-```{r baseline_comparison, include=FALSE, cache=TRUE, warning=FALSE}
-summaries$baseline_comparison <- compare_baselines(
-  datasets$cleaned_long %>% filter(measurement_name %in% params$variables_of_interest),
-  alpha = params$alpha
-)
-```
-
-The per-horse baseline means are shown below. The `difference` column is the ketodoxapram-period
-baseline minus the placebo-period baseline; Costa has no placebo baseline, so it contributes to
-the model below but not to the paired test.
-
-```{r show_baseline_per_subject, echo=FALSE, warning=FALSE, results='asis'}
-summaries$baseline_comparison$per_subject %>%
-  mutate(
-    measurement_name = variable_display_names[measurement_name],
-    subject = horse_table_label(subject),
-    across(where(is.numeric), ~ round(., 1))
-  ) %>%
-  knitr::kable(., n = nrow(.))
-```
-
-The estimated baseline difference (ketodoxapram period minus placebo period) is shown below.
-A positive estimate means the baseline was higher in the ketodoxapram period.
-
-```{r show_baseline_tests, echo=FALSE, warning=FALSE, results='asis'}
-summaries$baseline_comparison$tests %>%
-  mutate(
-    measurement_name = variable_display_names[measurement_name],
-    across(c(estimate, lower, upper, paired_estimate), ~ round(., 2)),
-    across(c(`p-value`, `paired p-value`), ~ signif(., 2))
-  ) %>%
-  knitr::kable(., n = nrow(.))
-```
-
-__Interpretation.__ There is a __suggestion__ that the two periods are not fully exchangeable
-at baseline for blood pressure: diastolic BP and mean arterial pressure both start about 8 mmHg
-higher in the ketodoxapram period, and the direction is consistent across horses (4 of 5 for
-MAP, 5 of 5 for diastolic BP). Systolic BP points the same way. But with only 5 paired horses
-this is __not established__: at session level, MAP sits just under the conventional 0.05 and
-diastolic BP just over it, and neither survives a correction for the 6 variables tested here.
-The honest reading is a consistent direction on a sample too small to confirm it.
-
-For __heart rate, AFCL and respiratory rate there is no baseline difference at all__. For heart
-rate in particular, the per-horse differences change sign between horses (+13.6, −22.0, +9.4,
-−4.0, −12.4; see the table above), which is the signature of noise rather than a systematic
-period effect — the clearest evidence of the three, since it does not rest on a p-value.
-
-Either way, a baseline shift between a horse's two periods is absorbed by the per-period random
-intercept in the models below, so it does not bias the treatment effects reported there. It
-does mean that the __absolute__ baseline level in the figures should not be read as a single
-common starting point for both treatments.
-
 # Model formulation
 
 We use the following mixed-effects models for each measured variable.
@@ -469,6 +378,106 @@ models$models1 <- map(results, "model1") # lists of all mixed models
 models$models2 <- map(results, "model2")
 coef_tbbls$base <- bind_rows(map(results, "coefs")) # a tibble of all model coefficients
 ```
+
+# Baseline comparison between the two treatment periods
+
+The cross-over design intends the two periods of a horse to be as comparable as possible,
+apart from the treatment itself. It is therefore worth checking directly: __was the pre-dose
+baseline level the same in the placebo period and in the ketodoxapram period?__
+
+This is a property of the __experimental design__, not a treatment effect, and it is
+deliberately kept outside the models formulated above. In those models a baseline shift between
+a horse's two periods is already absorbed by the random intercept per treatment window within a
+horse ($b_{I, h_i, t_i}$, the `run` random effect), so the treatment estimates in the next
+section are not distorted by it. Promoting it to a population-level fixed effect would answer a
+different question and would change every coefficient and every Bonferroni-corrected p-value in
+this report, so instead it is answered here on __baseline data only__ (measurements strictly
+before the first dose).
+
+Two independent tests are reported per variable:
+
+ 1. a mixed model on the individual baseline measurements
+    (`measurement ~ treatment`, random intercept per horse __and per session__
+    (`~ 1 | subject / run`), the same CAR(1) residual correlation as the main models), and
+ 2. a __paired t-test on the per-horse baseline means__, as a sanity check. It uses only the
+    5 horses that have a baseline in both periods.
+
+__The session-level random intercept is important.__
+This is a __between-session__ comparison: the baseline shift is a per-session offset, and there
+are only 11 sessions (6 on ketodoxapram, 5 on placebo), paired within horse into 5 differences
+— 4 degrees of freedom. Leaving the session level out tests that contrast against the variance
+*within* a session instead, which claims ~103 degrees of freedom and inflates significance by
+roughly an order of magnitude. It is not a CAR(1) problem: at the ~1 minute spacing of the
+baseline measurements the estimated $\phi$ is only 0.06–0.49 for every variable except
+respiratory rate. With the session level included, both tests work at session level on 4
+degrees of freedom and so agree closely by construction — the paired test taking its standard
+error from the spread of the 5 between-horse differences, assuming nothing about the
+correlation within a session.
+
+These p-values are a separate family from the treatment coefficients tested later and are
+__not__ part of that Bonferroni correction; they are reported uncorrected. A Bonferroni
+threshold over these 6 tests alone would be α = 0.05 / 6 ≈ 0.0083, which none of them meets.
+
+```{r baseline_comparison, include=FALSE, cache=TRUE, warning=FALSE}
+summaries$baseline_comparison <- compare_baselines(
+  datasets$cleaned_long %>% filter(measurement_name %in% params$variables_of_interest),
+  alpha = params$alpha
+)
+```
+
+The per-horse baseline means are shown below. The `difference` column is the ketodoxapram-period
+baseline minus the placebo-period baseline; Costa has no placebo baseline, so it contributes to
+the model below but not to the paired test.
+
+```{r show_baseline_per_subject, echo=FALSE, warning=FALSE, results='asis'}
+summaries$baseline_comparison$per_subject %>%
+  mutate(
+    measurement_name = variable_display_names[measurement_name],
+    subject = horse_table_label(subject),
+    across(where(is.numeric), ~ round(., 1))
+  ) %>%
+  knitr::kable(., n = nrow(.))
+```
+
+The estimated baseline difference (ketodoxapram period minus placebo period) is shown below.
+A positive estimate means the baseline was higher in the ketodoxapram period. __Each variable
+gets two rows, one per test__, named in the `test` column; the `n` column counts individual
+baseline measurements for the mixed model and horse pairs for the paired t-test.
+
+```{r show_baseline_tests, echo=FALSE, warning=FALSE, results='asis'}
+summaries$baseline_comparison$tests %>%
+  mutate(
+    measurement_name = variable_display_names[measurement_name],
+    # blank out the repeated variable name, so each pair of rows reads as one block
+    measurement_name = ifelse(duplicated(measurement_name), "", measurement_name),
+    across(c(estimate, lower, upper), ~ round(., 2)),
+    `p-value` = signif(`p-value`, 2)
+  ) %>%
+  rename(
+    measurement = measurement_name,
+    !!sprintf("%.2g%% CI lower", 100 * (1 - params$alpha)) := lower,
+    !!sprintf("%.2g%% CI upper", 100 * (1 - params$alpha)) := upper
+  ) %>%
+  knitr::kable(., n = nrow(.))
+```
+
+__Interpretation.__ There is a __suggestion__ that the two periods are not fully exchangeable
+at baseline for blood pressure: diastolic BP and mean arterial pressure both start about 8 mmHg
+higher in the ketodoxapram period, and the direction is consistent across horses (4 of 5 for
+MAP, 5 of 5 for diastolic BP). Systolic BP points the same way. But with only 5 paired horses
+this is __not established__: at session level, MAP sits just under the conventional 0.05 and
+diastolic BP just over it, and neither survives a correction for the 6 variables tested here.
+The honest reading is a consistent direction on a sample too small to confirm it.
+
+For __heart rate, AFCL and respiratory rate there is no baseline difference at all__. For heart
+rate in particular, the per-horse differences change sign between horses (+13.6, −22.0, +9.4,
+−4.0, −12.4; see the table above), which is the signature of noise rather than a systematic
+period effect — the clearest evidence of the three, since it does not rest on a p-value.
+
+Either way, a baseline shift between a horse's two periods is absorbed by the per-period random
+intercept in the models above, so it does not bias the treatment effects reported there. It
+does mean that the __absolute__ baseline level in the figures should not be read as a single
+common starting point for both treatments.
 
 # Model results
 

@@ -278,19 +278,31 @@ compare_baselines <- function(clean_longform_data, alpha = 0.05) {
         # paired t-test on the per-horse baseline means; only horses with both periods
         paired_data <- per_subject_wide %>%
             filter(measurement_name == variable_of_interest, !is.na(placebo), !is.na(ketodoxapram))
-        paired_test <- t.test(paired_data$ketodoxapram, paired_data$placebo, paired = TRUE)
-
-        tibble(
-            measurement_name = variable_of_interest,
-            estimate = tTable["treatmentB", "Value"],
-            lower = model_ci[["lower"]],
-            upper = model_ci[["upper"]],
-            df = tTable["treatmentB", "DF"],
-            `p-value` = tTable["treatmentB", "p-value"],
-            n_horses_paired = nrow(paired_data),
-            paired_estimate = unname(paired_test$estimate),
-            `paired p-value` = paired_test$p.value
+        paired_test <- t.test(
+            paired_data$ketodoxapram, paired_data$placebo,
+            paired = TRUE, conf.level = 1 - alpha # same level as the model CI
         )
+
+        # one row per test, so the rendered table says plainly which number came from
+        # which test rather than leaving the reader to infer it from column names
+        tibble::tribble(
+            ~test, ~n, ~estimate, ~lower, ~upper, ~df, ~`p-value`,
+            "mixed model (baseline measurements)",
+            nrow(data_subset),
+            tTable["treatmentB", "Value"],
+            model_ci[["lower"]],
+            model_ci[["upper"]],
+            tTable["treatmentB", "DF"],
+            tTable["treatmentB", "p-value"],
+            "paired t-test (per-horse means)",
+            nrow(paired_data),
+            unname(paired_test$estimate),
+            paired_test$conf.int[[1]],
+            paired_test$conf.int[[2]],
+            unname(paired_test$parameter),
+            paired_test$p.value
+        ) %>%
+            mutate(measurement_name = variable_of_interest, .before = 1)
     })
 
     list(per_subject = per_subject_wide, tests = tests)
