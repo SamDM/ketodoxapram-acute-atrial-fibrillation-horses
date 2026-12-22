@@ -205,6 +205,97 @@ plot_variable_across_subjects <- function(clean_longform_data, title_space = 0.0
     figure
 }
 
+#' Diagnostic check, independent of the main models: was the pre-dose baseline level
+#' the same in the placebo period and in the ketodoxapram period, within a horse?
+#'
+#' This exists because the cross-over design intends the two periods of a horse to be
+#' comparable apart from the treatment itself. It is a property of the *design*, not a
+#' treatment effect, so it is deliberately NOT estimated inside the main models: there,
+#' a per-period baseline shift within a horse is absorbed by the random intercept
+#' `b_{I, h_i, t_i}` (the `run = ~1` random effect). Adding a population-level baseline
+#' term to the main models would change every reported coefficient and every
+#' Bonferroni-corrected p-value, so the question is answered here on baseline data only.
+#'
+#' Only measurements strictly before the first dose (`treatment_timedelta < 0`) are used.
+#' Two independent tests are reported per variable:
+#'  - a mixed model on the individual baseline measurements, with a random intercept per
+#'    horse AND per session (`~ 1 | subject / run`) and the same CAR(1) residual
+#'    correlation as the main models, and
+#'  - a paired t-test on the per-horse baseline means, reported as a sanity check.
+#'
+#' The session-level random intercept is essential, not optional. The quantity being
+#' tested is itself a per-session offset, and there are only 11 sessions (6 horses on
+#' ketodoxapram, 5 on placebo). Without `run` in the random structure the contrast is
+#' tested against *within-session* residual variance, which claims ~103 residual degrees
+#' of freedom for a contrast that has 4; that inflates significance by roughly an order
+#' of magnitude. Note this is not a question of whether CAR(1) is adequate: at the ~1
+#' minute spacing of the baseline measurements the estimated phi is only 0.06-0.49 for
+#' every variable except respiratory rate, so autocorrelation absorbs little. It is a
+#' question of which variance the contrast is judged against.
+#'
+#' With `run` included, the mixed model and the paired t-test both test at session level
+#' and both report 4 degrees of freedom, so they agree closely by construction. The
+#' paired test needs no assumption about the within-period correlation at all: it
+#' collapses each session to one mean and takes its standard error from the between-horse
+#' spread of the 5 differences, so however noisy a session mean is, that noise is already
+#' reflected in the interval.
+compare_baselines <- function(clean_longform_data, alpha = 0.05) {
+    baseline_data <- clean_longform_data %>%
+        filter(is.finite(measurement), treatment_timedelta < 0) %>%
+        # drop unused run levels, so the session-level random effect has exactly the
+        # 11 levels that actually have baseline data
+        mutate(run = droplevels(run))
+
+    variables <- unique(baseline_data$measurement_name)
+
+    # per-horse baseline means, used for the paired test and for the per-horse table
+    per_subject <- baseline_data %>%
+        group_by(measurement_name, subject, treatment) %>%
+        summarise(n = n(), mean = mean(measurement), .groups = "drop")
+
+    per_subject_wide <- per_subject %>%
+        select(-n) %>%
+        pivot_wider(names_from = treatment, values_from = mean) %>%
+        mutate(difference = B - A) %>%
+        rename(placebo = A, ketodoxapram = B)
+
+    tests <- map_dfr(variables, function(variable_of_interest) {
+        data_subset <- baseline_data %>%
+            filter(measurement_name == variable_of_interest) %>%
+            as.data.frame()
+
+        model <- nlme::lme(
+            measurement ~ treatment,
+            # the session (`run`) level is what the contrast lives at: see note above
+            random = ~ 1 | subject / run,
+            correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
+            data = data_subset,
+            control = nlme::lmeControl(opt = "optim") # as in the main models
+        )
+        tTable <- summary(model)$tTable
+        model_ci <- intervals(model, level = 1 - alpha, which = "fixed")$fixed["treatmentB", ]
+
+        # paired t-test on the per-horse baseline means; only horses with both periods
+        paired_data <- per_subject_wide %>%
+            filter(measurement_name == variable_of_interest, !is.na(placebo), !is.na(ketodoxapram))
+        paired_test <- t.test(paired_data$ketodoxapram, paired_data$placebo, paired = TRUE)
+
+        tibble(
+            measurement_name = variable_of_interest,
+            estimate = tTable["treatmentB", "Value"],
+            lower = model_ci[["lower"]],
+            upper = model_ci[["upper"]],
+            df = tTable["treatmentB", "DF"],
+            `p-value` = tTable["treatmentB", "p-value"],
+            n_horses_paired = nrow(paired_data),
+            paired_estimate = unname(paired_test$estimate),
+            `paired p-value` = paired_test$p.value
+        )
+    })
+
+    list(per_subject = per_subject_wide, tests = tests)
+}
+
 build_model <- function(clean_longform_data) {
     # assert single measurement
     variable_of_interest <- unique(clean_longform_data$measurement_name)
