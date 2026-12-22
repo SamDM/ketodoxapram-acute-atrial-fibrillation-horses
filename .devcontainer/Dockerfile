@@ -166,7 +166,7 @@ RUN --mount=type=cache,target=/root/.cache/R \
     R -e "install.packages(c( \
         'tidyverse', 'hexbin', 'svglite', 'ggrepel', 'ggtext', 'cowplot', \
         'DT', 'here', 'openxlsx2', 'xfun', \
-        'usethis', 'nlraa' \
+        'usethis', 'nlraa', 'sessioninfo' \
     ), Ncpus=parallel::detectCores())" \
     && R -e "pak::pkg_install('teunbrand/legendry')"
 
