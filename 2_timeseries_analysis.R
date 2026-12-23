@@ -308,6 +308,180 @@ compare_baselines <- function(clean_longform_data, alpha = 0.05) {
     list(per_subject = per_subject_wide, tests = tests)
 }
 
+#' Add the per-dose bookkeeping that `compare_doses()` needs.
+#'
+#' `dose_index` counts dose administrations within a session: 0 before the first dose,
+#' 1 after it, 2 after the second. The 1 hour truncation already removes the 3rd and 4th
+#' ketodoxapram doses of Max Frisco and Newt, so this never exceeds 2.
+#'
+#' `dose2_*` marks everything from the second dose onward and `shock2_*` the short-term
+#' window of the second dose only, both as *increments* on the existing `treatment_*_applied`
+#' and `shock_*` variables. So `shock_b` is the spike at the first ketodoxapram dose and
+#' `shock_b + shock2_b` the spike at the second.
+#'
+#' `dose_window` identifies a session x dose combination, which is the level the sustained
+#' dose contrast is replicated at.
+add_dose_variables <- function(clean_longform_data) {
+    clean_longform_data %>%
+        group_by(measurement_name, subject, treatment) %>%
+        arrange(time, .by_group = TRUE) %>%
+        mutate(dose_index = cumsum(replace_na(last_dose_timedelta == 0, FALSE))) %>%
+        ungroup() %>%
+        mutate(
+            dose2_a = as.numeric(treatment == "A" & dose_index >= 2),
+            dose2_b = as.numeric(treatment == "B" & dose_index >= 2),
+            shock2_a = as.numeric(shock_a & dose_index >= 2),
+            shock2_b = as.numeric(shock_b & dose_index >= 2),
+            dose_window = fct_inorder(str_c(run, dose_index, sep = ".d"))
+        )
+}
+
+#' Does the treatment effect differ between the first and the second dose?
+#'
+#' Models 1 and 2 answer this by assumption rather than by test: they pool both doses into
+#' one `treatment_*_applied` and one `shock_*` term. This function relaxes that, by adding
+#' the `dose2_*` and `shock2_*` increments of `add_dose_variables()` to model 1's fixed
+#' effects. A coefficient of zero means the second dose behaves like the first.
+#'
+#' As in `compare_baselines()`, the level the contrast is replicated at decides the test.
+#' The sustained contrast (`dose2_*`) is a *dose-window* level quantity -- there are only
+#' 21 post-dose windows in the whole study -- so the random structure gains a dose-window
+#' intercept, without which the contrast would be tested against within-window noise. The
+#' short-term contrast (`shock2_*`) is a difference-in-differences *within* a window (the 4
+#' shock measurements against the rest of their own window, at dose 2 versus at dose 1), so
+#' measurement-level residual degrees of freedom are defensible there.
+#'
+#' IMPORTANT, and different from models 1 and 2: adding the dose-window random intercept
+#' forces the CAR(1) correlation down to the same level. nlme does not allow a correlation
+#' structure at a coarser grouping than the innermost random effect, so although the call
+#' below asks for `~ time_minute | subject / run`, nlme replaces it with
+#' `~ subject / run / dose_window` and says so in a warning. Residual autocorrelation
+#' therefore does not cross a dose boundary in this model, unlike in models 1 and 2. A
+#' dose-window random intercept and session-level CAR(1) cannot both be had here.
+#'
+#' That costs very little: the estimated phi is 0.04-0.42 per minute while windows are 20+
+#' minutes apart, so the correlation this structure can no longer express is ~1e-7. Only
+#' pairs straddling a dose boundary a few minutes apart are affected, where it is ~0.06.
+#' Accordingly the dose coefficients barely move against a fit without the window intercept
+#' (MAP `dose2_b` -3.72 vs -3.71; systolic BP `shock2_b` 14.0 either way).
+#'
+#' Note also that the window variance is at or near zero for some variables (diastolic BP
+#' 0.05, MAP 0.17, against session SDs near 10), i.e. a boundary fit: there the window level
+#' absorbs nothing, though `nlme` still assigns `dose2_*` to the window stratum. This is why
+#' those variables give nearly identical p-values with and without the window intercept.
+#'
+#' Because that last point is a judgement call, each contrast is also computed as a paired
+#' t-test over sessions, which assumes nothing about the correlation structure:
+#'  - sustained: the mean of the non-shock measurements after dose 2 minus the same after
+#'    dose 1, paired within session.
+#'  - short term: the shock-window mean minus the rest of its own window, at dose 2 minus
+#'    the same at dose 1, paired within session.
+#'
+#' Sessions without a second dose contribute to the dose-1 estimates but not to any paired
+#' contrast. Note also that dosing stopped once a horse converted, so which sessions have a
+#' second dose at all is outcome-dependent.
+compare_doses <- function(clean_longform_data, alpha = 0.05) {
+    dose_data <- add_dose_variables(clean_longform_data) %>%
+        filter(is.finite(measurement))
+
+    variables <- unique(dose_data$measurement_name)
+
+    # per session and dose: the sustained level, and the short-term contrast against it
+    per_dose <- dose_data %>%
+        filter(dose_index >= 1) %>%
+        mutate(in_shock = (shock_a + shock_b) > 0) %>%
+        group_by(measurement_name, subject, treatment, dose_index) %>%
+        summarise(
+            n_shock = sum(in_shock),
+            n_rest = sum(!in_shock),
+            sustained = mean(measurement[!in_shock]),
+            short_term = mean(measurement[in_shock]) - mean(measurement[!in_shock]),
+            .groups = "drop"
+        )
+
+    # dose 2 minus dose 1, within a session
+    per_session <- per_dose %>%
+        select(measurement_name, subject, treatment, dose_index, sustained, short_term) %>%
+        pivot_longer(c(sustained, short_term), names_to = "effect", values_to = "value") %>%
+        pivot_wider(names_from = dose_index, values_from = value, names_prefix = "dose") %>%
+        filter(is.finite(dose1), is.finite(dose2)) %>%
+        mutate(difference = dose2 - dose1)
+
+    paired_tests <- per_session %>%
+        group_by(measurement_name, effect, treatment) %>%
+        filter(n() > 1) %>%
+        summarise(
+            test = "paired t-test (per-session contrasts)",
+            n = n(),
+            fit = list(t.test(difference, conf.level = 1 - alpha)),
+            .groups = "drop"
+        ) %>%
+        mutate(
+            estimate = map_dbl(fit, ~ unname(.x$estimate)),
+            lower = map_dbl(fit, ~ .x$conf.int[[1]]),
+            upper = map_dbl(fit, ~ .x$conf.int[[2]]),
+            df = map_dbl(fit, ~ unname(.x$parameter)),
+            `p-value` = map_dbl(fit, ~ .x$p.value)
+        ) %>%
+        select(-fit)
+
+    model_tests <- map_dfr(variables, function(variable_of_interest) {
+        data_subset <- dose_data %>%
+            filter(measurement_name == variable_of_interest) %>%
+            mutate(run = droplevels(run), dose_window = droplevels(dose_window)) %>%
+            as.data.frame()
+
+        model <- nlme::lme(
+            measurement ~ 1 + treatment_a_applied + treatment_b_applied + shock_a + shock_b +
+                dose2_a + dose2_b + shock2_a + shock2_b,
+            # the dose-window level is what the sustained dose contrast lives at
+            random = list(
+                subject = ~ treatment_a_applied + treatment_b_applied - 1,
+                run = ~1,
+                dose_window = ~1
+            ),
+            # nlme replaces this grouping with `subject / run / dose_window`, because a
+            # correlation structure may not be coarser than the innermost random effect.
+            # It warns when it does so; see the note above for why that is acceptable here.
+            correlation = nlme::corCAR1(0.3, ~ time_minute | subject / run),
+            data = nlme::groupedData(measurement ~ 1 | subject, data_subset),
+            control = nlme::lmeControl(opt = "optim", maxIter = 200, msMaxIter = 200)
+        )
+        tTable <- summary(model)$tTable
+        model_ci <- intervals(model, level = 1 - alpha, which = "fixed")$fixed
+
+        coefficients <- tibble::tribble(
+            ~coefficient, ~effect, ~treatment,
+            "dose2_a", "sustained", "A",
+            "dose2_b", "sustained", "B",
+            "shock2_a", "short_term", "A",
+            "shock2_b", "short_term", "B"
+        )
+        coefficients %>%
+            mutate(
+                measurement_name = variable_of_interest,
+                test = "mixed model (all measurements)",
+                n = nrow(data_subset),
+                estimate = tTable[coefficient, "Value"],
+                lower = model_ci[coefficient, "lower"],
+                upper = model_ci[coefficient, "upper"],
+                df = tTable[coefficient, "DF"],
+                `p-value` = tTable[coefficient, "p-value"]
+            ) %>%
+            select(-coefficient)
+    })
+
+    tests <- bind_rows(model_tests, paired_tests) %>%
+        mutate(
+            effect = factor(effect, levels = c("sustained", "short_term")),
+            measurement_name = factor(measurement_name, levels = variables)
+        ) %>%
+        arrange(effect, measurement_name, treatment, desc(test)) %>%
+        select(measurement_name, effect, treatment, test, n, estimate, lower, upper, df, `p-value`)
+
+    list(per_session = per_session, tests = tests)
+}
+
 build_model <- function(clean_longform_data) {
     # assert single measurement
     variable_of_interest <- unique(clean_longform_data$measurement_name)

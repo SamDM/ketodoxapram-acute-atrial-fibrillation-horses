@@ -349,6 +349,11 @@ Also, except for the coefficients unique to each model, all estimated coefficien
 (In the result below, small fractional differences occur due to technical limitations in the implementation of the coefficient estimation code.
  These are small enough that they don't have any biological meaning, and can be ignored).
 
+Both models pool the doses a horse receives within a treatment session into a single
+$t_a$/$t_b$ and a single $s_a$/$s_b$ term. A __third model__, which relaxes exactly that
+assumption, is used in the "Dose 1 versus dose 2" section and is written out in full there;
+it extends model 1 and does not affect the results of models 1 and 2 reported below.
+
 We will run both of the full mixed-effects model on all 6 variables.
 The models are fitted with the [`nlme::lme`](https://rdrr.io/cran/nlme/man/lme.html) function, using the `REML` criterion
 (see 'Pinheiro, José, and Douglas Bates. Mixed-effects models in S and S-PLUS. Springer science & business media, 2000.' for details).
@@ -622,6 +627,214 @@ for (variable_of_interest in params$variables_of_interest) {
 }
 ```
 
+# Dose 1 versus dose 2
+
+Within a treatment session a horse receives more than one dose, and the models above pool
+them: there is a single `treatment_*_applied` term and a single `shock_*` term covering every
+dose. That is an __assumption__, not a finding — so it is worth testing directly: __does the
+treatment effect after the second dose differ from the effect after the first?__
+
+This needs a third model, because models 1 and 2 cannot express the question. It is model 1
+with two increments added per treatment:
+
+ - `dose2_a` / `dose2_b`: the change in the __sustained__ effect from the second dose onward.
+ - `shock2_a` / `shock2_b`: the change in the __short-term__ "shock" spike at the second dose.
+
+Both are increments on the existing terms, so `shock_b` is the spike at the first ketodoxapram
+dose and `shock_b + shock2_b` the spike at the second. A coefficient of zero means the second
+dose behaves exactly like the first. The placebo terms act as a __negative control__: the
+vehicle has no effect at either dose, so anything appearing in `dose2_a` or `shock2_a` is a
+warning that the contrast is picking up something other than the drug.
+
+Written out in full, in the notation of the model formulation section:
+
+ 3. Dose 2 versus dose 1
+    $$
+    \Large
+    \begin{aligned}
+    y_i = &\ \beta_I + \beta_{t_a} \cdot t_a + \beta_{t_b} \cdot t_b
+            + \beta_{s_a} \cdot s_a + \beta_{s_b} \cdot s_b \\
+          &+ \beta_{t^{(2)}_a} \cdot t^{(2)}_a + \beta_{t^{(2)}_b} \cdot t^{(2)}_b
+            + \beta_{s^{(2)}_a} \cdot s^{(2)}_a + \beta_{s^{(2)}_b} \cdot s^{(2)}_b \\
+          &+ b_{I, h_i, t_i} + b_{I, h_i, t_i, d_i}
+            + b_{t_a,h_i} \cdot t_a + b_{t_b,h_i} \cdot t_b + \sigma_i
+    \end{aligned}
+    $$
+
+The first and last lines are exactly model 1; the middle line and the extra random intercept
+$b_{I, h_i, t_i, d_i}$ are what is new. Only the new symbols are defined below — every symbol
+carried over from model 1 keeps the meaning it has in the model formulation section. The error
+term $\sigma_i$ keeps its CAR(1) structure, but __not at the same grouping as in models 1 and
+2__; see the note on the error term after the symbol definitions.
+
+  - __The new explanatory variables.__ These are known from the dosing schedule.
+      - $t^{(2)}_a$: this variable is 0 until the __second__ dose of treatment A (placebo) is
+        applied, and 1 from that dose onward.
+      - $t^{(2)}_b$: the same, for treatment B (ketodoxapram).
+      - $s^{(2)}_a$: this variable is 1 in the first few minutes after the __second__ dose of
+        treatment A, and 0 otherwise.
+      - $s^{(2)}_b$: the same, for treatment B.
+
+    As with $t, t_a, t_b, s, s_a, s_b$, all four are set to 0 at the exact moment a dose starts.
+  - __The new fixed effect coefficients.__ Each is an __increment__ on the corresponding model 1
+    coefficient, not a replacement for it. So under treatment B the sustained effect is
+    $\beta_{t_b}$ after the first dose and $\beta_{t_b} + \beta_{t^{(2)}_b}$ after the second,
+    and the short-term effect is $\beta_{s_b}$ at the first dose and
+    $\beta_{s_b} + \beta_{s^{(2)}_b}$ at the second.
+      - $\beta_{t^{(2)}_a}$: the change in the sustained effect of treatment A at the second dose.
+      - $\beta_{t^{(2)}_b}$: the change in the sustained effect of treatment B at the second dose.
+      - $\beta_{s^{(2)}_a}$: the change in the short-term effect of treatment A at the second dose.
+      - $\beta_{s^{(2)}_b}$: the change in the short-term effect of treatment B at the second dose.
+
+    __These four coefficients are the entire point of this section__: each one is zero if that
+    dose behaves like the first, so they are what the tables below report.
+  - __The new random effect.__
+      - $b_{I, h_i, t_i, d_i}$: the random intercept for each __dose window__ $d_i$ within each
+        treatment time window $t_i$ within each subject $h_i$. There are 32 values: each of the
+        11 treatment windows is split into a baseline window plus one window per dose, giving 3
+        windows for the ten sessions with two doses and 2 for Lancel's single-dose ketodoxapram
+        session.
+  - __The indexing.__
+      - $d_i$: the index of the dose window for measurement $i$ (baseline, after the first dose,
+        or after the second).
+  - __The error term, which is where this model unavoidably differs from models 1 and 2.__
+    Adding the dose-window random intercept forces the CAR(1) correlation down to the same
+    level: `nlme` does not permit a correlation structure at a coarser grouping than the
+    innermost random effect, so it replaces the requested `subject / run` grouping with
+    `subject / run / dose_window` and emits a warning saying so (left visible in the output of
+    the chunk below). __Residual autocorrelation therefore does not cross a dose boundary in
+    this model.__ A dose-window random intercept and a session-level CAR(1) cannot both be had.
+
+    This costs very little here. The estimated $\phi$ is 0.04–0.42 per minute while dose windows
+    are more than 20 minutes apart, so the correlation the structure can no longer express is of
+    order $10^{-7}$; only pairs of measurements straddling a dose boundary a few minutes apart
+    are materially affected, and there it is about 0.06. The dose coefficients are accordingly
+    almost identical to a fit without the window intercept (mean arterial pressure
+    $\beta_{t^{(2)}_b}$: −3.72 versus −3.71; systolic BP $\beta_{s^{(2)}_b}$: +14.0 either way).
+
+    One further caveat on the random intercept itself: for some variables its estimated variance
+    sits at or near zero (diastolic BP SD 0.05, mean arterial pressure SD 0.17, against
+    session-level SDs near 10). For those the window level absorbs nothing, even though the
+    sustained contrast is still assigned to the window stratum — which is why they give nearly
+    the same p-value with or without it.
+
+As in the baseline comparison above, the level at which a contrast is replicated decides how it
+must be tested, and the two contrasts here sit at different levels:
+
+ - The __sustained__ contrast is a dose-window level quantity — there are only 21 post-dose
+   windows across the whole study — so the random structure gains the $b_{I, h_i, t_i, d_i}$
+   intercept above. Without it the contrast would again be judged against within-window noise.
+ - The __short-term__ contrast is a difference-in-differences *within* a window — the 4
+   measurements in the shock window against the rest of their own window, at dose 2 versus at
+   dose 1 — so measurement-level residual degrees of freedom are defensible for it.
+
+That second judgement is arguable, so every contrast is __also__ computed as a paired t-test
+over sessions, which assumes nothing about the correlation structure and is the conservative
+reading. Both appear in the tables below, labelled in the `test` column.
+
+As with the baseline comparison, these are a __separate family__ from the treatment
+coefficients of the previous section and are reported uncorrected, so that adding them does not
+move the Bonferroni threshold of the main results. A Bonferroni threshold over these 24 model
+coefficients alone would be α = 0.05 / 24 ≈ 0.0021.
+
+The grouping warning described above is shown below rather than suppressed, because it reports
+a real change to the model that was asked for.
+
+```{r dose_comparison, echo=FALSE, message=FALSE, warning=TRUE, cache=TRUE, cache.extra=tools::md5sum(here::here("2_timeseries_analysis.R"))}
+summaries$dose_comparison <- compare_doses(
+  datasets$cleaned_long %>% filter(measurement_name %in% params$variables_of_interest),
+  alpha = params$alpha
+)
+dose_tests <- summaries$dose_comparison$tests %>%
+  mutate(
+    measurement_name = variable_display_names[as.character(measurement_name)],
+    measurement_name = ifelse(duplicated(paste(measurement_name, effect)), "", measurement_name),
+    treatment = recode(treatment, "A" = "placebo", "B" = "ketodoxapram"),
+    across(c(estimate, lower, upper), ~ round(., 2)),
+    `p-value` = signif(`p-value`, 2)
+  ) %>%
+  rename(
+    measurement = measurement_name,
+    !!sprintf("%.2g%% CI lower", 100 * (1 - params$alpha)) := lower,
+    !!sprintf("%.2g%% CI upper", 100 * (1 - params$alpha)) := upper
+  )
+```
+
+## Sustained effect
+
+A positive estimate means the sustained effect was __stronger__ after the second dose. Each
+variable and treatment gets two rows, one per test.
+
+```{r show_dose_sustained, echo=FALSE, warning=FALSE, results='asis'}
+dose_tests %>%
+  filter(effect == "sustained") %>%
+  select(-effect) %>%
+  knitr::kable(., n = nrow(.))
+```
+
+__There is no difference between the two doses in the sustained effect, for any variable, under
+either test.__ Every coefficient is small relative to its confidence interval and no p-value
+comes close to significance (the smallest is `r sprintf("%.2f", min(summaries$dose_comparison$tests %>% filter(effect == "sustained") %>% pull("p-value")))`).
+The sustained effects reported in the previous section can therefore be read as applying to any
+dose, not to a particular dose.
+
+## Short-term ("shock") effect
+
+A positive estimate means the short-term spike was __larger__ at the second dose.
+
+```{r show_dose_shock, echo=FALSE, warning=FALSE, results='asis'}
+dose_tests %>%
+  filter(effect == "short_term") %>%
+  select(-effect) %>%
+  knitr::kable(., n = nrow(.))
+```
+
+__Here there is a signal.__ The spike after the second ketodoxapram dose is larger than after
+the first for systolic BP (about +14 mmHg), mean arterial pressure (about +9) and heart rate
+(about +8). Diastolic BP and AFCL point the same way without reaching significance, and
+respiratory rate shows nothing. The placebo terms are all null, as they should be, and mostly
+negative — so this is not an artefact of the second dose simply being later in the session.
+
+The strength of the evidence depends on which test is read, and the two disagree in emphasis:
+the mixed model makes systolic BP the clearest case (p ≈ 0.002, which would survive even the
+α ≈ 0.0021 threshold for this family), while the conservative paired test makes heart rate the
+clearest (p ≈ 0.03) and leaves systolic BP at p ≈ 0.04. Under the paired test none of them
+survives correction for this family. What is more persuasive than any single p-value is that
+for both systolic BP and heart rate __all 5 sessions move in the same direction__, which does
+not depend on the error model at all.
+
+```{r show_dose_per_session, echo=FALSE, warning=FALSE, results='asis'}
+summaries$dose_comparison$per_session %>%
+  filter(effect == "short_term", treatment == "B") %>%
+  mutate(
+    measurement_name = variable_display_names[as.character(measurement_name)],
+    measurement_name = ifelse(duplicated(measurement_name), "", measurement_name),
+    subject = horse_table_label(subject),
+    across(where(is.numeric), ~ round(., 1))
+  ) %>%
+  select(measurement = measurement_name, subject, `at dose 1` = dose1, `at dose 2` = dose2, difference) %>%
+  knitr::kable(., n = nrow(.))
+```
+
+__Three caveats__ apply to this section, and the first two apply to the sustained contrast as
+well:
+
+ 1. __The second dose is confounded with being later in the session.__ Any slow drift over the
+    hour would appear as a dose-2 effect. This matters much less for the short-term terms,
+    which are 3-minute transients keyed to the moment of injection rather than slow trends,
+    and the null placebo terms argue against a drift explanation.
+ 2. __Which sessions have a second dose at all is outcome-dependent.__ Dosing stopped once a
+    horse converted to sinus rhythm, so a horse that responded to the first dose never
+    received a second. Lancel converted on its first ketodoxapram dose and so contributes no
+    paired contrast at all; the comparison is therefore conditional on not having converted
+    after the first dose.
+ 3. __AFCL is missing in a way that is not random.__ AFCL only exists during AF, so when a
+    horse converts the series simply stops — Costa's AFCL ends 1 minute after its second dose,
+    while its other variables continue for another 20 minutes. AFCL therefore has 4 rather
+    than 5 paired ketodoxapram sessions, and those 4 are the sessions where the drug had
+    *not* yet worked. This contrast is the most selection-biased of the six and should be
+    read with the most caution.
+
 ```{r save_results, include=FALSE}
 # data
 write_tsv(datasets$cleaned_long, file.path(out_dpath, "data", "modelling_data.tsv"))
@@ -630,6 +843,8 @@ write_tsv(summaries$by_treatment_before_after, file.path(out_dpath, "data", "sum
 write_tsv(summaries$by_subject_and_treatment, file.path(out_dpath, "data", "summary_by_subject_and_treatment.tsv"))
 write_tsv(summaries$baseline_comparison$per_subject, file.path(out_dpath, "data", "baseline_comparison_per_subject.tsv"))
 write_tsv(summaries$baseline_comparison$tests, file.path(out_dpath, "data", "baseline_comparison_tests.tsv"))
+write_tsv(summaries$dose_comparison$per_session, file.path(out_dpath, "data", "dose_comparison_per_session.tsv"))
+write_tsv(summaries$dose_comparison$tests, file.path(out_dpath, "data", "dose_comparison_tests.tsv"))
 write_tsv(coef_tbbls$mtc_pretty, file.path(out_dpath, "data", "coef.tsv"))
 write_tsv(expected_values$data, file.path(out_dpath, "data", "expected_values.tsv"))
 
@@ -662,6 +877,8 @@ threshold (α = 0.05 / 30 ≈ 0.0017), the analysis leads to the following concl
   - __Ketodoxapram also produces a short-term "shock" spike.__ The transient effect in the
     first few minutes after a dose (`shock_b`) is significant for systolic BP (about +11),
     diastolic BP (about +7), mean arterial pressure (about +8) and heart rate (about +12).
+    These figures __average over both doses__, and the spike is larger at the second dose
+    (see below), so neither dose shows exactly the pooled value.
   - __These effects largely persist when ketodoxapram is compared directly to the
     placebo (B versus A).__ The B-versus-A contrast is significant for AFCL (about +34 ms), systolic
     BP (about +18), diastolic BP (about +14) and mean arterial pressure (about +16).
@@ -677,6 +894,14 @@ threshold (α = 0.05 / 30 ≈ 0.0017), the analysis leads to the following concl
     baseline difference whatsoever__, with the per-horse heart-rate differences changing sign
     between horses. Any such shift is absorbed by the per-period random intercept and so does
     not bias the treatment effects above.
+  - __The sustained effect is the same for both doses, but the "shock" is not.__ Pooling the
+    two doses, as the models above do, is justified for the sustained effect: no variable
+    shows any dose-1 versus dose-2 difference under either test. The short-term spike,
+    however, is __larger after the second ketodoxapram dose__ — by about +14 mmHg for
+    systolic BP, +9 for mean arterial pressure and +8 min⁻¹ for heart rate, with all 5
+    sessions moving in the same direction for systolic BP and heart rate, and with the
+    placebo unaffected. Treated as its own family of tests this is suggestive rather than
+    established, and it is confounded with dosing having been stopped once a horse converted.
   - __Temporal correlation is accounted for.__ Consecutive measurements within a horse are
     strongly correlated; the CAR(1) error structure absorbs this dependency, so the effects
     above are not artefacts of treating closely-spaced measurements as independent.
